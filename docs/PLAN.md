@@ -10,7 +10,7 @@ The hook: because the world is made of blocks, you can dig, build and reshape it
 
 ## Foundational decisions
 
-Eleven decisions shape everything else, so they are settled before any code is written.
+Twelve decisions shape everything else, so they are settled before any code is written.
 
 **1. Blocks are the simulation, not the narration.** The world is stored as blocks so it can be dug, built and generated, but the player never hears about blocks. A describer layer recognises clusters of blocks as named features ("a hut", "a pine wood", "a collapsed tunnel") and narrates what matters from where you stand. When the world changes, only the salient change is told: "The pine crashes down, opening a view east to the river."
 
@@ -136,6 +136,14 @@ Everything is data, and packs can extend all of it: item classes, crafting trees
 6. **Set pieces.** Authored places from packs are slotted in where their placement rules fit ("beside a river crossing, a day from the coast") and must respect the generated geography.
 
 These stages run at island scale as a coarse plan that is fixed by the seed. Block-level chunks are then generated on demand from that plan, so the world stays consistent wherever the player goes first.
+
+**12. The story bends, it never breaks.** No NPC is mysteriously immortal, and players are free to change the world, so quests are written to survive it. If something breaks, the player can often unbreak it, and if not, the world adapts.
+- *Roles, not individuals.* Quest stages bind to roles ("the witness", "the clan elder"), not to specific NPCs. If a role holder dies or vanishes, the role is re-cast from ledger knowledge: whoever read their journal, their kin, or the people they gossiped to.
+- *Function, not exact place or item.* Places and items are matched by what they do: any shrine of that god will serve, and a desecrated shrine can be reconsecrated. Knowledge the player has gained is a ledger fact, so burning a letter after reading it doesn't erase what it said.
+- *Fallback chains.* Every stage declares an ordered list of fallbacks, ending in the world adapting (another faction steps in, a rumour surfaces, time moves events on).
+- *Fail forward.* True dead ends become new branches rather than game over. Kill the traitor before exposing them and you now look guilty, and the story continues from there. The narrator acknowledges what happened rather than pretending.
+- *Consequences are real.* Killing a core NPC is allowed. It is recorded in the ledger, NPCs react to it, and factions remember.
+- *Authored in packs.* The pack format lets authors declare each stage's roles, fallbacks and fail-forward branches. Transcript tests remove each role holder in turn and check the story still reaches an ending.
 
 **Risks and caveats**
 
@@ -294,6 +302,9 @@ Deliberately out of scope for V1, to limit scope and risk.
 
 - Sandboxed scripting in packs, so a pack can define genuinely new mechanics rather than only combining engine behaviours.
 - Optional AI scene renderer that illustrates key moments and cut-scenes when online, built from the same facts the describer uses.
+- Buildings and settlements you build, run and trade: construct, refine and repair whole buildings, give them occupations (mill, inn, temple), buy, sell and rent them, at the risk of drawing a rival faction's notice ([#96](https://github.com/Quorfee/Quest/issues/96)).
+
+Ideas that aren't yet scheduled live in the [ideas register](IDEAS.md), as `idea` issues with no milestone.
 
 ## Tracking on GitHub
 
