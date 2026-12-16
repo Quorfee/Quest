@@ -29,16 +29,26 @@ public enum StatKind
 }
 
 /// <summary>A stat a pack defines. The engine treats every stat the same way.</summary>
-public sealed record StatDefinition(
-    Id Id,
-    string Name,
-    StatGroup Group,
-    StatKind Kind,
-    double Default = 0,
-    double Min = double.MinValue,
-    double Max = double.MaxValue,
-    double WeightEach = 0)
+public sealed record StatDefinition : Content.IDefinition
 {
+    public required Id Id { get; init; }
+
+    public required string Name { get; init; }
+
+    public StatGroup Group { get; init; }
+
+    public StatKind Kind { get; init; }
+
+    public double Default { get; init; }
+
+    public double Min { get; init; } = double.MinValue;
+
+    public double Max { get; init; } = double.MaxValue;
+
+    /// <summary>Weight of one unit, for coins.</summary>
+    public double WeightEach { get; init; }
+
+
     public bool IsPairwise => Kind == StatKind.Relationship;
 
     public double Clamp(double value) => Math.Clamp(value, Min, Max);

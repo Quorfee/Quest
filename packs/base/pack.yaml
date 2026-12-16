@@ -1,0 +1,10 @@
+id: base
+name: Base
+version: 1.0.0
+description: >
+  What every story needs: the common stats, materials, everyday items, core verbs and words.
+  Story and add-on packs build on it.
+settings:
+  combat: base:dice-roll
+  save-policy: base:on-demand
+  survival: realistic

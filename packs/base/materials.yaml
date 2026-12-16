@@ -1,0 +1,17 @@
+# Block materials. Blocks are the simulation; the describer turns them into words.
+materials:
+  - { id: air, name: air, solid: false, diggable: false }
+  - { id: water, name: water, solid: false, liquid: true, diggable: false, adjectives: [cold, dark] }
+  - { id: bedrock, name: bedrock, diggable: false, adjectives: [black, unyielding] }
+  - { id: stone, name: stone, hardness: 6, tool: pick, yields: stone, adjectives: [grey, rough] }
+  - { id: earth, name: earth, hardness: 2, yields: earth, adjectives: [brown, damp] }
+  - { id: grass, name: turf, hardness: 2, yields: earth, adjectives: [green] }
+  - { id: sand, name: sand, hardness: 1, yields: sand, adjectives: [pale] }
+  - { id: gravel, name: gravel, hardness: 2, yields: gravel, adjectives: [loose] }
+  - { id: clay, name: clay, hardness: 3, yields: clay, adjectives: [sticky, red] }
+  - { id: wood, name: timber, hardness: 4, tool: axe, yields: log, adjectives: [weathered] }
+  - { id: leaves, name: leaves, hardness: 0.5, transparent: true, yields: stick, adjectives: [green, rustling] }
+  - { id: planks, name: planks, hardness: 3, tool: axe, yields: plank, adjectives: [sawn] }
+  - { id: thatch, name: thatch, hardness: 1, yields: straw, adjectives: [golden, weathered] }
+  - { id: cobbles, name: cobbles, hardness: 5, tool: pick, yields: stone, adjectives: [worn] }
+  - { id: glass, name: glass, hardness: 1, transparent: true, adjectives: [cloudy] }

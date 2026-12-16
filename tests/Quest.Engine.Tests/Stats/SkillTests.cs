@@ -16,7 +16,7 @@ public class SkillTests
     {
         _skills = new SkillService(_t.Ledger, _t.Stats, new Dictionary<Id, SkillDefinition>
         {
-            [Digging] = new(Digging, "digging", [CoreStats.Strength, CoreStats.Stamina], XpPerUse: 5),
+            [Digging] = new() { Id = Digging, Name = "digging", GoverningStats = [CoreStats.Strength, CoreStats.Stamina], XpPerUse = 5 },
         });
     }
 
