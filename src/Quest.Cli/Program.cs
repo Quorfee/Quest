@@ -1,1 +1,101 @@
-Console.WriteLine("Quest");
+using Quest.Cli;
+using Quest.Engine.Packs;
+using Quest.Engine.Runtime;
+
+var options = CliOptions.Parse(args, out var error);
+if (options.Help)
+{
+    if (error is not null)
+    {
+        Console.Error.WriteLine(error);
+    }
+
+    Console.WriteLine(CliOptions.Usage);
+    return error is null ? 0 : 2;
+}
+
+var packsDirectory = options.PacksDirectory ?? Launcher.FindPacks();
+if (packsDirectory is null || !Directory.Exists(packsDirectory))
+{
+    Console.Error.WriteLine("Can't find the packs folder. Use --packs to say where it is.");
+    return 2;
+}
+
+var packs = DirectoryPackSource.FindAll(packsDirectory);
+var stories = Launcher.Stories(packs);
+if (options.ListStories)
+{
+    foreach (var (id, name) in stories)
+    {
+        Console.WriteLine($"{id}\t{name}");
+    }
+
+    return 0;
+}
+
+var story = options.Story ?? (stories.Count == 1 ? stories[0].Id : null);
+if (story is null)
+{
+    Console.Error.WriteLine($"Choose a story with --story: {string.Join(", ", stories.Select(s => s.Id))}.");
+    return 2;
+}
+
+GameSession game;
+try
+{
+    game = GameSession.Start(new GameOptions
+    {
+        Packs = packs,
+        Story = story,
+        Seed = options.Seed,
+        SaveDirectory = options.SaveDirectory ?? Launcher.DefaultSaves(story),
+    });
+}
+catch (PackLoadException e)
+{
+    Console.Error.WriteLine(e.Message);
+    return 1;
+}
+
+var plain = options.Plain || Console.IsOutputRedirected || Environment.GetEnvironmentVariable("NO_COLOR") is not null;
+var renderer = new Renderer(Console.Out, plain, () => options.Width ?? Launcher.TerminalWidth());
+renderer.Write(game.Begin());
+
+if (options.Script is { } script)
+{
+    foreach (var line in File.ReadLines(script))
+    {
+        renderer.Prompt();
+        Console.WriteLine(line);
+        var result = game.Submit(line);
+        renderer.Write(result);
+        if (result.Quit)
+        {
+            break;
+        }
+    }
+
+    Console.WriteLine();
+    return 0;
+}
+
+var editor = new LineEditor();
+while (true)
+{
+    renderer.Prompt();
+    var line = editor.ReadLine();
+    if (line is null)
+    {
+        break;
+    }
+
+    var result = game.Submit(line);
+    renderer.Write(result);
+    if (result.Quit)
+    {
+        break;
+    }
+}
+
+Console.WriteLine();
+return 0;

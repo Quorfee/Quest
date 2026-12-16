@@ -243,9 +243,16 @@ public sealed class Describer(GameSession game)
             return "There is no obvious way out.";
         }
 
+        // Ways to the same kind of somewhere go together: "north-east and west to open country".
         var exits = place.Portals
             .OrderBy(p => p.Direction)
-            .Select(p => p.Kind == PortalKind.Door ? $"{p.Direction.Name()} through a doorway {Into(p.To)}" : $"{p.Direction.Name()} {Into(p.To)}");
+            .GroupBy(p => (p.Kind == PortalKind.Door, p.To.Area is null ? p.To.Name : p.To.Key))
+            .Select(g =>
+            {
+                var directions = Text.List(g.Select(p => p.Direction.Name()));
+                var first = g.First();
+                return first.Kind == PortalKind.Door ? $"{directions} through a doorway {Into(first.To)}" : $"{directions} {Into(first.To)}";
+            });
         return $"Exits: {Text.List(exits)}.";
     }
 

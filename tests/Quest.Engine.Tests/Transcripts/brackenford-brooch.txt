@@ -1,0 +1,209 @@
+# story: brackenford
+# seed: 1
+# The brooch quest from first step to last: a talk, a dark cave, a fight and the ending.
+
+Brackenford
+
+You come down the west road with the morning, boots damp from the long grass, and the smell of woodsmoke tells you Brackenford is close. Someone at the inn will want to know your business.
+
+The West Road
+
+The west road runs muddy between hawthorn hedges, rutted by cartwheels. Ahead, roofs of thatch and stone cluster where the road meets the river. A lid of grey cloud sits low over everything.
+
+Further off you can see the south fields to the south and the bridge to the east.
+
+Exits: north through a doorway into the smithy, east to Brackenford and north-west to open country.
+
+> n
+The Smithy
+
+Heat rolls off the forge. Tongs and hammers hang in rows, and the anvil gleams where it is struck most.
+
+Exits: south through a doorway to the west road.
+
+You can see a pick and a shovel here. Tamsin the smith is here, hammering a bent hinge straight.
+
+> take pick
+Taken.
+
+> ask tamsin about the wolf
+Tamsin says, “There's a wolf denning on Crow Hill.”
+
+> s
+The West Road
+
+Exits: north through a doorway into the smithy, east to Brackenford and north-west to open country.
+
+> e
+Brackenford
+
+Brackenford is a scatter of cottages around a trampled green, gathered where the road comes down to the River Wend. The inn sign creaks in the wind, and somewhere a hammer rings on iron. A lid of grey cloud sits low over everything.
+
+Exits: north through a doorway into the taproom of the Drowned Lantern, north-east, south-west and north-west to open country, east to the bridge, south to the south fields and west to the west road.
+
+> n
+The Taproom of the Drowned Lantern
+
+Low beams, a smoky fire and benches worn smooth. The Drowned Lantern smells of ale and peat. A doorway at the back leads further in.
+
+Exits: north through a doorway into the back room and south through a doorway to Brackenford.
+
+You can see a brass lamp and a loaf of bread here. Brannagh the innkeeper is here, stirring a pot over the fire.
+
+> talk
+Brannagh says, “Well met. I'm Brannagh. Folk ask me about brooch, cave and ale, mostly.”
+
+> ask brannagh about the brooch
+Brannagh says, “Ah, happy to help. My grandmother's silver brooch. A crow took it off the windowsill and carried it up to Crow Hill. There's a cave on the south face where the creatures den. Bring it back and you'll eat free all winter. Take the lamp from the shelf; it's black as pitch in there.”
+
+(You have a task: find Brannagh's silver brooch in the cave under Crow Hill.)
+
+[Your score has gone up by 5 points.]
+
+> take lamp and bread
+brass lamp: Taken.
+
+loaf of bread: Taken.
+
+> n
+The Back Room
+
+A narrow room behind the taproom with a straw pallet for travellers and a shuttered window.
+
+Exits: south through a doorway into the taproom of the Drowned Lantern.
+
+You can see a tinderbox and a sack here.
+
+> take tinderbox
+Taken.
+
+> s
+The Taproom of the Drowned Lantern
+
+Exits: north through a doorway into the back room and south through a doorway to Brackenford.
+
+Brannagh the innkeeper is here, stirring a pot over the fire.
+
+> s
+Brackenford
+
+Exits: north through a doorway into the taproom of the Drowned Lantern, north-east, south-west and north-west to open country, east to the bridge, south to the south fields and west to the west road.
+
+> inventory
+You are carrying a tinderbox, a pick, a brass lamp and a loaf of bread.
+
+> go to crow hill
+You make your way by open country to Crow Hill, about 20 minutes on foot.
+
+Crow Hill
+
+Crow Hill rises in grey stone steps above the village, bare but for gorse. Crows argue on the top. On its southern face a dark opening breaks the rock. A lid of grey cloud sits low over everything.
+
+Further off you can see Hollin Wood to the east, Brackenford to the south and the west road to the south-west.
+
+Exits: north into a cave and east, south-east, south and west to open country.
+
+> light lamp
+The brass lamp is now lit.
+
+> n
+You walk for half an hour and reach a cave.
+
+A Cave
+
+A cave of grey stone walls. Above you is a low ceiling of stone.
+
+Exits: north into the cave under Crow Hill and south to Crow Hill.
+
+> n
+The Cave Under Crow Hill
+
+The cave is cold and smells of animal. Bones lie scattered on the stone floor, gnawed clean, and the walls drip.
+
+Exits: south into a cave.
+
+You can see a silver brooch here. A grey wolf is here, crouched low and growling.
+
+The wolf darts in and bites your leg. It hurts badly.
+
+> hit wolf with pick
+You strike the grey wolf with the pick.
+
+The wolf's teeth snap shut on your arm.
+
+> hit wolf with pick
+You swing at the grey wolf and miss.
+
+The grey wolf lunges at you, but you twist away.
+
+> hit wolf with pick
+You swing at the grey wolf and miss.
+
+The grey wolf lunges at you, but you twist away.
+
+> hit wolf with pick
+You swing at the grey wolf and miss.
+
+The wolf darts in and bites your leg.
+
+> hit wolf with pick
+You strike the grey wolf with the pick.
+
+The grey wolf lunges at you, but you twist away.
+
+> hit wolf with pick
+You strike the grey wolf with the pick.
+
+The wolf's teeth snap shut on your arm.
+
+> hit wolf with pick
+You swing at the grey wolf and miss.
+
+The grey wolf lunges at you, but you twist away.
+
+> hit wolf with pick
+You swing at the grey wolf and miss.
+
+The wolf lunges and rakes you with its claws.
+
+> take brooch
+Taken.
+
+The grey wolf lunges at you, but you twist away.
+
+That must be Brannagh's brooch.
+
+[Your score has gone up by 10 points.]
+
+> status
+You are badly hurt. Skills: close combat 1, evasion 1.
+
+> eat bread
+You eat the loaf of bread. Delicious.
+
+The grey wolf lunges at you, but you twist away.
+
+> go to the taproom
+You make your way by a cave, Crow Hill, open country and Brackenford to the taproom of the Drowned Lantern, about 33 minutes on foot.
+
+The Taproom of the Drowned Lantern
+
+Exits: north through a doorway into the back room and south through a doorway to Brackenford.
+
+Brannagh the innkeeper is here, stirring a pot over the fire.
+
+> give brooch to brannagh
+Brannagh takes the silver brooch with a warm smile.
+
+Brannagh turns the brooch over in her hands and her eyes go bright. "You've no idea," she says. "Sit. Eat. You'll not pay for a meal in Brackenford again." Outside, the river runs on beneath the bridge, and for the first time in a long while you feel you have somewhere to be.
+
+[Your score has gone up by 15 points.]
+
+*** The story is complete ***
+
+You scored 30 out of 30 in 30 turns.
+
+You can UNDO, RESTORE a saved game or QUIT.
+
+> score
+You have scored 30 out of a possible 30, in 30 turns.

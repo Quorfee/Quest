@@ -7,4 +7,11 @@
   <ItemGroup>
     <ProjectReference Include="..\Quest.Engine\Quest.Engine.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Quest.Cli.Tests" />
+  </ItemGroup>
+  <!-- The packs travel with the program, so it runs from its output folder. -->
+  <ItemGroup>
+    <None Include="..\..\packs\**\*" LinkBase="packs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

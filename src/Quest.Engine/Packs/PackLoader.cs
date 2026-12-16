@@ -59,6 +59,20 @@ public static class PackLoader
         return content;
     }
 
+    /// <summary>Reads one pack's manifest, or null if it can't be read. For listing what is installed.</summary>
+    public static PackManifest? ReadManifest(IPackSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        try
+        {
+            return Yaml.Read<PackManifest>(source.Read(ManifestFile), "base");
+        }
+        catch (Exception ex) when (ex is YamlException or FormatException or IOException or KeyNotFoundException)
+        {
+            return null;
+        }
+    }
+
     private static Dictionary<string, LoadedPack> ReadManifests(IReadOnlyList<IPackSource> sources, List<string> errors)
     {
         var packs = new Dictionary<string, LoadedPack>(StringComparer.Ordinal);

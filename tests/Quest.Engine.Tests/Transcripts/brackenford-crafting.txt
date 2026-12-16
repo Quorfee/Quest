@@ -1,0 +1,123 @@
+# story: brackenford
+# seed: 3
+# Digging, building, felling, gathering and making, and the parser's patience.
+
+Brackenford
+
+You come down the west road with the morning, boots damp from the long grass, and the smell of woodsmoke tells you Brackenford is close. Someone at the inn will want to know your business.
+
+The West Road
+
+The west road runs muddy between hawthorn hedges, rutted by cartwheels. Ahead, roofs of thatch and stone cluster where the road meets the river. A lid of grey cloud sits low over everything.
+
+Further off you can see the south fields to the south and the bridge to the east.
+
+Exits: north through a doorway into the smithy, east to Brackenford and north-west to open country.
+
+> xyzzy
+I don't know how to "xyzzy". Try a verb such as look, examine, take, go, inventory, or type HELP.
+
+> dig down
+You dig down through the gravel and drop into the hole. You keep some gravel.
+
+> build a wall south
+You fill the gap to the south with gravel.
+
+> go to the mill
+You make your way by Brackenford and the bridge to the mill house, about 13 minutes on foot.
+
+The Mill House
+
+Flour dust hangs in the air and coats every surface. Sacks are stacked against the plank walls, and the floor trembles faintly with the turning of the wheel outside.
+
+Exits: south through a doorway to Brackenford.
+
+You can see a hand axe here. Oswy the miller is here, peering at the millstones.
+
+> ask oswy about the wood
+Oswy says, “Why d'you want to know? ... Fine. Hollin Wood's east of the river.”
+
+> take axe
+Taken.
+
+> go to hollin wood
+You make your way by Brackenford to Hollin Wood, about 26 minutes on foot.
+
+Hollin Wood
+
+Oak and holly crowd together, and the light comes down green. The bracken is waist-high and the paths are made by deer. A lid of grey cloud sits low over everything.
+
+Further off you can see Crow Hill to the north-west.
+
+Exits: south-east to Brackenford and south, south-west and west to open country.
+
+A fine drizzle begins to fall.
+
+The drizzle soaks you to the skin.
+
+> chop tree
+You set to work with the hand axe. The tree creaks, leans and comes down with a crash. You trim it into five logs and keep them. Some sticks are scattered about.
+
+> gather sticks
+You gather three sticks.
+
+The heavens open and the rain comes down in earnest.
+
+> go to the fields
+You make your way by Brackenford and the bridge to the south fields, about 34 minutes on foot.
+
+The South Fields
+
+Strip fields of barley stubble run down towards the river, divided by low banks. Rooks pick over the furrows. Rain comes down steadily, drumming and running in rivulets.
+
+Further off you can see Hollin Wood to the north-east, Crow Hill to the north, the west road to the north-west and the bridge to the north-east.
+
+Exits: north to Brackenford and east and west to open country.
+
+> gather straw
+You gather some straw.
+
+> make torch
+You make a torch.
+
+> make planks
+You make four planks.
+
+The rain soaks you to the skin.
+
+> inventory
+You are carrying a hand axe, four logs, two sticks, some straw, a torch and four planks.
+
+> drop logs
+log: Dropped.
+
+log: Dropped.
+
+log: Dropped.
+
+log: Dropped.
+
+> inventory
+You are carrying a hand axe, two sticks, some straw, a torch and four planks.
+
+> time
+It is afternoon on day 1, a little after 13:00.
+
+> undo
+[Previous turn undone.]
+
+The South Fields
+
+Exits: north to Brackenford and east and west to open country.
+
+You can see four logs here.
+
+> wait
+Time passes.
+
+> again
+Time passes.
+
+A fine drizzle begins to fall.
+
+The drizzle soaks you to the skin.

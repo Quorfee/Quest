@@ -1,0 +1,81 @@
+using System.Globalization;
+
+namespace Quest.Cli;
+
+/// <summary>Command-line options. Parsing is hand-rolled: there are few, and no dependency is worth it.</summary>
+internal sealed record CliOptions
+{
+    public string? PacksDirectory { get; init; }
+
+    public string? Story { get; init; }
+
+    public int Seed { get; init; } = 1;
+
+    public bool Plain { get; init; }
+
+    public int? Width { get; init; }
+
+    public string? SaveDirectory { get; init; }
+
+    public string? Script { get; init; }
+
+    public bool ListStories { get; init; }
+
+    public bool Help { get; init; }
+
+    public const string Usage = """
+        quest [options]
+
+          --story <id>       the story pack to play (default: the only story installed)
+          --packs <folder>   where packs are installed (default: next to the program)
+          --seed <number>    world seed (default: 1)
+          --saves <folder>   where saved games go
+          --plain            no colour or cursor tricks: best for screen readers and logs
+          --width <columns>  wrap text at this width (default: the terminal's)
+          --script <file>    play the commands in a file, echoing each, then stop
+          --list             list installed stories
+          --help             show this help
+        """;
+
+    public static CliOptions Parse(IReadOnlyList<string> args, out string? error)
+    {
+        error = null;
+        var options = new CliOptions();
+        for (var i = 0; i < args.Count; i++)
+        {
+            string Value()
+            {
+                if (i + 1 >= args.Count)
+                {
+                    throw new FormatException($"{args[i]} needs a value.");
+                }
+
+                return args[++i];
+            }
+
+            try
+            {
+                options = args[i] switch
+                {
+                    "--story" => options with { Story = Value() },
+                    "--packs" => options with { PacksDirectory = Value() },
+                    "--seed" => options with { Seed = int.Parse(Value(), CultureInfo.InvariantCulture) },
+                    "--saves" => options with { SaveDirectory = Value() },
+                    "--plain" => options with { Plain = true },
+                    "--width" => options with { Width = int.Parse(Value(), CultureInfo.InvariantCulture) },
+                    "--script" => options with { Script = Value() },
+                    "--list" => options with { ListStories = true },
+                    "--help" or "-h" or "-?" => options with { Help = true },
+                    _ => throw new FormatException($"Unknown option {args[i]}."),
+                };
+            }
+            catch (FormatException e)
+            {
+                error = e.Message;
+                return options with { Help = true };
+            }
+        }
+
+        return options;
+    }
+}
