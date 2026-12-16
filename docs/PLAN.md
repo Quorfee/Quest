@@ -164,7 +164,7 @@ These stages run at island scale as a coarse plan that is fixed by the seed. Blo
 - *Seasonal effects:* frozen rivers you can cross in winter, flooded fords in spring, passes closed by snow, longer summer days and darker winter ones, harvests and festivals.
 **16. Items have real stats, condition and lineage.** Every item is built from the same stat system as everything else.
 - *Stats and condition.* Items carry weight and stats such as sharpness, hardness, durability and warmth. Condition is read from current stats against base: an axe at a third of its base durability is described as ragged or nearly broken, and performs like it.
-- *Effect ranges.* Effects are ranges (\"damage to Health 2 to 6\"), then added to or multiplied by the user's relevant skill and attributes. The base pack already gives weapons dice ranges; skill modifiers build on that.
+- *Effect ranges.* Effects are ranges ("damage to Health 2 to 6"), then added to or multiplied by the user's relevant skill and attributes. The base pack already gives weapons dice ranges; skill modifiers build on that.
 - *Crafted items inherit.* A crafted item inherits weight and attributes from its ingredients, with a logical adjustment from the recipe and the crafter's skill. A stone axe weighs about a branch plus a stone, but hits far harder than either.
 - *Skill-gated recipes.* Recipes need a minimum skill level, so nobody crafts an obsidian broadsword when they can barely whittle a stick. Recipes can also be hidden until learned (see decision 13).
 - *Template and unique items.* Template items can be made endlessly given time and ingredients (axes, bread, rope). Unique items exist once in the world and are tracked by identity.
@@ -177,11 +177,20 @@ These stages run at island scale as a coarse plan that is fixed by the seed. Blo
 - *Social clusters.* NPCs form logical groups within their species (spouses, siblings, friends, rivals, enemies) based on location, religion, faction and occupation.
 - *Relationships evolve.* Bonds, good and bad, grow from characteristics, shared places and work, crossing paths and meeting each other's needs. They are pairwise ledger stats, like the player's own.
 
-**18. Talking to NPCs: one conversation system, three ways in.**
-- *Typed:* what you type to an NPC goes through the same parser and resolves to conversation topics (\"ask the miller about the flood\", \"tell her about the wolves\").
-- *Tapped:* contextual multi-choice topic tiles, built from what the NPC knows and what you have discovered. They are the default on Android and available everywhere.
-- *Free text:* with the optional AI plug-in (see the NPC design), you can say anything; its answers still stay within the NPC's facts.
-- NPCs speak through the voice-coloured templates by default.
+**18. Talking to NPCs: one conversation system, three ways in.** NPCs remember you, and "talk to" opens a menu of things you might want to say.
+- *Memory and greetings.* NPCs remember the player and greet you by how they feel about you: "Ah, you again..." from someone wary, "Hello, my friend!" from someone fond.
+- *Talk menu.* "Talk to the innkeeper" shows a short, generated multi-choice menu of intents, for example:
+    1. Can I have a drink? (thirsty)
+    2. Can I buy some food? (hungry)
+    3. Tell me what's been going on. (knowledge)
+    4. You look like a goblin that's eaten a wasps' nest. (aggressive)
+    5. Want to buy some bread? (trade)
+    6. Something else...
+- *Where options come from.* The player's needs and stats (thirst, hunger, Temporal meters), the NPC's occupation and stock, topics the player knows about, and the relationship so far. Wording comes from voice-coloured templates, so the same intent sounds different from a gruff player or to a suspicious NPC.
+- *Sentiment.* Every option carries a sentiment tag (friendly, polite, neutral, rude, aggressive, flattering). Choosing it writes relationship entries in the ledger, which shape future greetings, prices, gossip and help.
+- *Typed:* anything you type to an NPC goes through the same parser into the same intents and topics ("ask the miller about the flood").
+- *Tapped:* the same menu becomes the tap tiles on Android, so conversation needs no keyboard.
+- *Something else:* opens typed input, or free text through the optional AI plug-in (see the NPC design), whose answers still stay within the NPC's facts.
 
 **19. The base game plays out of the box.** The game ships with bundled packs, so with no story pack loaded it plays like a sandbox: a basic block-building survival game or an open-world adventure without a main quest.
 - Bundled packs cover core materials and objects, crafting trees, wildlife and common creatures, NPC species, cultures and occupations, building templates and settlements.
