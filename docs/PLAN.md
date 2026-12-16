@@ -14,7 +14,7 @@ Eleven decisions shape everything else, so they are settled before any code is w
 
 **1. Blocks are the simulation, not the narration.** The world is stored as blocks so it can be dug, built and generated, but the player never hears about blocks. A describer layer recognises clusters of blocks as named features ("a hut", "a pine wood", "a collapsed tunnel") and narrates what matters from where you stand. When the world changes, only the salient change is told: "The pine crashes down, opening a view east to the river."
 
-**2. One engine, a front end per form factor.** The engine knows nothing about screens. On Android the story view resizes above the keyboard so the latest text is never hidden, with tappable verb and noun chips and command history so typing is optional. On Windows desktop it is a plain input line and a real keyboard.
+**2. One engine, a front end per form factor.** The engine knows nothing about screens. On Android the story view resizes above the keyboard so the latest text is never hidden, with tappable verb and noun chips and command history so typing is optional. On Windows desktop it is a plain input line and a real keyboard. There is also a first-class command-line front end, 1980s style, that runs in any terminal.
 
 **3. Saves are one SQLite file.** World chunks are stored as compressed blobs keyed by region, and only chunks that differ from the generated world are saved. Player, NPC and quest state live in ordinary tables. Authored content (items, recipes, set-piece places) stays in readable text files in the repo, where it is easy to edit and review.
 
@@ -214,7 +214,7 @@ Goal: a small, complete, playable area that proves the core idea: a parser game 
 - Quest pack format and loader, plus a minimal base pack
 - Save and load as a single SQLite file, plus undo of the last move
 - Transcript-based automated tests (feed in commands, check the prose)
-- Windows desktop front end (plain input line) as the first playable shell
+- Command-line front end as the first playable shell, then the Avalonia desktop front end
 
 **Parser (Level 9 style, with modern comfort)**
 
@@ -276,7 +276,7 @@ Goal: a small, complete, playable area that proves the core idea: a parser game 
 
 Optional visual layers on top of the text, never replacing it.
 
-- Auto-map (ASCII or top-down)
+- Auto-map from one front-end-neutral map model: box-drawing room schematics and a character-grid overland map (ANSI colour, plain ASCII fallback) in the command line, a text-only map for screen readers, and graphics in Avalonia
 - Per-location illustrations, like the illustrated 80s releases
 - Optional 3D voxel view of the same world
 - Sound and ambience
@@ -343,7 +343,8 @@ Vertical slice: a parser game in a block world you can change, one authored regi
     - #40 Save system
 - #41 Sample Quest pack
     - #42 Sample Quest pack
-- #43 Desktop front end
+- #43 Front ends: CLI and desktop
+    - #91 CLI front end
     - #44 Desktop front end
 
 ### [M2 Open Country](https://github.com/Quorfee/Quest/milestone/2)
@@ -413,13 +414,13 @@ Deliberately out of scope for V1: pack scripting, AI scene renderer, alternative
 - #80 AI scene renderer
 - #81 Alternative combat scripts
 
-## Open design questions
+## Design decisions (interim, approved by Dave)
 
-- #82 **Block size inside the grid**: Overland scale is set by travel times. Should a block be about a metre (fine building, harder recognition) or coarser? Leaning: a metre.
-- #83 **Fixed or randomised traitor**: Should the traitor's relationship (sibling, child or parent) and the two factions involved be fixed, or randomised per playthrough?
-- #84 **AI plug-in access**: Do players bring their own API key or local model, or would there ever be a hosted service?
-- #85 **Island size per device**: Should Android get a smaller island, or the same island with quicker travel?
-- #86 **Android input style**: Typing with helpers, or fully playable by tapping chips alone?
-- #87 **Overland travel commands**: Pick a destination ('go to the forest'), or walk by compass with the game stopping at each landmark?
-- #88 **Visual layers**: Beyond the V2 AI scene renderer, are the M5 auto-map and illustrations wanted?
-- #89 **Multiplayer**: Ever, or strictly single-player?
+1. **Block size** (#82): one-metre blocks; the recogniser does the heavy lifting.
+2. **The traitor** (#83): randomised per playthrough from an authored shortlist of relatives and rival factions.
+3. **AI plug-in access** (#84): players bring their own key or local model; no hosted service.
+4. **Island size per device** (#85): the same island everywhere so saves are portable; Android defaults to quicker travel.
+5. **Android input** (#86): fully playable by tapping chips, with typing always available.
+6. **Overland travel** (#87): both compass walking (stopping at landmarks) and "go to X" for known places.
+7. **Visuals** (#88): the auto-map stays in Milestone 5; illustrations and 3D are decided after Milestone 4.
+8. **Multiplayer** (#89): single-player for V1, without ruling it out later.
