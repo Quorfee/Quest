@@ -1,9 +1,0 @@
-{
-  "name": "quest",
-  "version": "0.1.0",
-  "private": true,
-  "description": "An offline, text-driven voxel adventure",
-  "scripts": {
-    "test": "node --test"
-  }
-}
