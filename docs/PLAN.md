@@ -10,7 +10,7 @@ The hook: because the world is made of blocks, you can dig, build and reshape it
 
 ## Foundational decisions
 
-Nineteen decisions shape everything else, so they are settled before any code is written.
+Twenty decisions shape everything else, so they are settled before any code is written.
 
 **1. Blocks are the simulation, not the narration.** The world is stored as blocks so it can be dug, built and generated, but the player never hears about blocks. A describer layer recognises clusters of blocks as named features ("a hut", "a pine wood", "a collapsed tunnel") and narrates what matters from where you stand. When the world changes, only the salient change is told: "The pine crashes down, opening a view east to the river."
 
@@ -186,6 +186,14 @@ These stages run at island scale as a coarse plan that is fixed by the seed. Blo
 **19. The base game plays out of the box.** The game ships with bundled packs, so with no story pack loaded it plays like a sandbox: a basic block-building survival game or an open-world adventure without a main quest.
 - Bundled packs cover core materials and objects, crafting trees, wildlife and common creatures, NPC species, cultures and occupations, building templates and settlements.
 - They are ordinary packs (the same format as any story pack), loaded by default and replaceable or extendable by others.
+
+**20. Template groups and variants.** Packs define a group once and derive variants from it, so the world grows rich quickly. A group such as *bear* holds the shared definition; *brown bear* and *grizzly bear* say `like: bear` and change only what differs.
+- Works for items, creatures, NPC species and other kinds where useful (a group *axe* with stone, iron and steel variants).
+- Groups can be abstract, meaning never spawned or crafted directly.
+- Variants inherit every field, override what they need, add or remove behaviours, and adjust stats relatively (+2, x1.2) or absolutely.
+- Chains can go several levels deep (bear, brown bear, cave bear), and a pack can add variants to another pack's group.
+- Instances can vary within ranges, so no two bears are quite the same.
+- Recipes, quests and the parser can ask for any member of a group ("any axe", "a bear").
 
 **Risks and caveats**
 
@@ -416,6 +424,7 @@ Android front end, staged island generation, streaming, seasons, survival preset
 - #53 Paid transport and fast travel
 - #102 Item model: stats, condition and effect ranges
 - #103 Doors, locks and keys
+- #107 Template groups and variants in packs
 
 ### [M3 Living World](https://github.com/Quorfee/Quest/milestone/3)
 
