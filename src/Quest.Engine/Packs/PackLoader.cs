@@ -1,0 +1,417 @@
+using Quest.Engine.Content;
+using Quest.Engine.Core;
+using YamlDotNet.Core;
+
+namespace Quest.Engine.Packs;
+
+/// <summary>Every problem found while loading packs, reported together.</summary>
+public sealed class PackLoadException(IReadOnlyList<string> errors)
+    : Exception("The Quest packs could not be loaded:" + Environment.NewLine + string.Join(Environment.NewLine, errors.Select(e => " - " + e)))
+{
+    public IReadOnlyList<string> Errors { get; } = errors;
+}
+
+/// <summary>
+/// Loads Quest packs: reads manifests, works out a load order from dependencies, merges every
+/// pack's definitions (add, extend or override, with conflicts reported up front) and types them.
+/// </summary>
+/// <remarks>
+/// Bare ids in a pack belong to that pack (<c>lamp</c> in pack <c>base</c> is <c>base:lamp</c>), and
+/// references to another pack's things must be qualified. Handler names (behaviours, verb handlers)
+/// are engine-provided in V1, so bare handler names mean <c>base</c>.
+/// </remarks>
+public static class PackLoader
+{
+    public const string ManifestFile = "pack.yaml";
+
+    /// <summary>Loads the requested packs and everything they depend on from the available sources.</summary>
+    public static GameContent Load(IReadOnlyList<IPackSource> available, params IEnumerable<string> requested)
+    {
+        var errors = new List<string>();
+        var manifests = ReadManifests(available, errors);
+        Fail(errors);
+
+        var order = ResolveOrder(manifests, requested, errors);
+        Fail(errors);
+
+        var entries = Merge(order, manifests, errors);
+        Fail(errors);
+
+        var content = new GameContent([.. order.Select(id => manifests[id].Manifest)]);
+        foreach (var entry in entries.Values)
+        {
+            try
+            {
+                var definition = (IDefinition)typeof(Yaml).GetMethod(nameof(Yaml.Convert))!
+                    .MakeGenericMethod(entry.Kind.Type)
+                    .Invoke(null, [entry.Data, entry.Id.Namespace])!;
+                content.Add(entry.Kind.Type, definition, entry.Provenance);
+            }
+            catch (System.Reflection.TargetInvocationException ex) when (ex.InnerException is YamlException or FormatException)
+            {
+                errors.Add($"{entry.Kind.Singular} '{entry.Id}' ({entry.File}): {Describe(ex.InnerException)}");
+            }
+        }
+
+        Fail(errors);
+        Validate(content, errors);
+        Fail(errors);
+        return content;
+    }
+
+    private static Dictionary<string, LoadedPack> ReadManifests(IReadOnlyList<IPackSource> sources, List<string> errors)
+    {
+        var packs = new Dictionary<string, LoadedPack>(StringComparer.Ordinal);
+        foreach (var source in sources)
+        {
+            PackManifest manifest;
+            try
+            {
+                manifest = Yaml.Read<PackManifest>(source.Read(ManifestFile), "base");
+            }
+            catch (Exception ex) when (ex is YamlException or FormatException or IOException or KeyNotFoundException)
+            {
+                errors.Add($"{source.Location}/{ManifestFile}: {Describe(ex)}");
+                continue;
+            }
+
+            if (!Id.IsValidPart(manifest.Id))
+            {
+                errors.Add($"{source.Location}: pack id '{manifest.Id}' must be lower-case letters, digits and hyphens.");
+            }
+            else if (!packs.TryAdd(manifest.Id, new LoadedPack(manifest, source)))
+            {
+                errors.Add($"Pack '{manifest.Id}' is found twice: {packs[manifest.Id].Source.Location} and {source.Location}.");
+            }
+        }
+
+        return packs;
+    }
+
+    private static List<string> ResolveOrder(Dictionary<string, LoadedPack> packs, IEnumerable<string> requested, List<string> errors)
+    {
+        // Gather the dependency closure, checking each requirement as we go.
+        var needed = new SortedSet<string>(StringComparer.Ordinal);
+        var pending = new Stack<string>();
+        foreach (var id in requested)
+        {
+            if (!packs.ContainsKey(id))
+            {
+                errors.Add($"Pack '{id}' was asked for but is not installed.");
+                continue;
+            }
+
+            pending.Push(id);
+        }
+
+        while (pending.TryPop(out var id))
+        {
+            if (!needed.Add(id))
+            {
+                continue;
+            }
+
+            foreach (var (dependency, requirement) in packs[id].Manifest.Depends)
+            {
+                if (!packs.TryGetValue(dependency, out var found))
+                {
+                    errors.Add($"Pack '{id}' needs pack '{dependency}' ({requirement}), which is not installed.");
+                }
+                else if (!requirement.IsSatisfiedBy(found.Manifest.Version))
+                {
+                    errors.Add($"Pack '{id}' needs '{dependency}' {requirement}, but version {found.Manifest.Version} is installed.");
+                }
+                else
+                {
+                    pending.Push(dependency);
+                }
+            }
+        }
+
+        // Kahn's algorithm, taking ready packs in name order so the load order is stable.
+        var remaining = needed.ToDictionary(
+            id => id,
+            id => packs[id].Manifest.Depends.Keys.Count(needed.Contains),
+            StringComparer.Ordinal);
+        var order = new List<string>();
+        var ready = new SortedSet<string>(remaining.Where(kv => kv.Value == 0).Select(kv => kv.Key), StringComparer.Ordinal);
+        while (ready.Count > 0)
+        {
+            var next = ready.Min!;
+            ready.Remove(next);
+            order.Add(next);
+            foreach (var dependent in needed.Where(d => packs[d].Manifest.Depends.ContainsKey(next)))
+            {
+                if (--remaining[dependent] == 0)
+                {
+                    ready.Add(dependent);
+                }
+            }
+        }
+
+        if (order.Count < needed.Count)
+        {
+            errors.Add($"Packs depend on each other in a loop: {string.Join(", ", needed.Except(order))}.");
+        }
+
+        return order;
+    }
+
+    private static Dictionary<(ContentKind Kind, Id Id), RawEntry> Merge(
+        List<string> order,
+        Dictionary<string, LoadedPack> packs,
+        List<string> errors)
+    {
+        var entries = new Dictionary<(ContentKind, Id), RawEntry>();
+        foreach (var packId in order)
+        {
+            var pack = packs[packId];
+            var ancestors = Ancestors(packId, packs);
+            foreach (var path in pack.Source.Files())
+            {
+                if (path == ManifestFile)
+                {
+                    continue;
+                }
+
+                foreach (var (kind, data) in ReadFile(pack.Source, path, errors))
+                {
+                    MergeEntry(entries, kind, data, packId, $"{packId}/{path}", ancestors, errors);
+                }
+            }
+        }
+
+        return entries;
+    }
+
+    private static List<(ContentKind Kind, Dictionary<object, object?> Data)> ReadFile(IPackSource source, string path, List<string> errors)
+    {
+        var extension = Path.GetExtension(path).ToLowerInvariant();
+        var where = $"{source.Location}/{path}";
+        var found = new List<(ContentKind Kind, Dictionary<object, object?> Data)>();
+        try
+        {
+            if (extension is ".yaml" or ".yml")
+            {
+                if (Yaml.ReadUntyped(source.Read(path)) is not Dictionary<object, object?> root)
+                {
+                    errors.Add($"{where}: expected kinds at the top level (items:, verbs:, ...).");
+                    return found;
+                }
+
+                foreach (var (key, value) in root)
+                {
+                    if (ContentKinds.Find(key.ToString()!) is not { } kind)
+                    {
+                        errors.Add($"{where}: '{key}' is not a kind of content. Known kinds: {string.Join(", ", ContentKinds.All.Select(k => k.Key))}.");
+                    }
+                    else if (value is not List<object?> list || list.Any(e => e is not Dictionary<object, object?>))
+                    {
+                        errors.Add($"{where}: '{key}' should be a list of entries.");
+                    }
+                    else
+                    {
+                        found.AddRange(list.Cast<Dictionary<object, object?>>().Select(e => (kind, e)));
+                    }
+                }
+            }
+            else if (extension == ".md")
+            {
+                if (FrontMatter.Split(source.Read(path)) is not var (yaml, body)
+                    || Yaml.ReadUntyped(yaml) is not Dictionary<object, object?> data)
+                {
+                    errors.Add($"{where}: a Markdown definition needs YAML front matter between '---' lines.");
+                    return found;
+                }
+
+                var kindName = data.GetValueOrDefault("kind")?.ToString();
+                if (kindName is null || ContentKinds.Find(kindName) is not { } kind)
+                {
+                    errors.Add($"{where}: front matter needs 'kind:' naming a kind of content.");
+                    return found;
+                }
+
+                data.Remove("kind");
+                if (body.Length > 0)
+                {
+                    data["description"] = body;
+                }
+
+                data.TryAdd("id", Path.GetFileNameWithoutExtension(path));
+                found.Add((kind, data));
+            }
+        }
+        catch (YamlException ex)
+        {
+            errors.Add($"{where}: {Describe(ex)}");
+        }
+
+        return found;
+    }
+
+    private static void MergeEntry(
+        Dictionary<(ContentKind, Id), RawEntry> entries,
+        ContentKind kind,
+        Dictionary<object, object?> data,
+        string packId,
+        string file,
+        HashSet<string> ancestors,
+        List<string> errors)
+    {
+        var rawId = data.GetValueOrDefault("id")?.ToString();
+        if (string.IsNullOrWhiteSpace(rawId))
+        {
+            errors.Add($"{file}: a {kind.Singular} has no id.");
+            return;
+        }
+
+        Id id;
+        try
+        {
+            id = Id.Qualify(rawId, packId);
+        }
+        catch (FormatException ex)
+        {
+            errors.Add($"{file}: {ex.Message}");
+            return;
+        }
+
+        var mode = data.GetValueOrDefault("mode")?.ToString() ?? "add";
+        data.Remove("mode");
+        data["id"] = id.ToString();
+        entries.TryGetValue((kind, id), out var existing);
+
+        switch (mode)
+        {
+            case "add" when existing is not null:
+                errors.Add($"{file}: {kind.Singular} '{id}' is already defined by {existing.File}. Use 'mode: extend' or 'mode: override'.");
+                break;
+            case "add" when id.Namespace != packId:
+                errors.Add($"{file}: pack '{packId}' cannot add '{id}' to another pack's namespace; give it a bare id.");
+                break;
+            case "add":
+                entries[(kind, id)] = new RawEntry(kind, id, data, packId, file);
+                break;
+            case "extend" or "override" when existing is null:
+                errors.Add($"{file}: cannot {mode} {kind.Singular} '{id}' because no loaded pack defines it.");
+                break;
+            case "extend":
+                DeepMerge(existing!.Data, data);
+                existing.ExtendedBy.Add(packId);
+                break;
+            case "override" when existing!.OverriddenBy is { } other && !ancestors.Contains(other):
+                errors.Add($"{file}: pack '{packId}' and pack '{other}' both override {kind.Singular} '{id}', and neither depends on the other.");
+                break;
+            case "override":
+                entries[(kind, id)] = existing with { Data = data, OverriddenBy = packId, File = file };
+                break;
+            default:
+                errors.Add($"{file}: unknown mode '{mode}' on {kind.Singular} '{id}' (use add, extend or override).");
+                break;
+        }
+    }
+
+    /// <summary>Maps merge key by key, lists append new items, scalars are replaced.</summary>
+    private static void DeepMerge(Dictionary<object, object?> target, Dictionary<object, object?> source)
+    {
+        foreach (var (key, value) in source)
+        {
+            if (key is "id")
+            {
+                continue;
+            }
+
+            switch (target.GetValueOrDefault(key), value)
+            {
+                case (Dictionary<object, object?> a, Dictionary<object, object?> b):
+                    DeepMerge(a, b);
+                    break;
+                case (List<object?> a, List<object?> b):
+                    a.AddRange(b.Where(item => !a.Contains(item)));
+                    break;
+                default:
+                    target[key] = value;
+                    break;
+            }
+        }
+    }
+
+    private static HashSet<string> Ancestors(string packId, Dictionary<string, LoadedPack> packs)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var pending = new Stack<string>(packs[packId].Manifest.Depends.Keys);
+        while (pending.TryPop(out var id))
+        {
+            if (seen.Add(id) && packs.TryGetValue(id, out var pack))
+            {
+                foreach (var dependency in pack.Manifest.Depends.Keys)
+                {
+                    pending.Push(dependency);
+                }
+            }
+        }
+
+        return seen;
+    }
+
+    private static void Validate(GameContent content, List<string> errors)
+    {
+        void Check<T>(Id reference, string owner)
+            where T : class, IDefinition
+        {
+            if (!reference.IsEmpty && !content.Of<T>().ContainsKey(reference))
+            {
+                errors.Add($"{owner} refers to {ContentKinds.For<T>().Singular} '{reference}', which no loaded pack defines.");
+            }
+        }
+
+        foreach (var skill in content.Skills.Values)
+        {
+            foreach (var stat in skill.GoverningStats)
+            {
+                Check<Stats.StatDefinition>(stat, $"Skill '{skill.Id}'");
+            }
+        }
+
+        foreach (var material in content.Materials.Values)
+        {
+            Check<ItemDefinition>(material.Yields, $"Material '{material.Id}'");
+        }
+
+        foreach (var recipe in content.Recipes.Values)
+        {
+            Check<ItemDefinition>(recipe.Makes, $"Recipe '{recipe.Id}'");
+            Check<Skills.SkillDefinition>(recipe.Skill, $"Recipe '{recipe.Id}'");
+            foreach (var ingredient in recipe.Needs.Keys)
+            {
+                Check<ItemDefinition>(Id.Qualify(ingredient, recipe.Id.Namespace), $"Recipe '{recipe.Id}'");
+            }
+        }
+    }
+
+    private static void Fail(List<string> errors)
+    {
+        if (errors.Count > 0)
+        {
+            throw new PackLoadException(errors);
+        }
+    }
+
+    private static string Describe(Exception ex) => ex switch
+    {
+        YamlException { InnerException: { } inner } yaml => $"line {yaml.Start.Line}: {inner.Message}",
+        YamlException yaml => $"line {yaml.Start.Line}: {yaml.Message}",
+        _ => ex.Message,
+    };
+
+    private sealed record LoadedPack(PackManifest Manifest, IPackSource Source);
+
+    private sealed record RawEntry(ContentKind Kind, Id Id, Dictionary<object, object?> Data, string DefinedBy, string File)
+    {
+        public List<string> ExtendedBy { get; init; } = [];
+
+        public string? OverriddenBy { get; init; }
+
+        public Provenance Provenance => new(DefinedBy, File, ExtendedBy, OverriddenBy);
+    }
+}

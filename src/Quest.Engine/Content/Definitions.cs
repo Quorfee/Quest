@@ -1,0 +1,128 @@
+using Quest.Engine.Core;
+
+namespace Quest.Engine.Content;
+
+/// <summary>Anything a pack defines has a namespaced id.</summary>
+public interface IDefinition
+{
+    Id Id { get; }
+}
+
+/// <summary>A block material: what the world is built from.</summary>
+public sealed record MaterialDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    public required string Name { get; init; }
+
+    /// <summary>Blocks you cannot walk or see through.</summary>
+    public bool Solid { get; init; } = true;
+
+    public bool Liquid { get; init; }
+
+    /// <summary>Solid but see-through, like glass or leaves.</summary>
+    public bool Transparent { get; init; }
+
+    public bool Diggable { get; init; } = true;
+
+    /// <summary>How long a block takes to dig, in minutes, before tools and skill.</summary>
+    public double Hardness { get; init; } = 1;
+
+    /// <summary>The tool kind needed to dig it at all (<c>pick</c>), if any.</summary>
+    public string? Tool { get; init; }
+
+    /// <summary>The item you get from digging a block.</summary>
+    public Id Yields { get; init; }
+
+    /// <summary>Words the describer can use: "grey", "rough".</summary>
+    public IReadOnlyList<string> Adjectives { get; init; } = [];
+}
+
+/// <summary>An item template. Behaviours are handler names with parameters.</summary>
+public sealed record ItemDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    public required string Name { get; init; }
+
+    /// <summary>Nouns the parser accepts for it. The last word of the name is always included.</summary>
+    public IReadOnlyList<string> Nouns { get; init; } = [];
+
+    /// <summary>Words that tell it apart from similar things ("brass", "rusty").</summary>
+    public IReadOnlyList<string> Adjectives { get; init; } = [];
+
+    public string? Description { get; init; }
+
+    /// <summary>Weight in kilograms.</summary>
+    public double Weight { get; init; } = 1;
+
+    public bool Portable { get; init; } = true;
+
+    /// <summary>"some" for mass nouns ("some bread"); otherwise a or an is worked out.</summary>
+    public string? Article { get; init; }
+
+    /// <summary>Behaviour handler name to its parameters, e.g. <c>container: { capacity: 10 }</c>.</summary>
+    public IReadOnlyDictionary<string, Dictionary<string, string>> Behaviours { get; init; } =
+        new Dictionary<string, Dictionary<string, string>>();
+}
+
+/// <summary>What a verb expects after it.</summary>
+public enum ObjectRule
+{
+    None,
+    Optional,
+    Required,
+    Direction,
+    Topic,
+}
+
+/// <summary>A verb the parser knows: its words, the handler that carries it out, and what it expects.</summary>
+public sealed record VerbDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    /// <summary>Words and phrases that mean this verb ("take", "pick up", "grab").</summary>
+    public IReadOnlyList<string> Words { get; init; } = [];
+
+    /// <summary>The verb handler name; defaults to the verb's own name in <c>base</c>.</summary>
+    public string? Handler { get; init; }
+
+    public ObjectRule Takes { get; init; } = ObjectRule.Optional;
+
+    /// <summary>Takes no game time: save, undo, score.</summary>
+    public bool Meta { get; init; }
+
+    /// <summary>A hint shown when the player's command is not understood.</summary>
+    public string? Usage { get; init; }
+}
+
+/// <summary>A named list of words: filler words, articles and the like.</summary>
+public sealed record VocabularyDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    public IReadOnlyList<string> Words { get; init; } = [];
+}
+
+/// <summary>A crafting recipe.</summary>
+public sealed record RecipeDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    public required Id Makes { get; init; }
+
+    public int Count { get; init; } = 1;
+
+    /// <summary>Ingredient item ids (bare names are in the recipe's pack) to how many are used up.</summary>
+    public IReadOnlyDictionary<string, int> Needs { get; init; } = new Dictionary<string, int>();
+
+    /// <summary>A tool kind that must be carried but is not used up (<c>knife</c>).</summary>
+    public string? Tool { get; init; }
+
+    /// <summary>A place tag or item that must be at hand (<c>fire</c>, <c>workbench</c>).</summary>
+    public string? Station { get; init; }
+
+    public Id Skill { get; init; }
+
+    public double Minutes { get; init; } = 10;
+}

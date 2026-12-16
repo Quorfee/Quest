@@ -1,0 +1,6 @@
+recipes:
+  - { id: torch, makes: torch, needs: { stick: 1, straw: 1 }, skill: crafting, minutes: 5 }
+  - { id: planks, makes: plank, count: 4, needs: { log: 1 }, tool: axe, skill: crafting, minutes: 20 }
+  - { id: rope, makes: rope, needs: { straw: 3 }, skill: crafting, minutes: 15 }
+  - { id: flint-knife, makes: knife, needs: { flint: 1, stick: 1 }, skill: crafting, minutes: 15 }
+  - { id: club, makes: club, needs: { log: 1 }, tool: knife, skill: crafting, minutes: 20 }

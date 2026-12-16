@@ -1,0 +1,9 @@
+# Skills grow by use. Their governing stats set how fast they are learned and how far they can go.
+skills:
+  - { id: digging, name: digging, governing-stats: [strength, stamina], xp-per-use: 2 }
+  - { id: building, name: building, governing-stats: [strength, intelligence], xp-per-use: 2 }
+  - { id: crafting, name: crafting, governing-stats: [dexterity, resourcefulness], xp-per-use: 3 }
+  - { id: melee, name: close combat, governing-stats: [strength, dexterity], xp-per-use: 2 }
+  - { id: evasion, name: evasion, governing-stats: [agility, dexterity], xp-per-use: 2 }
+  - { id: woodcraft, name: woodcraft, governing-stats: [stamina, wisdom], xp-per-use: 2 }
+  - { id: persuasion, name: persuasion, governing-stats: [wisdom, compassion], xp-per-use: 1 }

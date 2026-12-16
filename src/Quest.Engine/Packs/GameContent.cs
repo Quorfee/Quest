@@ -1,0 +1,82 @@
+using Quest.Engine.Content;
+using Quest.Engine.Core;
+using Quest.Engine.Skills;
+using Quest.Engine.Stats;
+
+namespace Quest.Engine.Packs;
+
+/// <summary>Where a definition came from and who changed it.</summary>
+public sealed record Provenance(string DefinedBy, string File, IReadOnlyList<string> ExtendedBy, string? OverriddenBy);
+
+/// <summary>Everything the loaded packs define, merged and typed, plus the packs themselves.</summary>
+public sealed class GameContent
+{
+    private readonly Dictionary<Type, object> _byType = [];
+    private readonly Dictionary<(Type, Id), Provenance> _provenance = [];
+
+    internal GameContent(IReadOnlyList<PackManifest> packs)
+    {
+        Packs = packs;
+        var settings = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pack in packs)
+        {
+            foreach (var (key, value) in pack.Settings)
+            {
+                settings[key] = value;
+            }
+        }
+
+        Settings = settings;
+    }
+
+    /// <summary>The packs in load order: dependencies first.</summary>
+    public IReadOnlyList<PackManifest> Packs { get; }
+
+    /// <summary>Story settings merged across packs; later packs win.</summary>
+    public IReadOnlyDictionary<string, string> Settings { get; }
+
+    public IReadOnlyDictionary<Id, StatDefinition> Stats => Of<StatDefinition>();
+
+    public IReadOnlyDictionary<Id, SkillDefinition> Skills => Of<SkillDefinition>();
+
+    public IReadOnlyDictionary<Id, MaterialDefinition> Materials => Of<MaterialDefinition>();
+
+    public IReadOnlyDictionary<Id, ItemDefinition> Items => Of<ItemDefinition>();
+
+    public IReadOnlyDictionary<Id, VerbDefinition> Verbs => Of<VerbDefinition>();
+
+    public IReadOnlyDictionary<Id, VocabularyDefinition> Vocabulary => Of<VocabularyDefinition>();
+
+    public IReadOnlyDictionary<Id, RecipeDefinition> Recipes => Of<RecipeDefinition>();
+
+    public IReadOnlyDictionary<Id, T> Of<T>()
+        where T : class, IDefinition =>
+        _byType.TryGetValue(typeof(T), out var store) ? (Dictionary<Id, T>)store : new Dictionary<Id, T>();
+
+    public T Get<T>(Id id)
+        where T : class, IDefinition =>
+        Of<T>().TryGetValue(id, out var definition)
+            ? definition
+            : throw new KeyNotFoundException($"No {ContentKinds.For<T>().Singular} '{id}' is defined by the loaded packs.");
+
+    public Provenance ProvenanceOf<T>(Id id)
+        where T : class, IDefinition => _provenance[(typeof(T), id)];
+
+    public string? Setting(string key) => Settings.GetValueOrDefault(key);
+
+    /// <summary>The words of a vocabulary list, or none if no pack defines it.</summary>
+    public IReadOnlyList<string> Words(Id vocabulary) =>
+        Vocabulary.TryGetValue(vocabulary, out var list) ? list.Words : [];
+
+    internal void Add(Type type, IDefinition definition, Provenance provenance)
+    {
+        if (!_byType.TryGetValue(type, out var store))
+        {
+            store = Activator.CreateInstance(typeof(Dictionary<,>).MakeGenericType(typeof(Id), type))!;
+            _byType[type] = store;
+        }
+
+        ((System.Collections.IDictionary)store)[definition.Id] = definition;
+        _provenance[(type, definition.Id)] = provenance;
+    }
+}

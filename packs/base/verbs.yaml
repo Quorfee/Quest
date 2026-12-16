@@ -1,0 +1,39 @@
+# Verbs. Each maps many words to one canonical verb; the word typed is kept as a manner hint.
+# 'handler' names an engine handler (bare names mean base:); it defaults to the verb's own id.
+verbs:
+  - { id: look, words: [look, l, look around], takes: none }
+  - { id: examine, words: [examine, x, inspect, look at, study, check, read, search], takes: required, usage: "examine the lamp" }
+  - { id: inventory, words: [inventory, i, inv], takes: none }
+  - { id: go, words: [go, walk, run, head, travel, climb, move], takes: direction, usage: "go north (or n, s, e, w, u, d)" }
+  - { id: enter, words: [enter, go into, go in], takes: optional }
+  - { id: leave, words: [leave, exit, go out, out], takes: optional }
+  - { id: wait, words: [wait, z, rest], takes: none }
+  - { id: take, words: [take, get, pick up, grab, collect, lift], takes: required, usage: "take the lamp" }
+  - { id: drop, words: [drop, put down, discard, leave behind], takes: required, usage: "drop the rope" }
+  - { id: put, words: [put, place, insert, stow, pack], takes: required, usage: "put the key in the chest" }
+  - { id: open, words: [open, unlatch], takes: required }
+  - { id: close, words: [close, shut], takes: required }
+  - { id: eat, words: [eat, devour, munch, consume, nibble], takes: required }
+  - { id: drink, words: [drink, sip, quaff, swig], takes: required }
+  - { id: wear, words: [wear, put on, don], takes: required }
+  - { id: remove, words: [remove, take off, doff], takes: required }
+  - { id: light, words: [light, ignite, kindle, switch on], takes: required, usage: "light the lamp" }
+  - { id: extinguish, words: [extinguish, put out, douse, snuff, blow out], takes: required }
+  - { id: dig, words: [dig, tunnel, excavate, mine, burrow], takes: direction, usage: "dig north (or dig down)" }
+  - { id: build, words: [build, construct, raise, wall up, brick up], takes: optional, usage: "build a stone wall east" }
+  - { id: make, words: [make, craft, fashion, create], takes: required, usage: "make a torch" }
+  - { id: chop, words: [chop, fell, cut down, hew], takes: optional, usage: "chop tree" }
+  - { id: gather, words: [gather, forage, pick], takes: optional, usage: "gather sticks" }
+  - { id: hit, words: [hit, attack, strike, stab, impale, whack, smite, slash, punch, kick, kill, fight, thrust, bash, club], takes: required, usage: "hit the wolf with the axe" }
+  - { id: ask, words: [ask, question, quiz], takes: required, usage: "ask the miller about the cave" }
+  - { id: talk, words: [talk to, talk, speak to, speak with, greet, hello, hail], takes: optional }
+  - { id: give, words: [give, offer, hand, pay], takes: required, usage: "give the bread to the miller" }
+  - { id: score, words: [score], takes: none, meta: true }
+  - { id: save, words: [save], takes: optional, meta: true }
+  - { id: restore, words: [restore, load], takes: optional, meta: true }
+  - { id: undo, words: [undo, oops], takes: none, meta: true }
+  - { id: again, words: [again, g], takes: none, meta: true }
+  - { id: help, words: [help, hint, hints, verbs, about], takes: none, meta: true }
+  - { id: quit, words: [quit, q, exit game], takes: none, meta: true }
+  - { id: time, words: [time], takes: none, meta: true }
+  - { id: status, words: [status, health, stats, diagnose], takes: none, meta: true }

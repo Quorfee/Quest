@@ -1,0 +1,10 @@
+# Word lists the parser uses. Packs can extend them.
+vocabulary:
+  - id: filler
+    words: [i would like to, i'd like to, i want to, i wish to, i will, i'll, let me, let's, please, kindly, carefully, quickly, quietly, try to, attempt to, go and, then try, now, just, really]
+  - id: articles
+    words: [the, a, an, some, my, your, this, that, these, those]
+  - id: all
+    words: [all, everything, every, each]
+  - id: except
+    words: [except, but, apart from, other than, excluding]

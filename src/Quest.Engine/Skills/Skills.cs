@@ -9,7 +9,16 @@ namespace Quest.Engine.Skills;
 /// A skill that grows by use. The governing attributes set how fast it is learned and how far it
 /// can go (high Dexterity makes lockpicking come quicker).
 /// </summary>
-public sealed record SkillDefinition(Id Id, string Name, IReadOnlyList<Id> GoverningStats, double XpPerUse = 1.0);
+public sealed record SkillDefinition : Content.IDefinition
+{
+    public required Id Id { get; init; }
+
+    public required string Name { get; init; }
+
+    public IReadOnlyList<Id> GoverningStats { get; init; } = [];
+
+    public double XpPerUse { get; init; } = 1.0;
+}
 
 /// <summary>Raised when practice takes a skill to a new level.</summary>
 public sealed record SkillImproved(EntityId Entity, Id Skill, int Level) : GameEvent;

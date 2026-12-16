@@ -1,0 +1,133 @@
+# Everyday items. Behaviours are engine handlers (base:...) with parameters.
+items:
+  # Light
+  - id: lamp
+    name: brass lamp
+    nouns: [lamp, lantern]
+    adjectives: [brass, oil]
+    description: A dented brass lamp with a glass chimney. It sloshes with oil.
+    weight: 1.5
+    behaviours:
+      light-source: { radius: 6, fuel: 600 }
+  - id: torch
+    name: torch
+    adjectives: [pitch]
+    description: A stick bound with pitch-soaked straw.
+    weight: 0.5
+    behaviours:
+      light-source: { radius: 4, fuel: 60 }
+  - id: tinderbox
+    name: tinderbox
+    nouns: [tinderbox, tinder, flint and steel]
+    description: A small tin with flint, steel and a twist of dry tinder.
+    weight: 0.2
+    behaviours:
+      tool: { kinds: fire }
+
+  # Food and drink
+  - id: bread
+    name: loaf of bread
+    nouns: [loaf, bread]
+    adjectives: [brown]
+    description: A dense brown loaf, still faintly warm.
+    weight: 0.5
+    behaviours:
+      edible: { hunger: -30 }
+  - id: apple
+    name: apple
+    adjectives: [red, green]
+    weight: 0.2
+    behaviours:
+      edible: { hunger: -10, thirst: -5 }
+  - id: flask
+    name: water flask
+    nouns: [flask, water, bottle]
+    adjectives: [leather]
+    description: A leather flask of water.
+    weight: 1
+    behaviours:
+      drinkable: { thirst: -40, uses: 3 }
+
+  # Clothing
+  - id: cloak
+    name: woollen cloak
+    nouns: [cloak]
+    adjectives: [woollen, wool, grey]
+    description: A heavy grey cloak that smells of sheep and woodsmoke.
+    weight: 1.5
+    behaviours:
+      wearable: { slot: shoulders, warmth: 15 }
+
+  # Tools and weapons
+  - id: knife
+    name: knife
+    adjectives: [small, iron]
+    description: A small iron knife with a horn handle.
+    weight: 0.3
+    behaviours:
+      tool: { kinds: knife }
+      weapon: { damage: 1d4, style: thrust }
+  - id: hand-axe
+    name: hand axe
+    nouns: [axe, hatchet]
+    adjectives: [hand, iron]
+    description: A short-handled axe, good for kindling and better for felling.
+    weight: 1.2
+    behaviours:
+      tool: { kinds: axe }
+      weapon: { damage: 1d6, style: slash }
+  - id: pick
+    name: pick
+    nouns: [pick, pickaxe, mattock]
+    adjectives: [iron]
+    description: An iron pick, its point worn bright.
+    weight: 2.5
+    behaviours:
+      tool: { kinds: pick }
+      weapon: { damage: 1d6, style: thrust }
+  - id: shovel
+    name: shovel
+    nouns: [shovel, spade]
+    adjectives: [wooden]
+    description: A wooden spade shod with iron.
+    weight: 2
+    behaviours:
+      tool: { kinds: shovel }
+      weapon: { damage: 1d4, style: blunt }
+  - id: club
+    name: club
+    nouns: [club, cudgel]
+    adjectives: [heavy, oak]
+    weight: 1.5
+    behaviours:
+      weapon: { damage: 1d6, style: blunt }
+
+  # Containers
+  - id: sack
+    name: sack
+    nouns: [sack, bag]
+    adjectives: [hessian]
+    weight: 0.3
+    behaviours:
+      container: { capacity: 15 }
+  - id: chest
+    name: oak chest
+    nouns: [chest, box]
+    adjectives: [oak, wooden]
+    weight: 25
+    portable: false
+    behaviours:
+      container: { capacity: 60, openable: true, open: false }
+
+  # Materials you gather, dig or make. Block items can be built with.
+  - { id: stone, name: stone, nouns: [stone, stones, rock], weight: 3, article: some, behaviours: { block: { material: stone } } }
+  - { id: earth, name: earth, nouns: [earth, soil, dirt], weight: 2, article: some, behaviours: { block: { material: earth } } }
+  - { id: sand, name: sand, weight: 2, article: some, behaviours: { block: { material: sand } } }
+  - { id: gravel, name: gravel, weight: 2, article: some, behaviours: { block: { material: gravel } } }
+  - { id: clay, name: clay, weight: 2, article: some, behaviours: { block: { material: clay } } }
+  - { id: log, name: log, nouns: [log, logs, wood, timber], weight: 4, behaviours: { block: { material: wood } } }
+  - { id: plank, name: plank, nouns: [plank, planks, board], weight: 1, behaviours: { block: { material: planks } } }
+  - { id: straw, name: straw, nouns: [straw, thatch], weight: 0.2, article: some, behaviours: { block: { material: thatch } } }
+  - { id: stick, name: stick, nouns: [stick, sticks, twig], weight: 0.1 }
+  - { id: flint, name: flint, nouns: [flint, flints], adjectives: [sharp], weight: 0.2 }
+  - { id: rope, name: rope, nouns: [rope, coil], weight: 1 }
