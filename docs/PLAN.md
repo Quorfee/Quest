@@ -10,7 +10,7 @@ The hook: because the world is made of blocks, you can dig, build and reshape it
 
 ## Foundational decisions
 
-Twelve decisions shape everything else, so they are settled before any code is written.
+Nineteen decisions shape everything else, so they are settled before any code is written.
 
 **1. Blocks are the simulation, not the narration.** The world is stored as blocks so it can be dug, built and generated, but the player never hears about blocks. A describer layer recognises clusters of blocks as named features ("a hut", "a pine wood", "a collapsed tunnel") and narrates what matters from where you stand. When the world changes, only the salient change is told: "The pine crashes down, opening a view east to the river."
 
@@ -144,6 +144,48 @@ These stages run at island scale as a coarse plan that is fixed by the seed. Blo
 - *Fail forward.* True dead ends become new branches rather than game over. Kill the traitor before exposing them and you now look guilty, and the story continues from there. The narrator acknowledges what happened rather than pretending.
 - *Consequences are real.* Killing a core NPC is allowed. It is recorded in the ledger, NPCs react to it, and factions remember.
 - *Authored in packs.* The pack format lets authors declare each stage's roles, fallbacks and fail-forward branches. Transcript tests remove each role holder in turn and check the story still reaches an ending.
+**13. Knowledge is seeded per playthrough.** Some things the player learns are generated fresh for each game, so a restart means genuine re-learning rather than remembering answers.
+- *Spell words.* Each seed generates a language of magic: a small lexicon of words for properties (heat, weight, light, life...), operations (enhance, strengthen, weaken, mimic), targets and magnitudes. A spell is a short pattern of these words, a bit like a three-word address for an effect. Word sounds follow per-culture rules so the language feels native to the island.
+- *Flora.* Each plant species is assigned properties for that playthrough (healing, poison, warmth, sleep, sight...). The assignment follows logical rules (related plants share tendencies, appearance hints at use) so learning is deduction, not pure luck.
+- *Finding it out.* Knowledge is hidden in books and scrolls (some partial, some wrong), taught by knowledgeable NPCs (at a cost in coin, respect or obligation), or found by risky experiment.
+- *In the ledger.* What the player knows is stored as ledger facts and shown in their journal. Herbalism, magic and lore skills grow by use and set how much a single experiment or reading reveals.
+- Packs choose what is randomised and what stays canon.
+
+**14. Magic is natural and has a price.** Magic can only enhance, strengthen, weaken or mimic physical properties. It never creates from nothing.
+- *Conservation.* Every effect has a reaction of equal weight. Heat to light a fire is drawn from the surroundings, which grow colder. Healing draws vitality from somewhere. Resurrection needs a death; a killing spell returns life elsewhere.
+- *Cost.* The caster pays in Focus, Power and Fatigue, scaled by magnitude and range.
+- *Paired ledger entries.* Each cast writes the effect and its reaction as linked ledger entries with one cause, so the narrator can explain both ("The fire catches; frost creeps across the window").
+- *Danger and consequence.* If nothing suitable is nearby, the reaction falls on the caster. Faiths and factions have views on what you trade, especially life for life.
+
+**15. A calendar fast enough to see the seasons.** Game time is compressed so a player sees summer turn to winter, and the island's climate is starker than real England so the seasons and altitude genuinely matter.
+- *Suggested default calendar:* a 56-day year of eight 7-day months, two months per season (14 days each). With travel and sleep, typical play passes about 2 to 3 game days per real hour, so a season lasts roughly 5 to 7 hours of play and a full year 20 to 30 hours. Packs can change it.
+- Seasons change gradually day by day, not in sudden jumps. Ages, crop growth and building work are tuned to the compressed year rather than counted literally.
+- *Starker climate:* temperature falls with height about three times faster than in real England, winter snow covers the moors and the highest peaks keep it all year, the west–east rain contrast is stronger, and summers bring real dry, hot spells.
+- *Seasonal effects:* frozen rivers you can cross in winter, flooded fords in spring, passes closed by snow, longer summer days and darker winter ones, harvests and festivals.
+**16. Items have real stats, condition and lineage.** Every item is built from the same stat system as everything else.
+- *Stats and condition.* Items carry weight and stats such as sharpness, hardness, durability and warmth. Condition is read from current stats against base: an axe at a third of its base durability is described as ragged or nearly broken, and performs like it.
+- *Effect ranges.* Effects are ranges (\"damage to Health 2 to 6\"), then added to or multiplied by the user's relevant skill and attributes. The base pack already gives weapons dice ranges; skill modifiers build on that.
+- *Crafted items inherit.* A crafted item inherits weight and attributes from its ingredients, with a logical adjustment from the recipe and the crafter's skill. A stone axe weighs about a branch plus a stone, but hits far harder than either.
+- *Skill-gated recipes.* Recipes need a minimum skill level, so nobody crafts an obsidian broadsword when they can barely whittle a stick. Recipes can also be hidden until learned (see decision 13).
+- *Template and unique items.* Template items can be made endlessly given time and ingredients (axes, bread, rope). Unique items exist once in the world and are tracked by identity.
+- *Finite yields.* Sources yield a limited amount before they are spent: a tree gives a handful of sticks before it is wrecked, a seam of ore runs out. Other trees still give sticks, and some sources regrow with the seasons.
+- *Containers, doors and locks.* Chests, cupboards, doors and locks protect wealth and mean nobody (player or NPC) has to carry everything. Keys, lockpicking and break-ins tie into stealth and crime.
+
+**17. NPCs live by needs, and form relationships.**
+- *Three tiers.* Specific NPCs are individuals with names and histories. Template NPCs are generated as needed and can be numerous (wolves, rabbits, bandits), spawning by habitat in herds or packs. Quest-vital NPCs fill roles in a quest (and still follow decision 12).
+- *Needs drive actions.* Every NPC has core needs (hunger, thirst, rest, warmth, safety, company) feeding an action tree: hungry means cook, buy food or go to the inn; tired means go home to bed, especially at night. Species weights shape the tree, so rabbits do not become regulars at the inn.
+- *Social clusters.* NPCs form logical groups within their species (spouses, siblings, friends, rivals, enemies) based on location, religion, faction and occupation.
+- *Relationships evolve.* Bonds, good and bad, grow from characteristics, shared places and work, crossing paths and meeting each other's needs. They are pairwise ledger stats, like the player's own.
+
+**18. Talking to NPCs: one conversation system, three ways in.**
+- *Typed:* what you type to an NPC goes through the same parser and resolves to conversation topics (\"ask the miller about the flood\", \"tell her about the wolves\").
+- *Tapped:* contextual multi-choice topic tiles, built from what the NPC knows and what you have discovered. They are the default on Android and available everywhere.
+- *Free text:* with the optional AI plug-in (see the NPC design), you can say anything; its answers still stay within the NPC's facts.
+- NPCs speak through the voice-coloured templates by default.
+
+**19. The base game plays out of the box.** The game ships with bundled packs, so with no story pack loaded it plays like a sandbox: a basic block-building survival game or an open-world adventure without a main quest.
+- Bundled packs cover core materials and objects, crafting trees, wildlife and common creatures, NPC species, cultures and occupations, building templates and settlements.
+- They are ordinary packs (the same format as any story pack), loaded by default and replaceable or extendable by others.
 
 **Risks and caveats**
 
@@ -255,7 +297,7 @@ Goal: a small, complete, playable area that proves the core idea: a parser game 
 - Android front end: keyboard-safe layout, verb and noun chips, command history
 - Staged island generation from a seed (terrain, climate, rivers, settlements, roads and crossings), with biomes (forest, moor, mountains, coast)
 - Chunk streaming so the world can be very large
-- Seasons, and weather fronts that move across the whole island
+- Seasons on the compressed calendar, starker altitude and climate, and weather fronts that move across the whole island
 - Bigger recogniser catalogue, so more player builds become named places
 - Deeper crafting tiers and tools
 - Optional survival needs (hunger, cold, rest), see open questions
@@ -276,7 +318,8 @@ Goal: a small, complete, playable area that proves the core idea: a parser game 
 
 - Skills that improve by use (sneaking, smithing, archery, and so on)
 - Optional hit, parry and avoid combat handler, selectable per pack
-- Magic: learned spells with an original system of their own
+- Magic: conservation-based natural magic, with spell words seeded per playthrough
+- Herbalism: flora properties seeded per playthrough, learned from books, teachers and experiment
 - Equipment, armour and enchanting
 - Stealth, locks, theft and consequences
 
@@ -371,6 +414,8 @@ Android front end, staged island generation, streaming, seasons, survival preset
 - #51 Survival presets
 - #52 Overland travel experience
 - #53 Paid transport and fast travel
+- #102 Item model: stats, condition and effect ranges
+- #103 Doors, locks and keys
 
 ### [M3 Living World](https://github.com/Quorfee/Quest/milestone/3)
 
@@ -385,6 +430,8 @@ Full NPC generation, knowledge and rumours, dialogue, optional AI dialogue, ques
 - #60 Radiant quests
 - #61 Towns, shops and economy
 - #62 Factions, faiths and reputation
+- #104 Relationships and social clusters
+- #105 Bundled sandbox packs
 
 ### [M4 Hero](https://github.com/Quorfee/Quest/milestone/4)
 
@@ -397,6 +444,7 @@ Skill trees, combat depth, magic, equipment, stealth, creatures, and Quest 1's m
 - #67 Stealth, locks and crime
 - #68 Creatures and undead
 - #69 Quest 1 world and main storyline
+- #99 Seeded knowledge and herbalism
 
 ### [M5 Window on the World](https://github.com/Quorfee/Quest/milestone/5)
 
