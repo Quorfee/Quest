@@ -294,6 +294,9 @@ Deliberately out of scope for V1, to limit scope and risk.
 
 - Sandboxed scripting in packs, so a pack can define genuinely new mechanics rather than only combining engine behaviours.
 - Optional AI scene renderer that illustrates key moments and cut-scenes when online, built from the same facts the describer uses.
+- Buildings and settlements you build, run and trade: construct, refine and repair whole buildings, give them occupations (mill, inn, temple), buy, sell and rent them, at the risk of drawing a rival faction's notice ([#96](https://github.com/Quorfee/Quest/issues/96)).
+
+Ideas that aren't yet scheduled live in the [ideas register](IDEAS.md), as `idea` issues with no milestone.
 
 ## Tracking on GitHub
 
