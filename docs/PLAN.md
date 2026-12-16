@@ -10,7 +10,7 @@ The hook: because the world is made of blocks, you can dig, build and reshape it
 
 ## Foundational decisions
 
-Twelve decisions shape everything else, so they are settled before any code is written.
+Fifteen decisions shape everything else, so they are settled before any code is written.
 
 **1. Blocks are the simulation, not the narration.** The world is stored as blocks so it can be dug, built and generated, but the player never hears about blocks. A describer layer recognises clusters of blocks as named features ("a hut", "a pine wood", "a collapsed tunnel") and narrates what matters from where you stand. When the world changes, only the salient change is told: "The pine crashes down, opening a view east to the river."
 
@@ -144,6 +144,24 @@ These stages run at island scale as a coarse plan that is fixed by the seed. Blo
 - *Fail forward.* True dead ends become new branches rather than game over. Kill the traitor before exposing them and you now look guilty, and the story continues from there. The narrator acknowledges what happened rather than pretending.
 - *Consequences are real.* Killing a core NPC is allowed. It is recorded in the ledger, NPCs react to it, and factions remember.
 - *Authored in packs.* The pack format lets authors declare each stage's roles, fallbacks and fail-forward branches. Transcript tests remove each role holder in turn and check the story still reaches an ending.
+**13. Knowledge is seeded per playthrough.** Some things the player learns are generated fresh for each game, so a restart means genuine re-learning rather than remembering answers.
+- *Spell words.* Each seed generates a language of magic: a small lexicon of words for properties (heat, weight, light, life...), operations (enhance, strengthen, weaken, mimic), targets and magnitudes. A spell is a short pattern of these words, a bit like a three-word address for an effect. Word sounds follow per-culture rules so the language feels native to the island.
+- *Flora.* Each plant species is assigned properties for that playthrough (healing, poison, warmth, sleep, sight...). The assignment follows logical rules (related plants share tendencies, appearance hints at use) so learning is deduction, not pure luck.
+- *Finding it out.* Knowledge is hidden in books and scrolls (some partial, some wrong), taught by knowledgeable NPCs (at a cost in coin, respect or obligation), or found by risky experiment.
+- *In the ledger.* What the player knows is stored as ledger facts and shown in their journal. Herbalism, magic and lore skills grow by use and set how much a single experiment or reading reveals.
+- Packs choose what is randomised and what stays canon.
+
+**14. Magic is natural and has a price.** Magic can only enhance, strengthen, weaken or mimic physical properties. It never creates from nothing.
+- *Conservation.* Every effect has a reaction of equal weight. Heat to light a fire is drawn from the surroundings, which grow colder. Healing draws vitality from somewhere. Resurrection needs a death; a killing spell returns life elsewhere.
+- *Cost.* The caster pays in Focus, Power and Fatigue, scaled by magnitude and range.
+- *Paired ledger entries.* Each cast writes the effect and its reaction as linked ledger entries with one cause, so the narrator can explain both ("The fire catches; frost creeps across the window").
+- *Danger and consequence.* If nothing suitable is nearby, the reaction falls on the caster. Faiths and factions have views on what you trade, especially life for life.
+
+**15. A calendar fast enough to see the seasons.** Game time is compressed so a player sees summer turn to winter, and the island's climate is starker than real England so the seasons and altitude genuinely matter.
+- *Suggested default calendar:* a 56-day year of eight 7-day months, two months per season (14 days each). With travel and sleep, typical play passes about 2 to 3 game days per real hour, so a season lasts roughly 5 to 7 hours of play and a full year 20 to 30 hours. Packs can change it.
+- Seasons change gradually day by day, not in sudden jumps. Ages, crop growth and building work are tuned to the compressed year rather than counted literally.
+- *Starker climate:* temperature falls with height about three times faster than in real England, winter snow covers the moors and the highest peaks keep it all year, the west–east rain contrast is stronger, and summers bring real dry, hot spells.
+- *Seasonal effects:* frozen rivers you can cross in winter, flooded fords in spring, passes closed by snow, longer summer days and darker winter ones, harvests and festivals.
 
 **Risks and caveats**
 
@@ -255,7 +273,7 @@ Goal: a small, complete, playable area that proves the core idea: a parser game 
 - Android front end: keyboard-safe layout, verb and noun chips, command history
 - Staged island generation from a seed (terrain, climate, rivers, settlements, roads and crossings), with biomes (forest, moor, mountains, coast)
 - Chunk streaming so the world can be very large
-- Seasons, and weather fronts that move across the whole island
+- Seasons on the compressed calendar, starker altitude and climate, and weather fronts that move across the whole island
 - Bigger recogniser catalogue, so more player builds become named places
 - Deeper crafting tiers and tools
 - Optional survival needs (hunger, cold, rest), see open questions
@@ -276,7 +294,8 @@ Goal: a small, complete, playable area that proves the core idea: a parser game 
 
 - Skills that improve by use (sneaking, smithing, archery, and so on)
 - Optional hit, parry and avoid combat handler, selectable per pack
-- Magic: learned spells with an original system of their own
+- Magic: conservation-based natural magic, with spell words seeded per playthrough
+- Herbalism: flora properties seeded per playthrough, learned from books, teachers and experiment
 - Equipment, armour and enchanting
 - Stealth, locks, theft and consequences
 
@@ -397,6 +416,7 @@ Skill trees, combat depth, magic, equipment, stealth, creatures, and Quest 1's m
 - #67 Stealth, locks and crime
 - #68 Creatures and undead
 - #69 Quest 1 world and main storyline
+- #99 Seeded knowledge and herbalism
 
 ### [M5 Window on the World](https://github.com/Quorfee/Quest/milestone/5)
 
