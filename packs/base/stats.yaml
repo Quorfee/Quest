@@ -1,0 +1,36 @@
+# Every stat goes through the same modifier pipeline. Attributes run 1-30 around an average of 10.
+stats:
+  # Physical
+  - { id: strength, name: Strength, group: physical, kind: attribute, default: 10, min: 1, max: 30 }
+  - { id: stamina, name: Stamina, group: physical, kind: attribute, default: 10, min: 1, max: 30 }
+  - { id: dexterity, name: Dexterity, group: physical, kind: attribute, default: 10, min: 1, max: 30 }
+  - { id: resilience, name: Resilience, group: physical, kind: attribute, default: 10, min: 1, max: 30 }
+  - { id: agility, name: Agility, group: physical, kind: attribute, default: 10, min: 1, max: 30 }
+  # Mental
+  - { id: intelligence, name: Intelligence, group: mental, kind: attribute, default: 10, min: 1, max: 30 }
+  - { id: resourcefulness, name: Resourcefulness, group: mental, kind: attribute, default: 10, min: 1, max: 30 }
+  - { id: flexibility, name: Flexibility, group: mental, kind: attribute, default: 10, min: 1, max: 30 }
+  - { id: wisdom, name: Wisdom, group: mental, kind: attribute, default: 10, min: 1, max: 30 }
+  - { id: fortitude, name: Fortitude, group: mental, kind: attribute, default: 10, min: 1, max: 30 }
+  # Spiritual
+  - { id: peace, name: Peace, group: spiritual, kind: attribute, default: 10, min: 1, max: 30 }
+  - { id: compassion, name: Compassion, group: spiritual, kind: attribute, default: 10, min: 1, max: 30 }
+  - { id: goodness, name: Goodness, group: spiritual, kind: attribute, default: 10, min: 1, max: 30 }
+  - { id: focus, name: Focus, group: spiritual, kind: attribute, default: 10, min: 1, max: 30 }
+  - { id: power, name: Power, group: spiritual, kind: attribute, default: 10, min: 1, max: 30 }
+  # Temporal: fast meters, 0-100. Hunger, thirst and fatigue start empty; health and warmth full.
+  - { id: hunger, name: Hunger, group: temporal, kind: meter, default: 0, min: 0, max: 100 }
+  - { id: thirst, name: Thirst, group: temporal, kind: meter, default: 0, min: 0, max: 100 }
+  - { id: fatigue, name: Fatigue, group: temporal, kind: meter, default: 0, min: 0, max: 100 }
+  - { id: health, name: Health, group: temporal, kind: meter, default: 100, min: 0, max: 100 }
+  - { id: warmth, name: Warmth, group: temporal, kind: meter, default: 100, min: 0, max: 100 }
+  # Fiscal: coins you carry, with weight in kilograms
+  - { id: platinum, name: Platinum, group: fiscal, kind: coin, min: 0, weight-each: 0.01 }
+  - { id: gold, name: Gold, group: fiscal, kind: coin, min: 0, weight-each: 0.01 }
+  - { id: silver, name: Silver, group: fiscal, kind: coin, min: 0, weight-each: 0.01 }
+  - { id: copper, name: Copper, group: fiscal, kind: coin, min: 0, weight-each: 0.01 }
+  # Fiscal: held between two specific people
+  - { id: obligation, name: Obligation, group: fiscal, kind: relationship, min: -100, max: 100 }
+  - { id: respect, name: Respect, group: fiscal, kind: relationship, min: -100, max: 100 }
+  - { id: owed, name: Owed, group: fiscal, kind: relationship, min: -1000, max: 1000 }
+  - { id: trade, name: Trade, group: fiscal, kind: relationship, min: -100, max: 100 }

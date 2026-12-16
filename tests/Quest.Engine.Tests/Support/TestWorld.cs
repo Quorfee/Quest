@@ -47,7 +47,7 @@ internal sealed class TestWorld
                 "intelligence" or "wisdom" => (StatGroup.Mental, StatKind.Attribute, 10.0, 1.0, 30.0),
                 _ => (StatGroup.Physical, StatKind.Attribute, 10.0, 1.0, 30.0),
             };
-            yield return new StatDefinition(id, id.Name, group, kind, def, min, max);
+            yield return new StatDefinition { Id = id, Name = id.Name, Group = group, Kind = kind, Default = def, Min = min, Max = max };
         }
     }
 }
