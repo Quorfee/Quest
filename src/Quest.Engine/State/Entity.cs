@@ -1,5 +1,6 @@
 using Quest.Engine.Core;
 using Quest.Engine.Stats;
+using Quest.Engine.World;
 
 namespace Quest.Engine.State;
 
@@ -30,6 +31,9 @@ public sealed class Entity(EntityId id, EntityKind kind, string name)
 
     /// <summary>The entity this one is inside or carried by; <see cref="EntityId.None"/> for nowhere.</summary>
     public EntityId Location { get; internal set; }
+
+    /// <summary>Where it stands in the block world, when it is not inside or carried by something.</summary>
+    public BlockPos? Position { get; internal set; }
 
     public StatBlock Stats { get; } = new();
 

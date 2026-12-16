@@ -1,6 +1,7 @@
 using Quest.Engine.Core;
 using Quest.Engine.Stats;
 using Quest.Engine.Time;
+using Quest.Engine.World;
 
 namespace Quest.Engine.State;
 
@@ -31,6 +32,9 @@ public sealed class WorldState
     public EventBus Events { get; }
 
     public GameClock Clock { get; }
+
+    /// <summary>The block grid, the simulation's truth layer.</summary>
+    public VoxelWorld? Blocks { get; init; }
 
     public IReadOnlyCollection<Entity> Entities => _entities.Values;
 

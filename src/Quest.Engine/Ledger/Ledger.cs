@@ -2,6 +2,7 @@ using Quest.Engine.Core;
 using Quest.Engine.State;
 using Quest.Engine.Stats;
 using Quest.Engine.Time;
+using Quest.Engine.World;
 
 namespace Quest.Engine.Ledger;
 
@@ -95,6 +96,16 @@ public sealed class Ledger(WorldState world, StatCatalogue stats, int undoDepth 
             Record(new MoveEntity(target, to), cause);
         }
     }
+
+    public void SetPosition(EntityId target, BlockPos? position, Cause cause)
+    {
+        if (World[target].Position != position)
+        {
+            Record(new SetPosition(target, position), cause);
+        }
+    }
+
+    public void SetBlock(BlockPos position, Id material, Cause cause) => Record(new SetBlock(position, material), cause);
 
     public void SetProperty(EntityId target, Id key, string? value, Cause cause)
     {

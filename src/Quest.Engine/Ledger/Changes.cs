@@ -3,6 +3,7 @@ using Quest.Engine.Skills;
 using Quest.Engine.State;
 using Quest.Engine.Stats;
 using Quest.Engine.Time;
+using Quest.Engine.World;
 
 namespace Quest.Engine.Ledger;
 
@@ -65,6 +66,25 @@ public sealed class MoveEntity(EntityId target, EntityId to) : IEntityChange
     }
 
     public void Revert(WorldState world) => world[Target].Location = From;
+}
+
+/// <summary>Puts an entity at a block position (or takes it out of the block world with null).</summary>
+public sealed class SetPosition(EntityId target, BlockPos? position) : IEntityChange
+{
+    public EntityId Target { get; } = target;
+
+    public BlockPos? Position { get; } = position;
+
+    public BlockPos? Previous { get; private set; }
+
+    public void Apply(WorldState world)
+    {
+        var entity = world[Target];
+        Previous = entity.Position;
+        entity.Position = Position;
+    }
+
+    public void Revert(WorldState world) => world[Target].Position = Previous;
 }
 
 public sealed class SetProperty(EntityId target, Id key, string? value) : IEntityChange
