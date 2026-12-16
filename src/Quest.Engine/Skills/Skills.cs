@@ -1,0 +1,76 @@
+using Quest.Engine.Core;
+using Quest.Engine.Ledger;
+using Quest.Engine.State;
+using Quest.Engine.Stats;
+
+namespace Quest.Engine.Skills;
+
+/// <summary>
+/// A skill that grows by use. The governing attributes set how fast it is learned and how far it
+/// can go (high Dexterity makes lockpicking come quicker).
+/// </summary>
+public sealed record SkillDefinition(Id Id, string Name, IReadOnlyList<Id> GoverningStats, double XpPerUse = 1.0);
+
+/// <summary>Raised when practice takes a skill to a new level.</summary>
+public sealed record SkillImproved(EntityId Entity, Id Skill, int Level) : GameEvent;
+
+public static class SkillMath
+{
+    public const int MaxLevel = 100;
+    internal const double Epsilon = 1e-9;
+
+    /// <summary>Experience needed to reach a level: 5 × level², so early levels come quickly.</summary>
+    public static double XpForLevel(int level) => 5.0 * level * level;
+
+    public static int LevelFor(double xp) => Math.Min(MaxLevel, (int)Math.Floor(Math.Sqrt(Math.Max(0, xp) / 5.0) + Epsilon));
+
+    /// <summary>Learning speed from the average governing attribute: ×1 at 10, ×2 at 20, never below ×0.25.</summary>
+    public static double LearningRate(double attribute) => Math.Clamp(attribute / 10.0, 0.25, 3.0);
+
+    /// <summary>The highest level attributes allow: 40 + 3 per point, so an average 10 caps at 70.</summary>
+    public static int Cap(double attribute) => Math.Clamp(40 + (int)Math.Floor(3 * attribute), 0, MaxLevel);
+}
+
+/// <summary>Skill levels, practice and attribute gating.</summary>
+public sealed class SkillService(Ledger.Ledger ledger, StatService stats, IReadOnlyDictionary<Id, SkillDefinition> skills)
+{
+    public IReadOnlyDictionary<Id, SkillDefinition> Definitions { get; } = skills;
+
+    public int Level(EntityId entity, Id skill) =>
+        SkillMath.LevelFor(ledger.World[entity].Skills.GetValueOrDefault(skill));
+
+    public double GoverningAttribute(EntityId entity, Id skill)
+    {
+        var definition = Definition(skill);
+        return definition.GoverningStats.Count == 0
+            ? 10
+            : definition.GoverningStats.Average(stat => stats.Value(entity, stat));
+    }
+
+    public int Cap(EntityId entity, Id skill) => SkillMath.Cap(GoverningAttribute(entity, skill));
+
+    /// <summary>
+    /// Records a use of the skill. Harder tasks teach more; experience stops at the attribute cap.
+    /// Returns the new level.
+    /// </summary>
+    public int Practise(EntityId entity, Id skill, double difficulty = 1.0, Cause? cause = null)
+    {
+        var definition = Definition(skill);
+        var attribute = GoverningAttribute(entity, skill);
+        var current = ledger.World[entity].Skills.GetValueOrDefault(skill);
+        var ceiling = SkillMath.XpForLevel(SkillMath.Cap(attribute) + 1) - 0.001;
+        var gain = Math.Min(definition.XpPerUse * Math.Max(0, difficulty) * SkillMath.LearningRate(attribute), Math.Max(0, ceiling - current));
+        var before = SkillMath.LevelFor(current);
+        ledger.GainXp(entity, skill, gain, cause ?? Cause.Of($"practising {definition.Name}"));
+        var after = SkillMath.LevelFor(current + gain);
+        if (after > before)
+        {
+            ledger.World.Events.Publish(new SkillImproved(entity, skill, after));
+        }
+
+        return after;
+    }
+
+    private SkillDefinition Definition(Id skill) =>
+        Definitions.TryGetValue(skill, out var definition) ? definition : throw new KeyNotFoundException($"Unknown skill '{skill}'.");
+}
