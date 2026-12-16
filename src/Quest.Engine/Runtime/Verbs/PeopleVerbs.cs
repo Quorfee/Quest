@@ -1,0 +1,147 @@
+using Quest.Engine.Core;
+using Quest.Engine.State;
+
+namespace Quest.Engine.Runtime.Verbs;
+
+/// <summary>Talking to people, asking them things, and fighting.</summary>
+internal sealed class PeopleVerbs : IEngineModule
+{
+    public void Register(HandlerRegistry registry)
+    {
+        registry.Register<IVerbHandler>(BuiltIns.Base("ask"), new Verb(Ask));
+        registry.Register<IVerbHandler>(BuiltIns.Base("talk"), new Verb(Talk));
+        registry.Register<IVerbHandler>(BuiltIns.Base("hit"), new Verb(Hit));
+    }
+
+    private static void Ask(ActionContext c)
+    {
+        var npc = Person(c, "Ask whom?");
+        if (npc is null)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(c.Frame.Topic))
+        {
+            c.Fail($"What do you want to ask {npc.Name} about?");
+            return;
+        }
+
+        c.Game.Conversation.Ask(c, npc, c.Frame.Topic);
+    }
+
+    private static void Talk(ActionContext c)
+    {
+        var npc = Person(c, "Talk to whom?");
+        if (npc is null)
+        {
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(c.Frame.Topic))
+        {
+            c.Game.Conversation.Ask(c, npc, c.Frame.Topic);
+            return;
+        }
+
+        c.Game.Conversation.Greet(c, npc);
+    }
+
+    private static void Hit(ActionContext c)
+    {
+        var game = c.Game;
+        var target = c.One(c.Frame.DirectObject);
+        if (target is null)
+        {
+            return;
+        }
+
+        if (c.EntityOf(target) is not { } defender || defender.Kind is not (EntityKind.Npc or EntityKind.Creature))
+        {
+            c.Fail("Violence isn't the answer to that.");
+            return;
+        }
+
+        if (defender.Flag(Props.Dead))
+        {
+            c.Fail($"{Text.Capitalise(game.Items.Definite(defender))} is already dead.");
+            return;
+        }
+
+        Entity? weapon = null;
+        if (c.Frame.Instrument is { } with)
+        {
+            var found = c.One(with);
+            if (found is null)
+            {
+                return;
+            }
+
+            weapon = c.EntityOf(found);
+            if (weapon is null || !game.Items.IsCarriedBy(weapon, c.Actor))
+            {
+                c.Fail("You aren't holding that.");
+                return;
+            }
+        }
+        else
+        {
+            weapon = game.Items.AllCarried(c.Actor).FirstOrDefault(i => i.Flag(Props.Wielded) && game.Items.Has(i, "weapon"))
+                ?? game.Items.AllCarried(c.Actor).Where(i => game.Items.Has(i, "weapon")).OrderByDescending(i => i.Id.Value).FirstOrDefault();
+        }
+
+        if (!defender.Flag(Props.Hostile))
+        {
+            // Unprovoked: they fight back, and the village will remember.
+            c.Ledger.SetFlag(defender.Id, Props.Hostile, true, c.Cause($"you attack {defender.Name}"));
+        }
+
+        CombatSystem.Handler(game).Attack(c, c.Actor, defender, weapon);
+    }
+
+    /// <summary>The person addressed, or the only one present.</summary>
+    private static Entity? Person(ActionContext c, string question)
+    {
+        var game = c.Game;
+        if (c.Frame.DirectObject is null)
+        {
+            var present = game.CurrentPlace is { } place
+                ? game.BeingsIn(place).Where(b => b.Kind == EntityKind.Npc && !b.Flag(Props.Dead)).ToList()
+                : [];
+            if (present.Count == 1)
+            {
+                return present[0];
+            }
+
+            c.Fail(present.Count == 0 ? "There's nobody here to talk to." : question);
+            return null;
+        }
+
+        var target = c.One(c.Frame.DirectObject);
+        if (target is null)
+        {
+            return null;
+        }
+
+        var being = c.EntityOf(target);
+        if (being is null || being.Kind is not (EntityKind.Npc or EntityKind.Creature))
+        {
+            c.Fail("You get no answer.");
+            return null;
+        }
+
+        if (being.Flag(Props.Dead))
+        {
+            c.Fail($"{Text.Capitalise(game.Items.Definite(being))} is beyond answering.");
+            return null;
+        }
+
+        if (being.Kind == EntityKind.Creature)
+        {
+            c.Fail($"{Text.Capitalise(game.Items.Definite(being))} doesn't seem one for conversation.");
+            return null;
+        }
+
+        return being;
+    }
+}

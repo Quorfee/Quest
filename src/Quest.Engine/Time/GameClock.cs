@@ -60,6 +60,8 @@ public sealed class GameClock(EventBus events, GameTime start, DaylightSettings?
     /// Moves the clock to <paramref name="to"/>, which may be earlier (undo). Events are only
     /// raised when time moves forward.
     /// </summary>
+    internal void Restore(GameTime to) => Now = to;
+
     internal void SetNow(GameTime to)
     {
         var from = Now;

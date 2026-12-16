@@ -1,0 +1,513 @@
+using System.Globalization;
+using Quest.Engine.Content;
+using Quest.Engine.Core;
+using Quest.Engine.Parsing;
+using Quest.Engine.State;
+using Quest.Engine.World;
+
+namespace Quest.Engine.Runtime.Verbs;
+
+/// <summary>Changing the world: digging, building, felling trees, gathering and making things.</summary>
+internal sealed class WorldVerbs : IEngineModule
+{
+    private static readonly Id Digging = BuiltIns.Base("digging");
+    private static readonly Id Building = BuiltIns.Base("building");
+    private static readonly Id Woodcraft = BuiltIns.Base("woodcraft");
+    private static readonly Id Crafting = BuiltIns.Base("crafting");
+    private static readonly Id Wood = BuiltIns.Base("wood");
+    private static readonly Id Leaves = BuiltIns.Base("leaves");
+    private static readonly Id Air = MaterialPalette.Air;
+
+    public void Register(HandlerRegistry registry)
+    {
+        registry.Register<IVerbHandler>(BuiltIns.Base("dig"), new Verb(Dig));
+        registry.Register<IVerbHandler>(BuiltIns.Base("build"), new Verb(Build));
+        registry.Register<IVerbHandler>(BuiltIns.Base("chop"), new Verb(Chop));
+        registry.Register<IVerbHandler>(BuiltIns.Base("gather"), new Verb(Gather));
+        registry.Register<IVerbHandler>(BuiltIns.Base("make"), new Verb(Make));
+    }
+
+    /// <summary>A carried item that is a tool of the given kind ("pick", "axe").</summary>
+    internal static Entity? ToolOfKind(ActionContext c, string kind) =>
+        c.Game.Items.AllCarried(c.Actor).FirstOrDefault(i =>
+            c.Game.Items.Parameters(i, "tool").GetValueOrDefault("kinds", string.Empty)
+                .Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Contains(kind));
+
+    /// <summary>Puts new things in the actor's hands, or at their feet if they can't carry more.</summary>
+    internal static void Receive(ActionContext c, Id template, int count, string why, out int dropped)
+    {
+        var game = c.Game;
+        dropped = 0;
+        for (var i = 0; i < count; i++)
+        {
+            var definition = game.Content.Get<ItemDefinition>(template);
+            if (game.Items.Load(c.Actor) + definition.Weight > game.Items.CarryLimit(c.Actor))
+            {
+                game.Items.Spawn(template, c.Cause(why), position: c.Actor.Position);
+                dropped++;
+            }
+            else
+            {
+                game.Items.Spawn(template, c.Cause(why), c.Actor.Id);
+            }
+        }
+    }
+
+    private static void Dig(ActionContext c)
+    {
+        var game = c.Game;
+        if (c.Frame.Direction is not { } direction || c.Actor.Position is not { } standing)
+        {
+            c.Fail("Which way do you want to dig? (dig north, dig down...)");
+            return;
+        }
+
+        var plan = WorldEditing.PlanDig(game.Blocks, standing, direction);
+        if (plan is null)
+        {
+            c.Fail(direction is Direction.Up or Direction.Down or Direction.In or Direction.Out
+                ? "There's nothing you can dig there."
+                : $"There's nothing to dig into to the {direction.Name()}.");
+            return;
+        }
+
+        var materials = plan.Blocks.Select(game.Blocks.MaterialAt).ToList();
+        var material = materials[0];
+        if (material.Tool is { } needed && ToolOfKind(c, needed) is null)
+        {
+            c.Fail($"You can't dig through {material.Name} with your bare hands. You'd need {Text.Article(needed)} {needed}.");
+            return;
+        }
+
+        var shovel = ToolOfKind(c, "shovel") ?? ToolOfKind(c, "pick");
+        var skill = game.Skills.Level(c.Actor.Id, Digging);
+        var minutes = materials.Sum(m => m.Hardness) * 5 * (shovel is null && material.Tool is null ? 2 : 1) / (1 + (skill / 50.0));
+        var cause = c.Cause($"you dig {direction.Name()}");
+        if (plan.StandAt != standing)
+        {
+            c.Ledger.SetPosition(c.Actor.Id, plan.StandAt, cause);
+        }
+
+        foreach (var block in plan.Blocks)
+        {
+            c.Ledger.SetBlock(block, Air, cause);
+        }
+
+        var yields = materials.Where(m => !m.Yields.IsEmpty).GroupBy(m => m.Yields).ToList();
+        var dropped = 0;
+        foreach (var group in yields)
+        {
+            Receive(c, group.Key, group.Count(), "spoil from digging", out var d);
+            dropped += d;
+        }
+
+        game.Skills.Practise(c.Actor.Id, Digging, material.Hardness / 3, cause);
+        c.Elapsed = TimeSpan.FromMinutes(Math.Max(1, minutes));
+        var got = yields.Count == 0 ? string.Empty : $" You keep {Text.List(yields.Select(g => ItemService.Counted(game.Content.Get<ItemDefinition>(g.Key), g.Count())))}";
+        var spill = dropped > 0 ? ", though some of it has to stay on the ground." : yields.Count == 0 ? string.Empty : ".";
+        switch (direction)
+        {
+            case Direction.Down:
+                var landing = WorldEditing.Settle(game.Blocks, standing);
+                c.Ledger.SetPosition(c.Actor.Id, landing, cause);
+                c.Say($"You dig down through the {material.Name} and drop into the hole.{got}{spill}");
+                break;
+            case Direction.Up:
+                c.Say($"You hack at the {material.Name} overhead until it comes away.{got}{spill}");
+                break;
+            default:
+                c.Say($"You dig into the {material.Name} to the {direction.Name()}, clearing a passage you can walk into.{got}{spill}");
+                break;
+        }
+    }
+
+    private static void Build(ActionContext c)
+    {
+        var game = c.Game;
+        if (c.Frame.Direction is not { } direction || c.Actor.Position is not { } standing)
+        {
+            c.Fail("Which way do you want to build? (build a wall east...)");
+            return;
+        }
+
+        var blocks = game.Items.AllCarried(c.Actor).Where(i => game.Items.Has(i, "block")).ToList();
+        if (blocks.Count == 0)
+        {
+            c.Fail("You have nothing to build with. Stone, earth, logs or planks would do.");
+            return;
+        }
+
+        var words = new[] { c.Frame.DirectObject, c.Frame.Instrument }
+            .Where(p => p is not null)
+            .SelectMany(p => p!.Items.SelectMany(i => i.Adjectives.Append(i.Head)))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var kinds = blocks.GroupBy(i => i.Template).ToList();
+        var chosen = kinds.Where(k => game.Items.Nouns(k.First()).Any(words.Contains) || words.Contains(k.First().Name)).ToList();
+        if (chosen.Count == 0)
+        {
+            if (kinds.Count > 1)
+            {
+                c.Fail($"What do you want to build with: {Text.List(kinds.Select(k => game.Items.Definite(k.First())))}?");
+                return;
+            }
+
+            chosen = kinds;
+        }
+
+        var supply = chosen[0].ToList();
+        var plan = WorldEditing.PlanWall(game.Blocks, standing, direction);
+        if (plan is null)
+        {
+            c.Fail($"There's no room to build anything to the {direction.Name()}.");
+            return;
+        }
+
+        var item = supply[0];
+        if (supply.Count < plan.Cells.Count)
+        {
+            var definition = game.Items.Definition(item)!;
+            var needed = definition.Article == "some"
+                ? $"{Text.Number(plan.Cells.Count)} loads of {definition.Name}"
+                : ItemService.Counted(definition, plan.Cells.Count);
+            c.Fail($"That would take {needed}, and you only have {Text.Number(supply.Count)}.");
+            return;
+        }
+
+        var material = Id.Qualify(game.Items.Parameters(item, "block")["material"], "base");
+        var cause = c.Cause($"you build a wall {direction.Name()}");
+        if (plan.StandAt != standing)
+        {
+            c.Ledger.SetPosition(c.Actor.Id, plan.StandAt, cause);
+        }
+
+        foreach (var (cell, used) in plan.Cells.Zip(supply))
+        {
+            c.Ledger.SetBlock(cell, material, cause);
+            c.Ledger.Despawn(used.Id, cause);
+        }
+
+        var skill = game.Skills.Level(c.Actor.Id, Building);
+        game.Skills.Practise(c.Actor.Id, Building, cause: cause);
+        c.Elapsed = TimeSpan.FromMinutes(Math.Max(2, plan.Cells.Count * 6 / (1 + (skill / 50.0))));
+        var name = game.Blocks.Palette[material].Name;
+        c.Say(plan.Cells.Count <= 2
+            ? $"You fill the gap to the {direction.Name()} with {name}."
+            : $"You raise a low wall of {name} to the {direction.Name()}.");
+    }
+
+    private static void Chop(ActionContext c)
+    {
+        var game = c.Game;
+        if (c.Actor.Position is not { } standing)
+        {
+            c.Fail("There's nothing here to chop.");
+            return;
+        }
+
+        if (ToolOfKind(c, "axe") is not { } axe)
+        {
+            c.Fail("You'd need an axe for that.");
+            return;
+        }
+
+        var trunk = NearestTrunk(game.Blocks, standing, reach: 2) ?? NearestTrunk(game.Blocks, standing, reach: 12);
+        if (trunk is null)
+        {
+            c.Fail("There's no tree near enough to fell.");
+            return;
+        }
+
+        // Walk over to a tree you can see a little way off.
+        if (Math.Abs(trunk.Value.X - standing.X) > 2 || Math.Abs(trunk.Value.Y - standing.Y) > 2)
+        {
+            var beside = game.PlaceOf(standing)?.Cells
+                .Where(p => Math.Abs(p.X - trunk.Value.X) <= 1 && Math.Abs(p.Y - trunk.Value.Y) <= 1 && Math.Abs(p.Z - trunk.Value.Z) <= 1)
+                .OrderBy(p => p.DistanceTo(standing))
+                .Cast<BlockPos?>()
+                .FirstOrDefault();
+            if (beside is null)
+            {
+                c.Fail("There's no tree near enough to fell.");
+                return;
+            }
+
+            standing = beside.Value;
+            c.Ledger.SetPosition(c.Actor.Id, standing, c.Cause("you walk to a tree"));
+        }
+
+        var cause = c.Cause("you fell a tree");
+        var logs = 0;
+        var top = trunk.Value;
+        for (var p = trunk.Value; game.Blocks.MaterialAt(p).Id == Wood; p = p.Above)
+        {
+            c.Ledger.SetBlock(p, Air, cause);
+            logs++;
+            top = p;
+        }
+
+        var sticks = 0;
+        for (var dx = -2; dx <= 2; dx++)
+        {
+            for (var dy = -2; dy <= 2; dy++)
+            {
+                for (var dz = -1; dz <= 3; dz++)
+                {
+                    var leaf = top.Offset(dx, dy, dz);
+                    if (game.Blocks.Bounds.Contains(leaf) && game.Blocks.MaterialAt(leaf).Id == Leaves)
+                    {
+                        c.Ledger.SetBlock(leaf, Air, cause);
+                        sticks++;
+                    }
+                }
+            }
+        }
+
+        Receive(c, BuiltIns.Base("log"), logs, "a felled tree", out var dropped);
+        var stickCount = Math.Min(4, Math.Max(1, sticks / 6));
+        game.Items.Spawn(BuiltIns.Base("stick"), cause, position: standing);
+        for (var i = 1; i < stickCount; i++)
+        {
+            game.Items.Spawn(BuiltIns.Base("stick"), cause, position: standing);
+        }
+
+        var skill = game.Skills.Level(c.Actor.Id, Woodcraft);
+        game.Skills.Practise(c.Actor.Id, Woodcraft, 2, cause);
+        c.Elapsed = TimeSpan.FromMinutes(Math.Max(10, logs * 10 / (1 + (skill / 50.0))));
+        var kept = logs - dropped;
+        var carry = kept == logs
+            ? $"You trim it into {Count(logs, "log")} and keep them."
+            : kept == 0
+                ? $"You trim it into {Count(logs, "log")}, but you can't carry any more, so they stay on the ground."
+                : $"You trim it into {Count(logs, "log")} and carry {Count(kept, "log")}; the rest stay on the ground.";
+        c.Say($"You set to work with {game.Items.Definite(axe)}. The tree creaks, leans and comes down with a crash. {carry} Some sticks are scattered about.");
+    }
+
+    private static void Gather(ActionContext c)
+    {
+        var game = c.Game;
+        if (c.Actor.Position is not { } standing || game.CurrentPlace is not { } place)
+        {
+            c.Fail("There's nothing here to gather.");
+            return;
+        }
+
+        // Things anywhere has (sticks under trees) plus what this place's author said grows here.
+        var resources = place.Area is { } area && game.Content.Places.GetValueOrDefault(area.Id) is { } definition
+            ? definition.Resources.ToDictionary(r => Id.Qualify(r.Key, definition.Id.Namespace), r => r.Value)
+            : [];
+        var gatherable = game.Content.Items.Values
+            .Where(i => i.Behaviours.ContainsKey("gatherable") || resources.ContainsKey(i.Id))
+            .ToList();
+        var words = c.Frame.DirectObject?.Items.SelectMany(i => i.Adjectives.Append(i.Head)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var wanted = words is null
+            ? gatherable
+            : [.. gatherable.Where(i => i.Nouns.Append(i.Name).Append(i.Name.Split(' ')[^1]).Any(words.Contains))];
+        if (wanted.Count == 0)
+        {
+            c.Fail("That isn't something you can gather.");
+            return;
+        }
+
+        var placeEntity = game.PlaceEntity(place)!;
+        var day = game.Clock.Now.Day.ToString(CultureInfo.InvariantCulture);
+        var found = new List<(ItemDefinition Item, int Count)>();
+        foreach (var item in wanted)
+        {
+            var parameters = item.Behaviours.GetValueOrDefault("gatherable") ?? [];
+            int perDay;
+            if (resources.TryGetValue(item.Id, out var authored))
+            {
+                perDay = authored;
+            }
+            else if (Available(game, place, standing, parameters))
+            {
+                perDay = int.Parse(parameters.GetValueOrDefault("per-day", "6"), CultureInfo.InvariantCulture);
+            }
+            else
+            {
+                continue;
+            }
+
+            var key = Id.Of("base", $"gathered-{item.Id.Namespace}-{item.Id.Name}");
+            var record = placeEntity.Property(key)?.Split('/');
+            var taken = record is [var d, var n] && d == day ? int.Parse(n, CultureInfo.InvariantCulture) : 0;
+            var count = Math.Min(perDay - taken, int.Parse(parameters.GetValueOrDefault("count", "2"), CultureInfo.InvariantCulture));
+            if (count <= 0)
+            {
+                continue;
+            }
+
+            c.Ledger.SetProperty(placeEntity.Id, key, $"{day}/{taken + count}", c.Cause("gathering"));
+            found.Add((item, count));
+        }
+
+        if (found.Count == 0)
+        {
+            c.Fail(words is null
+                ? "You search about but find nothing worth gathering here."
+                : $"You search about but find no {c.Frame.DirectObject!.Text} here. Perhaps somewhere else, or another day.");
+            return;
+        }
+
+        var dropped = 0;
+        foreach (var (item, count) in found)
+        {
+            Receive(c, item.Id, count, "gathering", out var d);
+            dropped += d;
+        }
+
+        game.Skills.Practise(c.Actor.Id, Woodcraft, cause: c.Cause("gathering"));
+        c.Elapsed = TimeSpan.FromMinutes(10);
+        var list = Text.List(found.Select(f => ItemService.Counted(f.Item, f.Count)));
+        c.Say(dropped > 0 ? $"You gather {list}, but can't carry it all." : $"You gather {list}.");
+    }
+
+    private static void Make(ActionContext c)
+    {
+        var game = c.Game;
+        if (c.Frame.DirectObject is not { } phrase)
+        {
+            c.Fail("What do you want to make?");
+            return;
+        }
+
+        var words = phrase.Items.SelectMany(i => i.Adjectives.Append(i.Head)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var recipes = game.Content.Recipes.Values
+            .Where(r => words.Contains(r.Id.Name) || (game.Content.Items.GetValueOrDefault(r.Makes) is { } made
+                && made.Nouns.Append(made.Name.Split(' ')[^1]).Any(words.Contains)))
+            .ToList();
+        if (recipes.Count == 0)
+        {
+            c.Fail($"You don't know how to make {phrase.Text}.");
+            return;
+        }
+
+        // Prefer a recipe you have everything for.
+        var carried = game.Items.AllCarried(c.Actor).ToList();
+        var recipe = recipes.FirstOrDefault(r => Missing(game, r, carried).Count == 0) ?? recipes[0];
+        var missing = Missing(game, recipe, carried);
+        if (missing.Count > 0)
+        {
+            c.Fail($"To make that you'd need {Text.List(missing)}.");
+            return;
+        }
+
+        var cause = c.Cause($"you make {phrase.Text}");
+        foreach (var (name, count) in recipe.Needs)
+        {
+            var template = Id.Qualify(name, recipe.Id.Namespace);
+            foreach (var used in carried.Where(i => i.Template == template).Take(count).ToList())
+            {
+                c.Ledger.Despawn(used.Id, cause);
+            }
+        }
+
+        var product = game.Content.Get<ItemDefinition>(recipe.Makes);
+        Receive(c, recipe.Makes, recipe.Count, "something you made", out var dropped);
+        var skill = recipe.Skill.IsEmpty ? Crafting : recipe.Skill;
+        var level = game.Skills.Level(c.Actor.Id, skill);
+        game.Skills.Practise(c.Actor.Id, skill, cause: cause);
+        c.Elapsed = TimeSpan.FromMinutes(Math.Max(1, recipe.Minutes / (1 + (level / 50.0))));
+        var what = ItemService.Counted(product, recipe.Count);
+        c.Say(dropped > 0 ? $"You make {what}, and set it down as you can't carry any more." : $"You make {what}.");
+    }
+
+    private static List<string> Missing(GameSession game, RecipeDefinition recipe, List<Entity> carried)
+    {
+        var missing = new List<string>();
+        foreach (var (name, count) in recipe.Needs)
+        {
+            var template = Id.Qualify(name, recipe.Id.Namespace);
+            var have = carried.Count(i => i.Template == template);
+            if (have < count)
+            {
+                var item = game.Content.Items.GetValueOrDefault(template);
+                var label = item?.Name ?? name;
+                missing.Add(item is null ? $"{count - have} {label}" : ItemService.Counted(item, count - have));
+            }
+        }
+
+        if (recipe.Tool is { } tool && !carried.Any(i => game.Items.Parameters(i, "tool").GetValueOrDefault("kinds", string.Empty).Split(' ', ',').Contains(tool)))
+        {
+            missing.Add($"{Text.Article(tool)} {tool}");
+        }
+
+        return missing;
+    }
+
+    private static bool Available(GameSession game, Place place, BlockPos standing, IReadOnlyDictionary<string, string> parameters)
+    {
+        if (parameters.GetValueOrDefault("tags") is { } tags
+            && tags.Split(' ', ',', StringSplitOptions.RemoveEmptyEntries).Any(t => place.Area?.Tags.Contains(t) == true))
+        {
+            return true;
+        }
+
+        if (parameters.GetValueOrDefault("near") is not { } near)
+        {
+            return false;
+        }
+
+        var materials = near.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(m => Id.Qualify(m, "base")).ToHashSet();
+        for (var dx = -4; dx <= 4; dx++)
+        {
+            for (var dy = -4; dy <= 4; dy++)
+            {
+                for (var dz = -2; dz <= 4; dz++)
+                {
+                    var p = standing.Offset(dx, dy, dz);
+                    if (game.Blocks.Bounds.Contains(p) && materials.Contains(game.Blocks.MaterialAt(p).Id))
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static BlockPos? NearestTrunk(VoxelWorld world, BlockPos standing, int reach)
+    {
+        BlockPos? best = null;
+        var bestDistance = int.MaxValue;
+        for (var dx = -reach; dx <= reach; dx++)
+        {
+            for (var dy = -reach; dy <= reach; dy++)
+            {
+                for (var dz = -1; dz <= 1; dz++)
+                {
+                    var p = standing.Offset(dx, dy, dz);
+                    if (!world.Bounds.Contains(p) || world.MaterialAt(p).Id != Wood || world.MaterialAt(p.Below).Id == Wood || !HasCrown(world, p))
+                    {
+                        continue;
+                    }
+
+                    var distance = (dx * dx) + (dy * dy) + (dz * dz);
+                    if (distance < bestDistance)
+                    {
+                        best = p;
+                        bestDistance = distance;
+                    }
+                }
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>A trunk has leaves at its top; a timber wall doesn't.</summary>
+    private static bool HasCrown(VoxelWorld world, BlockPos trunk)
+    {
+        var top = trunk;
+        while (world.MaterialAt(top.Above).Id == Wood)
+        {
+            top = top.Above;
+        }
+
+        return new[] { top.Above, top.Offset(1, 0, 0), top.Offset(-1, 0, 0), top.Offset(0, 1, 0), top.Offset(0, -1, 0) }
+            .Any(p => world.Bounds.Contains(p) && world.MaterialAt(p).Id == Leaves);
+    }
+
+    private static string Count(int n, string noun) => n == 1 ? $"one {noun}" : $"{Text.Number(n)} {noun}s";
+}

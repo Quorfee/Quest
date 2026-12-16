@@ -1,0 +1,281 @@
+using Quest.Engine.Parsing;
+using Quest.Engine.State;
+using Quest.Engine.Time;
+using Quest.Engine.World;
+
+namespace Quest.Engine.Runtime;
+
+/// <summary>What the player perceives at a moment, so changes can be narrated.</summary>
+public sealed record Perception(
+    string? PlaceKey,
+    LightLevel Light,
+    IReadOnlyDictionary<Direction, string> Exits,
+    IReadOnlyDictionary<string, string> Visible,
+    IReadOnlyDictionary<string, string> Features,
+    string Weather,
+    DayPhase Phase,
+    bool Outdoors);
+
+/// <summary>
+/// Narrates a place from its prose, features, light, weather and contents, from where the player
+/// stands, and after each action reports only what changed.
+/// </summary>
+public sealed class Describer(GameSession game)
+{
+    private static readonly HashSet<string> SalientKinds = ["wall", "structure", "tree", "wood", "bridge", "hill", "river", "pond"];
+
+    public Perception Perceive(Entity actor)
+    {
+        var place = game.PlaceOf(actor);
+        var light = game.Light.LevelFor(actor);
+        var canSee = light != LightLevel.Dark;
+        return new Perception(
+            place?.Key,
+            light,
+            place is null || !canSee ? new Dictionary<Direction, string>() : place.Portals.ToDictionary(p => p.Direction, p => p.To.Key),
+            canSee ? game.VisiblePlaces(actor).Where(p => place?.Portals.All(x => x.To != p) != false).ToDictionary(p => p.Key, p => p.Name) : [],
+            canSee && place is not null ? game.FeaturesOf(place).Where(f => SalientKinds.Contains(f.Kind.Name)).GroupBy(f => f.Key).ToDictionary(g => g.Key, g => g.First().Name) : [],
+            game.Weather.Current.Id.ToString(),
+            game.Clock.Phase,
+            place?.Kind == PlaceKind.Outdoor);
+    }
+
+    /// <summary>Describes where the actor is. <paramref name="full"/> gives the whole description, not the brief one.</summary>
+    public void Describe(Entity actor, GameOutput output, bool full)
+    {
+        var place = game.PlaceOf(actor);
+        if (place is null)
+        {
+            output.Add(OutputKind.Prose, "You are nowhere at all.");
+            return;
+        }
+
+        if (!game.Light.CanSee(actor))
+        {
+            output.Add(OutputKind.Heading, "Darkness");
+            output.Add(OutputKind.Prose, "It is pitch dark. You can't see your hand in front of your face.");
+            return;
+        }
+
+        output.Add(OutputKind.Heading, Text.Title(place.Name));
+        var prose = new List<string>();
+        var area = place.Area;
+        var authored = area?.Description is not null;
+        var brief = game.Content.Places.GetValueOrDefault(area?.Id ?? default)?.Brief;
+        if (full || !game.HasVisited(place))
+        {
+            prose.Add(authored ? area!.Description! : Generated(place));
+        }
+        else if (brief is not null)
+        {
+            prose.Add(brief);
+        }
+
+        // Things the player made or changed are always worth a mention; for unauthored places, all features are.
+        var features = (authored ? game.NewFeaturesOf(place) : game.NewFeaturesOf(place).Concat(place.Kind == PlaceKind.Outdoor ? game.FeaturesOf(place) : []))
+            .Where(f => f.Kind.Name is not ("walls" or "roof" or "floor"))
+            .DistinctBy(f => f.Key)
+            .ToList();
+        if (features.Count > 0 && (full || !game.HasVisited(place)))
+        {
+            prose.Add($"Here you can see {Text.List(features.Select(f => f.Name))}.");
+        }
+
+        if (full || !game.HasVisited(place))
+        {
+            prose.Add(Atmosphere(place));
+        }
+
+        output.Add(OutputKind.Prose, string.Join(' ', prose.Where(p => p.Length > 0)));
+        output.Add(OutputKind.Prose, Views(actor, place, full));
+        output.Add(OutputKind.Prose, Exits(place));
+        output.Add(OutputKind.Prose, Contents(actor, place));
+    }
+
+    public void ReportChanges(Perception before, Entity actor, GameOutput output, bool alreadyDescribed)
+    {
+        var after = Perceive(actor);
+        if (before.PlaceKey != after.PlaceKey)
+        {
+            if (!alreadyDescribed)
+            {
+                var place = game.PlaceOf(actor);
+                Describe(actor, output, full: place is not null && !game.HasVisited(place));
+            }
+
+            return;
+        }
+
+        if ((before.Light == LightLevel.Dark) != (after.Light == LightLevel.Dark))
+        {
+            if (after.Light == LightLevel.Dark)
+            {
+                output.Notice("It is now pitch dark.");
+            }
+            else
+            {
+                output.Notice("You can see again.");
+                Describe(actor, output, full: true);
+            }
+
+            return;
+        }
+
+        foreach (var (direction, key) in after.Exits.Where(e => !before.Exits.TryGetValue(e.Key, out var k) || k != e.Value))
+        {
+            var to = game.Places.Find(key);
+            output.Notice($"A way opens to the {direction.Name()}{(to is null ? string.Empty : $", {Into(to)}")}.");
+        }
+
+        foreach (var direction in before.Exits.Keys.Where(d => !after.Exits.ContainsKey(d)))
+        {
+            output.Notice($"The way {direction.Name()} is closed off.");
+        }
+
+        var opened = after.Visible
+            .Where(v => !before.Visible.ContainsKey(v.Key) && !before.Visible.Values.Contains(v.Value))
+            .DistinctBy(v => v.Value)
+            .Select(v => $"{v.Value} {Towards(actor, game.Places.Find(v.Key))}".Trim())
+            .ToList();
+        if (opened.Count > 0)
+        {
+            output.Notice($"You can now see {Text.List(opened)}.");
+        }
+
+        foreach (var (key, name) in after.Features.Where(f => !before.Features.ContainsKey(f.Key)))
+        {
+            output.Notice($"There is now {name} here.");
+        }
+
+        foreach (var (key, name) in before.Features.Where(f => !after.Features.ContainsKey(f.Key)))
+        {
+            output.Notice($"{Text.Capitalise(name)} is gone.");
+        }
+
+        if (before.Phase != after.Phase && after.Outdoors)
+        {
+            output.Notice(after.Phase switch
+            {
+                DayPhase.Dawn => "The sky greys towards dawn.",
+                DayPhase.Morning => "The sun is up.",
+                DayPhase.Dusk => "The sun is going down.",
+                DayPhase.Evening => "Dusk thickens into evening.",
+                DayPhase.Night => "Night has fallen.",
+                _ => string.Empty,
+            });
+        }
+    }
+
+    private string Generated(Place place)
+    {
+        var features = game.FeaturesOf(place);
+        string? Find(string kind) => features.FirstOrDefault(f => f.Kind.Name == kind)?.Name;
+        var walls = Find("walls");
+        var roof = Find("roof");
+        return place.Kind switch
+        {
+            PlaceKind.Room => Text.Sentence($"{(place.Cells.Count <= 9 ? "A cramped room" : "A room")}{(walls is null ? string.Empty : $" with {walls}")}") + (roof is null ? string.Empty : $" Overhead is {roof}."),
+            PlaceKind.Tunnel => Text.Sentence($"A narrow tunnel{(walls is null ? string.Empty : $", {walls} pressing close on either side")}"),
+            PlaceKind.Cave => Text.Sentence($"A cave{(walls is null ? string.Empty : $" of {walls}")}") + (roof is null ? string.Empty : $" Above you is {roof}."),
+            _ => "Open country, rough grass and scattered stones under a wide sky.",
+        };
+    }
+
+    private string Atmosphere(Place place)
+    {
+        var weather = game.Weather.Current;
+        if (place.Kind == PlaceKind.Outdoor)
+        {
+            var phase = game.Clock.Phase switch
+            {
+                DayPhase.Dawn => "Dawn is breaking.",
+                DayPhase.Dusk => "The light is failing.",
+                DayPhase.Evening => "Evening is drawing in.",
+                DayPhase.Night => "It is night.",
+                _ => string.Empty,
+            };
+            return $"{phase} {weather.Outdoor}".Trim();
+        }
+
+        return place.Kind == PlaceKind.Room ? weather.Indoor ?? string.Empty : string.Empty;
+    }
+
+    private string Views(Entity actor, Place place, bool full)
+    {
+        var adjacent = place.Portals.Select(p => p.To).ToHashSet();
+        // One mention per name: an area split by a river or a building is still one place to the eye.
+        var adjacentNames = adjacent.Select(p => p.Name).Append(place.Name).ToHashSet(StringComparer.Ordinal);
+        var distant = game.VisiblePlaces(actor)
+            .Where(p => !adjacent.Contains(p) && !adjacentNames.Contains(p.Name))
+            .DistinctBy(p => p.Name)
+            .ToList();
+        var lines = new List<string>();
+        if (full && distant.Count > 0)
+        {
+            lines.Add($"Further off you can see {Text.List(distant.Take(4).Select(p => $"{p.Name} {Towards(actor, p)}".Trim()))}.");
+        }
+
+        if (full && actor.Position is { } eye)
+        {
+            var landmarks = game.Visibility.VisibleLandmarks(
+                    // An authored place (Crow Hill) is already named above; only nameless landmarks get a line.
+                    distant.Concat(adjacent).Where(p => p.Area is null && p != place).SelectMany(game.FeaturesOf).Where(f => f.Landmark),
+                    eye,
+                    game.Light.SightRange(actor) * 3)
+                .Where(f => !game.Areas.Any(a => a.Kind == PlaceKind.Outdoor && a.Bounds.ContainsColumn(f.Bounds.Centre.X, f.Bounds.Centre.Y)))
+                .DistinctBy(f => f.Name)
+                .Take(2)
+                .ToList();
+            foreach (var landmark in landmarks)
+            {
+                var direction = Directions.FromOffset(landmark.Bounds.Centre.X - eye.X, landmark.Bounds.Centre.Y - eye.Y);
+                lines.Add($"Away to the {direction.Name()} rises {landmark.Name}.");
+            }
+        }
+
+        return string.Join(' ', lines);
+    }
+
+    private static string Exits(Place place)
+    {
+        if (place.Portals.Count == 0)
+        {
+            return "There is no obvious way out.";
+        }
+
+        var exits = place.Portals
+            .OrderBy(p => p.Direction)
+            .Select(p => p.Kind == PortalKind.Door ? $"{p.Direction.Name()} through a doorway {Into(p.To)}" : $"{p.Direction.Name()} {Into(p.To)}");
+        return $"Exits: {Text.List(exits)}.";
+    }
+
+    private static string Into(Place place) => place.IsCovered ? $"into {place.Name}" : $"to {place.Name}";
+
+    private string Contents(Entity actor, Place place)
+    {
+        var parts = new List<string>();
+        var items = game.Items.ItemsIn(place).ToList();
+        if (items.Count > 0)
+        {
+            parts.Add($"You can see {game.Items.List(items)} here.");
+        }
+
+        foreach (var being in game.BeingsIn(place).Where(b => b != actor))
+        {
+            parts.Add(game.People.Presence(being));
+        }
+
+        return string.Join(' ', parts);
+    }
+
+    private static string Towards(Entity actor, Place? place)
+    {
+        if (place is null || actor.Position is not { } eye)
+        {
+            return string.Empty;
+        }
+
+        var target = place.Anchor;
+        return $"to the {Directions.FromOffset(target.X - eye.X, target.Y - eye.Y).Name()}";
+    }
+}

@@ -1,0 +1,518 @@
+using System.Globalization;
+using Quest.Engine.Content;
+using Quest.Engine.Core;
+using Quest.Engine.Ledger;
+using Quest.Engine.Packs;
+using Quest.Engine.Parsing;
+using Quest.Engine.Skills;
+using Quest.Engine.State;
+using Quest.Engine.Stats;
+using Quest.Engine.Time;
+using Quest.Engine.World;
+
+namespace Quest.Engine.Runtime;
+
+/// <summary>How to start a game.</summary>
+public sealed record GameOptions
+{
+    /// <summary>Every installed pack; the story's dependencies are found among them.</summary>
+    public required IReadOnlyList<IPackSource> Packs { get; init; }
+
+    /// <summary>The story pack to play.</summary>
+    public required string Story { get; init; }
+
+    public int Seed { get; init; } = 1;
+
+    /// <summary>Where saves go. Null disables saving.</summary>
+    public string? SaveDirectory { get; init; }
+}
+
+/// <summary>
+/// A running game: the engine's facade for every front end. Feed it lines with
+/// <see cref="Submit"/>; it parses, acts through the handler registry, advances time, runs the world's
+/// systems and narrates what changed.
+/// </summary>
+public sealed class GameSession
+{
+    public static readonly Id WeatherFact = Id.Of("base", "weather");
+    public static readonly Id VisitedFact = Id.Of("base", "visited");
+    public static readonly Id ScoreFact = Id.Of("base", "score");
+    public static readonly Id TurnsFact = Id.Of("base", "turns");
+
+    private readonly HashSet<BlockPos> _dirty = [];
+    private readonly Dictionary<string, (int Version, IReadOnlyList<Feature> Features)> _features = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, HashSet<string>> _baselineFeatures = new(StringComparer.Ordinal);
+    private readonly InputNormaliser _normaliser;
+    private readonly CommandParser _parser;
+    private PendingQuestion? _pending;
+    private string? _lastLine;
+
+    public GameSession(GameContent content, int seed = 1, string? saveDirectory = null)
+    {
+        Content = content;
+        Seed = seed;
+        SaveDirectory = saveDirectory;
+        Random = new Random(seed);
+        Handlers = new HandlerRegistry();
+        foreach (var module in BuiltIns.Modules)
+        {
+            module.Register(Handlers);
+        }
+
+        Events = new EventBus();
+        var daylight = new DaylightSettings(
+            Number("sunrise", 6),
+            Number("sunset", 19));
+        Clock = new GameClock(Events, ParseStartTime(content.Setting("start-time")), daylight);
+
+        var region = (content.Setting("region") is { } r ? content.Get<RegionDefinition>(Id.Parse(r)) : content.Regions.Values.FirstOrDefault())
+            ?? new RegionDefinition { Id = Id.Of("base", "nowhere"), Name = "nowhere", Width = 32, Depth = 32 };
+        Region = new RegionGenerator(region, seed);
+        Blocks = new VoxelWorld(new MaterialPalette(content.Materials.Values), Region);
+        World = new WorldState(Events, Clock) { Blocks = Blocks };
+        Ledger = new Ledger.Ledger(World, new StatCatalogue(content.Stats.Values));
+        Stats = new StatService(World, Ledger.Stats, Handlers);
+        Skills = new SkillService(Ledger, Stats, content.Skills);
+        Areas = [.. content.Places.Values.Where(p => p.Bounds is not null).Select(ToArea)];
+        Places = new PlaceGraph(Blocks, Areas);
+        Recogniser = new FeatureRecogniser(Blocks);
+        Visibility = new Visibility(Blocks);
+        Lexicon = Lexicon.From(content);
+        _normaliser = new InputNormaliser(Lexicon);
+        _parser = new CommandParser(Lexicon);
+        Resolver = new ReferenceResolver(new ParserContext());
+        Items = new ItemService(this);
+        People = new PeopleService(this);
+        Conversation = new Conversation(this);
+        Scope = new ScopeBuilder(this);
+        Light = new LightModel(this);
+        Weather = new WeatherService(this);
+        Describer = new Describer(this);
+        Events.Subscribe<BlocksChanged>(e => _dirty.UnionWith(e.Positions));
+
+        Lexicon.Learn(content.Items.Values.SelectMany(i => i.Nouns.Concat(i.Adjectives).Append(i.Name)));
+        Lexicon.Learn(content.Places.Values.SelectMany(p => p.Nouns.Append(p.Name)));
+        Lexicon.Learn(content.Recipes.Values.Select(r => r.Id.Name));
+        Lexicon.Learn(FeatureWords);
+
+        Player = SetUp();
+        foreach (var place in Places.Places)
+        {
+            _baselineFeatures[place.Key] = [.. FeaturesOf(place).Select(f => f.Key)];
+        }
+
+        Ledger.Commit();
+    }
+
+    public static GameSession Start(GameOptions options) =>
+        new(PackLoader.Load(options.Packs, options.Story), options.Seed, options.SaveDirectory);
+
+    public GameContent Content { get; }
+
+    public int Seed { get; }
+
+    public string? SaveDirectory { get; }
+
+    public Random Random { get; }
+
+    public HandlerRegistry Handlers { get; }
+
+    public EventBus Events { get; }
+
+    public GameClock Clock { get; }
+
+    public RegionGenerator Region { get; }
+
+    public VoxelWorld Blocks { get; }
+
+    public WorldState World { get; }
+
+    public Ledger.Ledger Ledger { get; }
+
+    public StatService Stats { get; }
+
+    public SkillService Skills { get; }
+
+    public IReadOnlyList<AreaDefinition> Areas { get; }
+
+    public PlaceGraph Places { get; }
+
+    public FeatureRecogniser Recogniser { get; }
+
+    public Visibility Visibility { get; }
+
+    public Lexicon Lexicon { get; }
+
+    public ReferenceResolver Resolver { get; }
+
+    public ItemService Items { get; }
+
+    public PeopleService People { get; }
+
+    public Conversation Conversation { get; }
+
+    public ScopeBuilder Scope { get; }
+
+    public LightModel Light { get; }
+
+    public WeatherService Weather { get; }
+
+    public Describer Describer { get; }
+
+    public Entity Player { get; private set; }
+
+    /// <summary>The story is over (the player died or won); only meta commands work.</summary>
+    public bool Over { get; internal set; }
+
+    /// <summary>Verbs whose handler isn't registered, so packs can be checked.</summary>
+    public IReadOnlyList<Id> MissingVerbHandlers =>
+        [.. Content.Verbs.Values.Select(HandlerName).Where(h => h != AgainVerb && !Handlers.Contains<IVerbHandler>(h))];
+
+    /// <summary>"again" is the session's own: it replays the last line rather than acting.</summary>
+    private static readonly Id AgainVerb = Id.Of("base", "again");
+
+    /// <summary>The story pack's id, which a save must match.</summary>
+    public string StoryId => Content.Packs[^1].Id;
+
+    public string Title => Content.Setting("title") ?? Content.Packs[^1].Name;
+
+    public int Turns => int.TryParse(World.Fact(new FactKey(TurnsFact, Player.Id)), CultureInfo.InvariantCulture, out var t) ? t : 0;
+
+    public int Score => int.TryParse(World.Fact(new FactKey(ScoreFact, Player.Id)), CultureInfo.InvariantCulture, out var s) ? s : 0;
+
+    /// <summary>The <c>max-score</c> setting, or else every quest stage's points added up.</summary>
+    public int MaxScore => (int)Number("max-score", Content.Quests.Values.Sum(q => q.Stages.Sum(s => s.Points)));
+
+    public Place? CurrentPlace => PlaceOf(Player);
+
+    /// <summary>The opening: title, introduction and the first description.</summary>
+    public GameOutput Begin()
+    {
+        var output = new GameOutput();
+        output.Add(OutputKind.Title, Title);
+        output.Add(OutputKind.Prose, Content.Setting("intro") ?? string.Empty);
+        Describer.Describe(Player, output, full: true);
+        MarkVisited();
+        QuestSystem.Advance(this, output);
+        Ledger.Commit();
+        return output;
+    }
+
+    /// <summary>Plays one line of input: one or more commands.</summary>
+    public GameOutput Submit(string line)
+    {
+        var output = new GameOutput();
+        line = line.Trim();
+        if (line.Length == 0)
+        {
+            output.Error("I beg your pardon?");
+            return output;
+        }
+
+        if (_pending is { } pending && TryAnswer(pending, line, output))
+        {
+            return output;
+        }
+
+        _pending = null;
+        var commands = _normaliser.Split(line);
+        if (commands.Count == 0)
+        {
+            output.Error("I beg your pardon?");
+            return output;
+        }
+
+        foreach (var tokens in commands)
+        {
+            var parsed = _parser.Parse(tokens);
+            if (parsed.Frame is not { } frame)
+            {
+                output.Error(parsed.Error!);
+                break;
+            }
+
+            if (frame.Verb == Id.Of("base", "again"))
+            {
+                if (_lastLine is null)
+                {
+                    output.Error("There is nothing to do again.");
+                    break;
+                }
+
+                var again = Submit(_lastLine);
+                foreach (var block in again.Blocks)
+                {
+                    output.Add(block.Kind, block.Text);
+                }
+
+                return output;
+            }
+
+            Execute(frame, output);
+            if (output.HasErrors || output.Quit)
+            {
+                break;
+            }
+        }
+
+        _lastLine = line;
+        return output;
+    }
+
+    /// <summary>The place an entity is in, by its position or what is carrying it.</summary>
+    public Place? PlaceOf(Entity entity)
+    {
+        var e = entity;
+        while (!e.Location.IsNone && World.Find(e.Location) is { } holder)
+        {
+            e = holder;
+        }
+
+        return e.Position is { } p ? PlaceOf(p) : null;
+    }
+
+    public Place? PlaceOf(BlockPos position) => Places.PlaceAt(position) ?? Places.NearestPlace(position);
+
+    /// <summary>People and creatures standing in a place.</summary>
+    public IEnumerable<Entity> BeingsIn(Place place) =>
+        World.Entities
+            .Where(e => e.Kind is EntityKind.Npc or EntityKind.Creature or EntityKind.Player && e.Location.IsNone && e.Position is { } p && PlaceOf(p) == place)
+            .OrderBy(e => e.Id.Value);
+
+    /// <summary>Recognised features of a place, cached until the place graph changes.</summary>
+    public IReadOnlyList<Feature> FeaturesOf(Place place)
+    {
+        if (_features.TryGetValue(place.Key, out var cached) && cached.Version == Places.Version)
+        {
+            return cached.Features;
+        }
+
+        var features = Recogniser.Recognise(place);
+        _features[place.Key] = (Places.Version, features);
+        return features;
+    }
+
+    /// <summary>Features of a place that weren't there when the world was made: things the player changed.</summary>
+    public IEnumerable<Feature> NewFeaturesOf(Place place) =>
+        FeaturesOf(place).Where(f => !_baselineFeatures.TryGetValue(place.Key, out var baseline) || !baseline.Contains(f.Key));
+
+    public IReadOnlyList<Place> VisiblePlaces(Entity actor)
+    {
+        var place = PlaceOf(actor);
+        if (place is null || actor.Position is not { } eye)
+        {
+            return [];
+        }
+
+        return Visibility.VisiblePlaces(Places, place, eye, Light.SightRange(actor));
+    }
+
+    public bool HasVisited(Place place) => World.HasFact(new FactKey(VisitedFact, Player.Id, PlaceEntity(place, create: false)?.Id ?? default));
+
+    /// <summary>The entity standing for a place, so facts (visited, known) can refer to it.</summary>
+    public Entity? PlaceEntity(Place place, bool create = true)
+    {
+        var existing = World.Entities.FirstOrDefault(e => e.Kind == EntityKind.Place && e.Property(Props.PlaceKey) == place.Key);
+        if (existing is not null || !create)
+        {
+            return existing;
+        }
+
+        var entity = Ledger.Spawn(EntityKind.Place, place.Name, EntityId.None, Cause.Of("a place is remembered"));
+        Ledger.SetProperty(entity.Id, Props.PlaceKey, place.Key, Cause.Of("a place is remembered"));
+        return entity;
+    }
+
+    public void AddScore(int points, GameOutput output, string? why = null)
+    {
+        Ledger.SetFact(new FactKey(ScoreFact, Player.Id), (Score + points).ToString(CultureInfo.InvariantCulture), Cause.Of(why ?? "score"));
+        output.Add(OutputKind.Score, $"[Your score has gone up by {points} point{(points == 1 ? string.Empty : "s")}.]");
+    }
+
+    internal void SetPending(PendingQuestion pending) => _pending = pending;
+
+    /// <summary>Called once a saved game has replaced the world's state.</summary>
+    internal void Restored(EntityId player, bool over)
+    {
+        Player = World[player];
+        Over = over;
+        Places.Reset();
+        _dirty.Clear();
+        _features.Clear();
+        _pending = null;
+        _lastLine = null;
+    }
+
+    /// <summary>Updates the place graph for blocks changed since the last call.</summary>
+    internal void Settle()
+    {
+        if (_dirty.Count > 0)
+        {
+            Places.Update([.. _dirty]);
+            _dirty.Clear();
+        }
+    }
+
+    internal void MarkVisited()
+    {
+        if (CurrentPlace is { } place && PlaceEntity(place) is { } entity)
+        {
+            Ledger.SetFact(new FactKey(VisitedFact, Player.Id, entity.Id), "true", Cause.Of($"you reach {place.Name}"));
+        }
+    }
+
+    internal static Id HandlerName(VerbDefinition verb) => Id.Qualify(verb.Handler ?? verb.Id.Name, "base");
+
+    internal void Execute(CommandFrame frame, GameOutput output)
+    {
+        if (!Content.Verbs.TryGetValue(frame.Verb, out var verb))
+        {
+            output.Error("I don't know how to do that.");
+            return;
+        }
+
+        if (!Handlers.TryResolve<IVerbHandler>(HandlerName(verb), out var handler))
+        {
+            output.Error("That isn't something you can do in this story.");
+            return;
+        }
+
+        if (Over && !verb.Meta)
+        {
+            output.Error("The story is over. You can UNDO, RESTORE a saved game or QUIT.");
+            return;
+        }
+
+        if (verb.Meta)
+        {
+            handler.Execute(new ActionContext(this, frame, Player, output));
+            return;
+        }
+
+        Ledger.BeginTurn();
+        var before = Describer.Perceive(Player);
+        var context = new ActionContext(this, frame, Player, output);
+        handler.Execute(context);
+        Settle();
+        if (context.Failed)
+        {
+            return;
+        }
+
+        // Narrate what the action changed (a new place, light) before the world answers it.
+        Describer.ReportChanges(before, Player, output, context.Described);
+        MarkVisited();
+        before = Describer.Perceive(Player);
+
+        var elapsed = context.Elapsed ?? Clock.Timing.ActionCost(Clock.Tier);
+        Ledger.Advance(elapsed, Cause.Of(frame.Text));
+        Ledger.SetFact(new FactKey(TurnsFact, Player.Id), (Turns + 1).ToString(CultureInfo.InvariantCulture), Cause.Of("a turn passes"));
+        foreach (var name in Handlers.NamesOf<ITurnSystem>())
+        {
+            Handlers.Resolve<ITurnSystem>(name).AfterAction(this, output, elapsed);
+            Settle();
+        }
+
+        if (Turns % 50 == 0)
+        {
+            Ledger.Compact();
+        }
+
+        Describer.ReportChanges(before, Player, output, alreadyDescribed: false);
+        MarkVisited();
+    }
+
+    private bool TryAnswer(PendingQuestion pending, string line, GameOutput output)
+    {
+        var tokens = InputNormaliser.Tokenise(line).Where(t => t is not ("," or ".")).ToList();
+        if (tokens.Count == 0 || Lexicon.IsVerbStart(tokens, 0))
+        {
+            return false;
+        }
+
+        _pending = null;
+        var refined = ReferenceResolver.Refine(pending.Item, tokens, Lexicon);
+        var phrase = pending.Phrase with { Items = [.. pending.Phrase.Items.Select(i => i == pending.Item ? refined : i)] };
+        var frame = pending.Frame.DirectObject == pending.Phrase
+            ? pending.Frame with { DirectObject = phrase }
+            : pending.Frame with
+            {
+                Prepositions = [.. pending.Frame.Prepositions.Select(p => p.Noun == pending.Phrase ? p with { Noun = phrase } : p)],
+            };
+        Execute(frame, output);
+        _lastLine = frame.Text;
+        return true;
+    }
+
+    private Entity SetUp()
+    {
+        var cause = Cause.Of("the story begins");
+        var player = Ledger.Spawn(EntityKind.Player, "you", EntityId.None, cause);
+        var start = Content.Setting("start") is { } s && Places.Find(Id.Qualify(s, Content.Packs[^1].Id).ToString()) is { } place
+            ? place.Anchor
+            : Region.Start;
+        Ledger.SetPosition(player.Id, start, cause);
+        Ledger.SetFact(new FactKey(WeatherFact, EntityId.None), Content.Setting("weather") ?? Weather.Default.Id.ToString(), cause);
+
+        foreach (var definition in Content.Places.Values.OrderBy(p => p.Id))
+        {
+            if (Places.Find(definition.Id.ToString()) is not { } at || at.Cells.Count == 0)
+            {
+                continue;
+            }
+
+            var cells = at.Cells.OrderBy(c => c.Y).ThenBy(c => c.X).ThenBy(c => c.Z).ToList();
+            foreach (var item in definition.Items)
+            {
+                Items.Spawn(item, cause, position: cells[Random.Next(cells.Count)]);
+            }
+        }
+
+        People.Populate(cause);
+        return player;
+    }
+
+    private AreaDefinition ToArea(PlaceDefinition place)
+    {
+        var (x0, y0, x1, y1) = RegionGenerator.ParseRect(place.Bounds!);
+        return new AreaDefinition
+        {
+            Id = place.Id,
+            Name = place.Name,
+            Bounds = new BlockBounds(new BlockPos(x0, y0, Region.Bounds.Min.Z), new BlockPos(x1, y1, Region.Bounds.Max.Z)),
+            Kind = place.Kind,
+            Tier = place.Tier == "overland" ? TravelTier.Overland : TravelTier.Room,
+            Crossing = TimeSpan.FromMinutes(place.Crossing),
+            Description = place.Description,
+            Nouns = place.Nouns,
+            Tags = place.Tags,
+            Landmark = place.Landmark,
+            Parent = place.Parent,
+        };
+    }
+
+    private double Number(string key, double fallback) =>
+        Content.Setting(key) is { } text && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : fallback;
+
+    private static GameTime ParseStartTime(string? text)
+    {
+        // "day 1, 08:00" or "08:00".
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return GameTime.At(1, 8);
+        }
+
+        var time = text.Split(',').Last().Trim().Split(':');
+        var day = text.Contains(',', StringComparison.Ordinal)
+            ? int.Parse(new string(text.Split(',')[0].Where(char.IsDigit).ToArray()), CultureInfo.InvariantCulture)
+            : 1;
+        return GameTime.At(day, int.Parse(time[0], CultureInfo.InvariantCulture), time.Length > 1 ? int.Parse(time[1], CultureInfo.InvariantCulture) : 0);
+    }
+
+    private static readonly string[] FeatureWords =
+    [
+        "wall", "walls", "roof", "ceiling", "floor", "ground", "tree", "trees", "trunk", "wood", "woods", "river",
+        "water", "stream", "pond", "pool", "bridge", "hill", "rise", "slope", "outcrop", "structure", "heap", "here",
+        "room", "cave", "tunnel", "outdoor", "thatched", "wooden", "rocky", "grassy", "tall", "stone", "door", "doorway",
+    ];
+}

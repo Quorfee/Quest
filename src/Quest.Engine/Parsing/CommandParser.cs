@@ -55,6 +55,12 @@ public sealed class CommandParser(Lexicon lexicon)
         var hints = ExtractSlotHints(rest);
         var frame = new CommandFrame(verb.Id, verbWord) { Text = text, Hints = hints };
 
+        // Verbs that take free text ("save my game") keep the words as they are.
+        if (verb.Takes == ObjectRule.Topic)
+        {
+            return ParseResult.Ok(frame with { Topic = rest.Count > 0 ? string.Join(' ', rest) : null });
+        }
+
         // "about ..." is a free-text topic, whatever the verb.
         var about = rest.IndexOf("about");
         if (about >= 0)
@@ -142,6 +148,21 @@ public sealed class CommandParser(Lexicon lexicon)
             }
 
             return direction;
+        }
+
+        // "build a wall north with the logs": a strong direction just before the instrument.
+        for (var i = 0; i < words.Count - 1; i++)
+        {
+            if (words[i + 1] is "with" or "using" && Directions.TryParse(words[i], out var middle) && !Directions.IsWeak(words[i]))
+            {
+                words.RemoveAt(i);
+                if (i > 0 && words[i - 1] is "to" or "towards")
+                {
+                    words.RemoveAt(i - 1);
+                }
+
+                return middle;
+            }
         }
 
         return null;

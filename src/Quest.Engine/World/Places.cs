@@ -122,7 +122,7 @@ public sealed class Place
 
     public TravelTier Tier => Area?.Tier ?? TravelTier.Room;
 
-    public TimeSpan Crossing => Area?.Crossing ?? (Kind == PlaceKind.Outdoor && Area is null ? TimeSpan.FromHours(2) : TimeSpan.FromMinutes(1));
+    public TimeSpan Crossing => Area?.Crossing ?? (Kind == PlaceKind.Outdoor && Area is null ? TimeSpan.FromMinutes(10) : TimeSpan.FromMinutes(1));
 
     /// <summary>The outermost place this one belongs to.</summary>
     public Place Root => Parent?.Root ?? this;

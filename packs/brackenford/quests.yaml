@@ -1,0 +1,21 @@
+quests:
+  - id: brooch
+    name: The Silver Brooch
+    stages:
+      - id: begun
+      - id: heard
+        when: [{ fact: heard-of-brooch }]
+        points: 5
+        text: "(You have a task: find Brannagh's silver brooch in the cave under Crow Hill.)"
+      - id: found
+        when: [{ has: brooch }]
+        points: 10
+        text: "That must be Brannagh's brooch."
+      - id: returned
+        when: [{ gave: brooch }]
+        points: 15
+        ends: true
+        text: >
+          Brannagh turns the brooch over in her hands and her eyes go bright. "You've no idea," she
+          says. "Sit. Eat. You'll not pay for a meal in Brackenford again." Outside, the river runs on
+          beneath the bridge, and for the first time in a long while you feel you have somewhere to be.

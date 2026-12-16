@@ -19,6 +19,16 @@ public static class ContentKinds
         new("verbs", "verb", typeof(VerbDefinition)),
         new("vocabulary", "words", typeof(VocabularyDefinition)),
         new("recipes", "recipe", typeof(RecipeDefinition)),
+        new("places", "place", typeof(PlaceDefinition)),
+        new("regions", "region", typeof(RegionDefinition)),
+        new("weather", "weather", typeof(WeatherDefinition)),
+        new("species", "species", typeof(SpeciesDefinition)),
+        new("cultures", "culture", typeof(CultureDefinition)),
+        new("occupations", "occupation", typeof(OccupationDefinition)),
+        new("npcs", "npc", typeof(NpcDefinition)),
+        new("creatures", "creature", typeof(CreatureDefinition)),
+        new("phrases", "phrase", typeof(PhraseDefinition)),
+        new("quests", "quest", typeof(QuestDefinition)),
     ];
 
     public static ContentKind? Find(string key) =>

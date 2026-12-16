@@ -4,6 +4,7 @@
     <Description>The UI-free Quest engine: world simulation, parser, describer and Quest pack loading.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="YamlDotNet" />
   </ItemGroup>
   <ItemGroup>

@@ -42,6 +42,16 @@ public sealed class Ledger(WorldState world, StatCatalogue stats, int undoDepth 
         }
     }
 
+    /// <summary>Forgets every recorded turn so none can be undone, as after setting up a new game or loading a save.</summary>
+    public void Commit() => _turns.Clear();
+
+    /// <summary>Starts again from a loaded game: no undo, and entry numbers carry on from the save.</summary>
+    internal void Restore(long sequence)
+    {
+        _turns.Clear();
+        _sequence = sequence;
+    }
+
     /// <summary>Reverts the most recent turn that changed anything. Returns false if there is nothing to undo.</summary>
     public bool UndoTurn()
     {

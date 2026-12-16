@@ -149,7 +149,7 @@ public class PlaceGraphTests
 
         Assert.Equal(4, graph.Places.Count);
         Assert.All(graph.Places, p => Assert.Equal("open country", p.Name));
-        Assert.All(graph.Places, p => Assert.Equal(TimeSpan.FromHours(2), p.Crossing));
+        Assert.All(graph.Places, p => Assert.Equal(TimeSpan.FromMinutes(10), p.Crossing));
     }
 
     [Fact]
