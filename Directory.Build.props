@@ -11,5 +11,9 @@
     <!-- CS1591: public members without XML docs. Docs are welcome, not mandatory. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Deterministic>true</Deterministic>
+    <!-- The repository uses SHA-256 object names, which the SDK's Source Link git queries
+         cannot read yet; without this every build fails with
+         "Unsupported repository extension 'objectformat'". -->
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
   </PropertyGroup>
 </Project>
