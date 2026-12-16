@@ -20,7 +20,7 @@ public sealed partial class MainWindow : Window
         _model.Story.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(() => StoryScroller.ScrollToEnd(), DispatcherPriority.Background);
         Opened += (_, _) =>
         {
-            _model.Start();
+            _model.Start(debug: Environment.GetCommandLineArgs().Contains("--debug", StringComparer.Ordinal));
             CommandBox.Focus();
         };
     }

@@ -65,13 +65,46 @@ public sealed class LightModel(GameSession game)
         var weather = game.Weather.Current;
         var place = game.PlaceOf(actor);
         var outdoors = place?.Kind == PlaceKind.Outdoor;
+        // Under trees the view closes in; on high ground it opens out.
+        var lie = outdoors ? Math.Min(2.0, 1 + (HeightAboveGround(actor) / 8.0)) * (UnderCanopy(actor) ? 0.35 : 1) : 1;
         return LevelFor(actor) switch
         {
-            LightLevel.Daylight => 96 * weather.Sight,
+            LightLevel.Daylight => 96 * weather.Sight * lie,
             LightLevel.Lit when outdoors => 8,
             LightLevel.Lit => 16,
             LightLevel.Dim => outdoors ? 16 * weather.Sight : 4,
             _ => 0,
         };
+    }
+
+    /// <summary>How far the actor stands above the region's usual ground level, in blocks.</summary>
+    public int HeightAboveGround(Entity actor) =>
+        actor.Position is { } p ? Math.Max(0, p.Z - (World.RegionGenerator.Ground + 1)) : 0;
+
+    /// <summary>True among trees: the crowns of at least two trees within a few blocks.</summary>
+    public bool UnderCanopy(Entity actor)
+    {
+        if (actor.Position is not { } eye || game.Blocks is not { } blocks)
+        {
+            return false;
+        }
+
+        var leaves = 0;
+        for (var dx = -4; dx <= 4; dx++)
+        {
+            for (var dy = -4; dy <= 4; dy++)
+            {
+                for (var dz = 2; dz <= 8; dz++)
+                {
+                    var p = eye.Offset(dx, dy, dz);
+                    if (blocks.Bounds.Contains(p) && blocks.MaterialAt(p) is { Transparent: true, Natural: true, Solid: true })
+                    {
+                        leaves++;
+                    }
+                }
+            }
+        }
+
+        return leaves >= 30;
     }
 }

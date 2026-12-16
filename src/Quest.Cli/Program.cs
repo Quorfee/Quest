@@ -57,6 +57,8 @@ catch (PackLoadException e)
     return 1;
 }
 
+game.DebugMode = options.Debug;
+
 var plain = options.Plain || Console.IsOutputRedirected || Environment.GetEnvironmentVariable("NO_COLOR") is not null;
 var renderer = new Renderer(Console.Out, plain, () => options.Width ?? Launcher.TerminalWidth());
 renderer.Write(game.Begin());

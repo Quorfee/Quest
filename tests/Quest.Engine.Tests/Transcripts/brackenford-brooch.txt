@@ -30,6 +30,8 @@ Taken.
 Tamsin says, “There's a wolf denning on Crow Hill.”
 
 > s
+You return to the west road.
+
 The West Road
 
 Exits: north through a doorway into the smithy, east to Brackenford and north-west to open country.
@@ -78,6 +80,8 @@ You can see a tinderbox and a sack here.
 Taken.
 
 > s
+You return to the taproom of the Drowned Lantern.
+
 The Taproom of the Drowned Lantern
 
 Exits: north through a doorway into the back room and south through a doorway to Brackenford.
@@ -85,6 +89,8 @@ Exits: north through a doorway into the back room and south through a doorway to
 Brannagh the innkeeper is here, stirring a pot over the fire.
 
 > s
+You return to Brackenford.
+
 Brackenford
 
 Exits: north through a doorway into the taproom of the Drowned Lantern, north-east, south-west and north-west to open country, east to the bridge, south to the south fields and west to the west road.
@@ -99,7 +105,7 @@ Crow Hill
 
 Crow Hill rises in grey stone steps above the village, bare but for gorse. Crows argue on the top. On its southern face a dark opening breaks the rock. A lid of grey cloud sits low over everything.
 
-Further off you can see Hollin Wood to the east, Brackenford to the south and the west road to the south-west.
+Further off you can see Brackenford to the south and the west road to the south-west. In the distance you can make out Hollin Wood to the east.
 
 Exits: north into a cave and east, south-east, south and west to open country.
 
@@ -185,6 +191,8 @@ The grey wolf lunges at you, but you twist away.
 
 > go to the taproom
 You make your way by a cave, Crow Hill, open country and Brackenford to the taproom of the Drowned Lantern, about 33 minutes on foot.
+
+You return to the taproom of the Drowned Lantern.
 
 The Taproom of the Drowned Lantern
 
