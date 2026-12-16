@@ -10,7 +10,7 @@ The hook: because the world is made of blocks, you can dig, build and reshape it
 
 ## Foundational decisions
 
-Fifteen decisions shape everything else, so they are settled before any code is written.
+Nineteen decisions shape everything else, so they are settled before any code is written.
 
 **1. Blocks are the simulation, not the narration.** The world is stored as blocks so it can be dug, built and generated, but the player never hears about blocks. A describer layer recognises clusters of blocks as named features ("a hut", "a pine wood", "a collapsed tunnel") and narrates what matters from where you stand. When the world changes, only the salient change is told: "The pine crashes down, opening a view east to the river."
 
@@ -162,6 +162,30 @@ These stages run at island scale as a coarse plan that is fixed by the seed. Blo
 - Seasons change gradually day by day, not in sudden jumps. Ages, crop growth and building work are tuned to the compressed year rather than counted literally.
 - *Starker climate:* temperature falls with height about three times faster than in real England, winter snow covers the moors and the highest peaks keep it all year, the west–east rain contrast is stronger, and summers bring real dry, hot spells.
 - *Seasonal effects:* frozen rivers you can cross in winter, flooded fords in spring, passes closed by snow, longer summer days and darker winter ones, harvests and festivals.
+**16. Items have real stats, condition and lineage.** Every item is built from the same stat system as everything else.
+- *Stats and condition.* Items carry weight and stats such as sharpness, hardness, durability and warmth. Condition is read from current stats against base: an axe at a third of its base durability is described as ragged or nearly broken, and performs like it.
+- *Effect ranges.* Effects are ranges (\"damage to Health 2 to 6\"), then added to or multiplied by the user's relevant skill and attributes. The base pack already gives weapons dice ranges; skill modifiers build on that.
+- *Crafted items inherit.* A crafted item inherits weight and attributes from its ingredients, with a logical adjustment from the recipe and the crafter's skill. A stone axe weighs about a branch plus a stone, but hits far harder than either.
+- *Skill-gated recipes.* Recipes need a minimum skill level, so nobody crafts an obsidian broadsword when they can barely whittle a stick. Recipes can also be hidden until learned (see decision 13).
+- *Template and unique items.* Template items can be made endlessly given time and ingredients (axes, bread, rope). Unique items exist once in the world and are tracked by identity.
+- *Finite yields.* Sources yield a limited amount before they are spent: a tree gives a handful of sticks before it is wrecked, a seam of ore runs out. Other trees still give sticks, and some sources regrow with the seasons.
+- *Containers, doors and locks.* Chests, cupboards, doors and locks protect wealth and mean nobody (player or NPC) has to carry everything. Keys, lockpicking and break-ins tie into stealth and crime.
+
+**17. NPCs live by needs, and form relationships.**
+- *Three tiers.* Specific NPCs are individuals with names and histories. Template NPCs are generated as needed and can be numerous (wolves, rabbits, bandits), spawning by habitat in herds or packs. Quest-vital NPCs fill roles in a quest (and still follow decision 12).
+- *Needs drive actions.* Every NPC has core needs (hunger, thirst, rest, warmth, safety, company) feeding an action tree: hungry means cook, buy food or go to the inn; tired means go home to bed, especially at night. Species weights shape the tree, so rabbits do not become regulars at the inn.
+- *Social clusters.* NPCs form logical groups within their species (spouses, siblings, friends, rivals, enemies) based on location, religion, faction and occupation.
+- *Relationships evolve.* Bonds, good and bad, grow from characteristics, shared places and work, crossing paths and meeting each other's needs. They are pairwise ledger stats, like the player's own.
+
+**18. Talking to NPCs: one conversation system, three ways in.**
+- *Typed:* what you type to an NPC goes through the same parser and resolves to conversation topics (\"ask the miller about the flood\", \"tell her about the wolves\").
+- *Tapped:* contextual multi-choice topic tiles, built from what the NPC knows and what you have discovered. They are the default on Android and available everywhere.
+- *Free text:* with the optional AI plug-in (see the NPC design), you can say anything; its answers still stay within the NPC's facts.
+- NPCs speak through the voice-coloured templates by default.
+
+**19. The base game plays out of the box.** The game ships with bundled packs, so with no story pack loaded it plays like a sandbox: a basic block-building survival game or an open-world adventure without a main quest.
+- Bundled packs cover core materials and objects, crafting trees, wildlife and common creatures, NPC species, cultures and occupations, building templates and settlements.
+- They are ordinary packs (the same format as any story pack), loaded by default and replaceable or extendable by others.
 
 **Risks and caveats**
 
@@ -390,6 +414,8 @@ Android front end, staged island generation, streaming, seasons, survival preset
 - #51 Survival presets
 - #52 Overland travel experience
 - #53 Paid transport and fast travel
+- #102 Item model: stats, condition and effect ranges
+- #103 Doors, locks and keys
 
 ### [M3 Living World](https://github.com/Quorfee/Quest/milestone/3)
 
@@ -404,6 +430,8 @@ Full NPC generation, knowledge and rumours, dialogue, optional AI dialogue, ques
 - #60 Radiant quests
 - #61 Towns, shops and economy
 - #62 Factions, faiths and reputation
+- #104 Relationships and social clusters
+- #105 Bundled sandbox packs
 
 ### [M4 Hero](https://github.com/Quorfee/Quest/milestone/4)
 
