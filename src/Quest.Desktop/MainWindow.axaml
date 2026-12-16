@@ -1,0 +1,6 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Quest.Desktop.MainWindow"
+        Title="Quest" Width="900" Height="640">
+  <TextBlock Margin="24" Text="Quest" FontSize="28" />
+</Window>

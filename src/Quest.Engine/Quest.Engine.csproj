@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Quest.Engine</RootNamespace>
+    <Description>The UI-free Quest engine: world simulation, parser, describer and Quest pack loading.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Quest.Engine.Tests" />
+  </ItemGroup>
+</Project>

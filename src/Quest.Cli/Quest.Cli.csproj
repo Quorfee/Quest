@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Quest.Cli</RootNamespace>
+    <AssemblyName>quest</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Quest.Engine\Quest.Engine.csproj" />
+  </ItemGroup>
+</Project>
