@@ -12,6 +12,9 @@ using Quest.Engine.World;
 
 namespace Quest.Engine.Runtime;
 
+/// <summary>A status line for front ends.</summary>
+public sealed record GameStatus(string Place, string Time, int Score, int MaxScore, int Turns);
+
 /// <summary>How to start a game.</summary>
 public sealed record GameOptions
 {
@@ -184,6 +187,14 @@ public sealed class GameSession
     public int MaxScore => (int)Number("max-score", Content.Quests.Values.Sum(q => q.Stages.Sum(s => s.Points)));
 
     public Place? CurrentPlace => PlaceOf(Player);
+
+    /// <summary>What a status bar shows: where you are, when it is, and the score.</summary>
+    public GameStatus Status => new(
+        Light.CanSee(Player) ? Text.Title(CurrentPlace?.Name ?? "Nowhere") : "Darkness",
+        Clock.Now.ToString(),
+        Score,
+        MaxScore,
+        Turns);
 
     /// <summary>The opening: title, introduction and the first description.</summary>
     public GameOutput Begin()
