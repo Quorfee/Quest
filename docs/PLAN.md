@@ -363,6 +363,7 @@ Deliberately out of scope for V1, to limit scope and risk.
 - Sandboxed scripting in packs, so a pack can define genuinely new mechanics rather than only combining engine behaviours.
 - Optional AI scene renderer that illustrates key moments and cut-scenes when online, built from the same facts the describer uses.
 - Buildings and settlements you build, run and trade: construct, refine and repair whole buildings, give them occupations (mill, inn, temple), buy, sell and rent them, at the risk of drawing a rival faction's notice ([#96](https://github.com/Quorfee/Quest/issues/96)).
+- Quest 2, "Undead Apocalypse": the story pack for the next major version. Shipwrecked on an island where all life is undead, you survive, then heal the world back to life region by region until the showdown with the nemesis who drives them. It reuses the engine, and adds identity-preserving transformations, region restoration state, pack-defined starts and a world-scale antagonist ([#109](https://github.com/Quorfee/Quest/issues/109), see the ideas register).
 
 Ideas that aren't yet scheduled live in the [ideas register](IDEAS.md), as `idea` issues with no milestone.
 
