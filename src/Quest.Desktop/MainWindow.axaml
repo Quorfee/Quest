@@ -1,6 +1,71 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Quest.Desktop"
         x:Class="Quest.Desktop.MainWindow"
-        Title="Quest" Width="900" Height="640">
-  <TextBlock Margin="24" Text="Quest" FontSize="28" />
+        x:DataType="local:GameViewModel"
+        Title="{Binding Title}" Width="900" Height="680" MinWidth="480" MinHeight="360">
+  <Window.Styles>
+    <Style Selector="SelectableTextBlock.story">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="FontSize" Value="17" />
+      <Setter Property="LineHeight" Value="26" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+      <Setter Property="FontFamily" Value="Georgia, Cambria, 'Times New Roman', serif" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Title">
+      <Setter Property="FontSize" Value="30" />
+      <Setter Property="LineHeight" Value="40" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="#E8C468" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Heading">
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="#8FD3E8" />
+      <Setter Property="Margin" Value="0,8,0,6" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Error">
+      <Setter Property="Foreground" Value="#F08A7E" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Question">
+      <Setter Property="Foreground" Value="#E8C468" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Notice">
+      <Setter Property="FontStyle" Value="Italic" />
+      <Setter Property="Foreground" Value="#A8A8A8" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Score">
+      <Setter Property="Foreground" Value="#9BD68A" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Command">
+      <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, monospace" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Foreground" Value="#C8C8C8" />
+      <Setter Property="Margin" Value="0,10,0,8" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Background="#1F2A33" Padding="16,8">
+      <TextBlock Text="{Binding Status}" FontSize="14" Foreground="#D0D8DE" />
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Background="#161C21" Padding="16,10">
+      <TextBox x:Name="CommandBox"
+               Text="{Binding Input}"
+               FontFamily="Cascadia Mono, Consolas, Menlo, monospace"
+               FontSize="16"
+               AcceptsReturn="False"
+               AutomationProperties.Name="Command" />
+    </Border>
+
+    <ScrollViewer x:Name="StoryScroller" Padding="28,16">
+      <ItemsControl ItemsSource="{Binding Story}" MaxWidth="760" HorizontalAlignment="Left">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="local:StoryBlock">
+            <SelectableTextBlock Text="{Binding Text}" Classes="story" local:KindClass.Kind="{Binding Kind}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
 </Window>
