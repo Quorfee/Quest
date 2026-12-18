@@ -47,8 +47,6 @@ Hollin Wood
 
 Oak and holly crowd together, and the light comes down green. The bracken is waist-high and the paths are made by deer. A lid of grey cloud sits low over everything.
 
-Further off you can see Crow Hill to the north-west.
-
 Exits: south-east to Brackenford and south, south-west and west to open country.
 
 A fine drizzle begins to fall.
@@ -57,6 +55,8 @@ The drizzle soaks you to the skin.
 
 > chop tree
 You set to work with the hand axe. The tree creaks, leans and comes down with a crash. You trim it into five logs and keep them. Some sticks are scattered about.
+
+You can now see open country to the south and Crow Hill to the north-west.
 
 > gather sticks
 You gather three sticks.
@@ -70,7 +70,7 @@ The South Fields
 
 Strip fields of barley stubble run down towards the river, divided by low banks. Rooks pick over the furrows. Rain comes down steadily, drumming and running in rivulets.
 
-Further off you can see Hollin Wood to the north-east, Crow Hill to the north, the west road to the north-west and the bridge to the north-east.
+Further off you can see the west road to the north-west and the bridge to the north-east. In the distance you can make out Hollin Wood to the north-east and Crow Hill to the north.
 
 Exits: north to Brackenford and east and west to open country.
 

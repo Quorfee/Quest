@@ -47,6 +47,7 @@ public sealed class GameSession
     private readonly Dictionary<string, HashSet<string>> _baselineFeatures = new(StringComparer.Ordinal);
     private readonly InputNormaliser _normaliser;
     private readonly CommandParser _parser;
+    private readonly Queue<string> _recent = new();
     private PendingQuestion? _pending;
     private string? _lastLine;
 
@@ -91,6 +92,7 @@ public sealed class GameSession
         Light = new LightModel(this);
         Weather = new WeatherService(this);
         Describer = new Describer(this);
+        Debug = new DebugCommands(this);
         Events.Subscribe<BlocksChanged>(e => _dirty.UnionWith(e.Positions));
 
         Lexicon.Learn(content.Items.Values.SelectMany(i => i.Nouns.Concat(i.Adjectives).Append(i.Name)));
@@ -162,6 +164,15 @@ public sealed class GameSession
 
     public Describer Describer { get; }
 
+    /// <summary>Slash commands for testing and bug reports: /dump, /goto, /craft, /snapshot, /undo.</summary>
+    public DebugCommands Debug { get; }
+
+    /// <summary>Turns the slash commands on. Front ends set it from a --debug switch.</summary>
+    public bool DebugMode { get; set; }
+
+    /// <summary>The last few lines the player typed, oldest first, for bug reports.</summary>
+    public IReadOnlyCollection<string> RecentInput => _recent;
+
     public Entity Player { get; private set; }
 
     /// <summary>The story is over (the player died or won); only meta commands work.</summary>
@@ -218,6 +229,26 @@ public sealed class GameSession
         {
             output.Error("I beg your pardon?");
             return output;
+        }
+
+        if (line[0] == '/')
+        {
+            if (DebugMode)
+            {
+                Debug.Run(line, output);
+            }
+            else
+            {
+                output.Error("I beg your pardon?");
+            }
+
+            return output;
+        }
+
+        _recent.Enqueue(line);
+        while (_recent.Count > 20)
+        {
+            _recent.Dequeue();
         }
 
         if (_pending is { } pending && TryAnswer(pending, line, output))

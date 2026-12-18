@@ -21,6 +21,8 @@ internal sealed record CliOptions
 
     public bool ListStories { get; init; }
 
+    public bool Debug { get; init; }
+
     public bool Help { get; init; }
 
     public const string Usage = """
@@ -33,6 +35,7 @@ internal sealed record CliOptions
           --plain            no colour or cursor tricks: best for screen readers and logs
           --width <columns>  wrap text at this width (default: the terminal's)
           --script <file>    play the commands in a file, echoing each, then stop
+          --debug            allow slash commands such as /dump, /goto and /undo
           --list             list installed stories
           --help             show this help
         """;
@@ -64,6 +67,7 @@ internal sealed record CliOptions
                     "--plain" => options with { Plain = true },
                     "--width" => options with { Width = int.Parse(Value(), CultureInfo.InvariantCulture) },
                     "--script" => options with { Script = Value() },
+                    "--debug" => options with { Debug = true },
                     "--list" => options with { ListStories = true },
                     "--help" or "-h" or "-?" => options with { Help = true },
                     _ => throw new FormatException($"Unknown option {args[i]}."),

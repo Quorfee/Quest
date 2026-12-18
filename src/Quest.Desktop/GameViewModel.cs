@@ -44,8 +44,8 @@ public sealed class GameViewModel : INotifyPropertyChanged
 
     public bool IsOver => _game?.Over ?? false;
 
-    /// <summary>Starts the only installed story (or the one named) from the packs next to the program.</summary>
-    public void Start(string? story = null, int seed = 1)
+    /// <summary>Starts the only installed story (or the one named) from the packs next to the program. Debug mode allows slash commands.</summary>
+    public void Start(string? story = null, int seed = 1, bool debug = false)
     {
         var packsFolder = FindPacks();
         if (packsFolder is null)
@@ -82,6 +82,7 @@ public sealed class GameViewModel : INotifyPropertyChanged
             return;
         }
 
+        _game.DebugMode = debug;
         Title = _game.Title;
         OnPropertyChanged(nameof(Title));
         Show(_game.Begin());

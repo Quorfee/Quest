@@ -100,6 +100,12 @@ public sealed class Describer(GameSession game)
             if (!alreadyDescribed)
             {
                 var place = game.PlaceOf(actor);
+                var returning = place is not null && game.HasVisited(place) && game.Light.CanSee(actor);
+                if (returning)
+                {
+                    output.Add(OutputKind.Message, $"You return to {place!.Name}.");
+                }
+
                 Describe(actor, output, full: place is not null && !game.HasVisited(place));
             }
 
@@ -210,9 +216,23 @@ public sealed class Describer(GameSession game)
             .DistinctBy(p => p.Name)
             .ToList();
         var lines = new List<string>();
-        if (full && distant.Count > 0)
+        if (full && distant.Count > 0 && actor.Position is { } at)
         {
-            lines.Add($"Further off you can see {Text.List(distant.Take(4).Select(p => $"{p.Name} {Towards(actor, p)}".Trim()))}.");
+            // Near things are "further off"; far ones are "in the distance", and from high ground you
+            // are told why you can see so much.
+            var near = distant.Where(p => p.Anchor.HorizontalDistanceTo(at) <= FarAway).Take(4).ToList();
+            var far = distant.Where(p => p.Anchor.HorizontalDistanceTo(at) > FarAway).Take(3).ToList();
+            var high = game.Light.HeightAboveGround(actor) >= 4;
+            if (near.Count > 0)
+            {
+                lines.Add($"Further off you can see {Text.List(near.Select(p => $"{p.Name} {Towards(actor, p)}".Trim()))}.");
+            }
+
+            if (far.Count > 0)
+            {
+                var list = Text.List(far.Select(p => $"{p.Name} {Towards(actor, p)}".Trim()));
+                lines.Add(high ? $"From up here the land opens out, and in the distance you can make out {list}." : $"In the distance you can make out {list}.");
+            }
         }
 
         if (full && actor.Position is { } eye)
@@ -274,6 +294,9 @@ public sealed class Describer(GameSession game)
 
         return string.Join(' ', parts);
     }
+
+    /// <summary>Blocks beyond which a place is "in the distance" rather than "further off".</summary>
+    private const double FarAway = 40;
 
     private static string Towards(Entity actor, Place? place)
     {
