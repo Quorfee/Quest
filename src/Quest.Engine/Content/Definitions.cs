@@ -25,6 +25,9 @@ public sealed record MaterialDefinition : IDefinition
 
     public bool Diggable { get; init; } = true;
 
+    /// <summary>False for things people make (planks, thatch, cobbles), which the recogniser treats as built.</summary>
+    public bool Natural { get; init; } = true;
+
     /// <summary>How long a block takes to dig, in minutes, before tools and skill.</summary>
     public double Hardness { get; init; } = 1;
 

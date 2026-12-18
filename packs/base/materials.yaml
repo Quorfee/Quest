@@ -11,7 +11,8 @@ materials:
   - { id: clay, name: clay, hardness: 3, yields: clay, adjectives: [sticky, red] }
   - { id: wood, name: timber, hardness: 4, tool: axe, yields: log, adjectives: [weathered] }
   - { id: leaves, name: leaves, hardness: 0.5, transparent: true, yields: stick, adjectives: [green, rustling] }
-  - { id: planks, name: planks, hardness: 3, tool: axe, yields: plank, adjectives: [sawn] }
-  - { id: thatch, name: thatch, hardness: 1, yields: straw, adjectives: [golden, weathered] }
-  - { id: cobbles, name: cobbles, hardness: 5, tool: pick, yields: stone, adjectives: [worn] }
-  - { id: glass, name: glass, hardness: 1, transparent: true, adjectives: [cloudy] }
+  - { id: planks, name: planks, natural: false, hardness: 3, tool: axe, yields: plank, adjectives: [sawn] }
+  - { id: thatch, name: thatch, natural: false, hardness: 1, yields: straw, adjectives: [golden, weathered] }
+  - { id: cobbles, name: cobbles, natural: false, hardness: 5, tool: pick, yields: stone, adjectives: [worn] }
+  - { id: masonry, name: dressed stone, natural: false, hardness: 7, tool: pick, yields: stone, adjectives: [grey, dressed] }
+  - { id: glass, name: glass, natural: false, hardness: 1, transparent: true, adjectives: [cloudy] }
