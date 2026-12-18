@@ -172,12 +172,23 @@ public sealed class ReferenceResolver(ParserContext context)
 
         if (candidates.Select(c => c.Name).Distinct().Count() == 1)
         {
-            return new Resolution.Found([candidates.MaxBy(c => c.Salience)!]);
+            // "logs" means all of them; "log" means one.
+            return SaysPlural(item.Head, candidates[0])
+                ? new Resolution.Found(candidates)
+                : new Resolution.Found([candidates.MaxBy(c => c.Salience)!]);
         }
 
         var top = candidates.Max(c => c.Salience);
         var best = candidates.Where(c => c.Salience == top).ToList();
         return best.Count == 1 ? new Resolution.Found(best) : new Resolution.Ambiguous(item, candidates);
+    }
+
+    /// <summary>The word is a plural of the thing's name: "logs" for a log, "torches" for a torch.</summary>
+    private static bool SaysPlural(string head, Referent referent)
+    {
+        var last = referent.Name.Split(' ')[^1];
+        return head != last && (head == last + "s" || head == last + "es" || (last.EndsWith('y') && head == last[..^1] + "ies")
+            || (head.EndsWith('s') && referent.Nouns.Contains(head[..^1])));
     }
 
     private Resolution ResolvePronoun(string pronoun, IReadOnlyList<Referent> scope)

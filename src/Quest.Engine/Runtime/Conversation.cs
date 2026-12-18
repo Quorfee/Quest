@@ -86,8 +86,9 @@ public sealed class Conversation(GameSession game)
         return KnowledgeOf(npc)
             .Select(k => (Knowledge: k, Score: k.Keywords.Where(w => w.Length > 0 && text.Contains($" {w.ToLowerInvariant()} ", StringComparison.Ordinal)).Sum(w => w.Length)))
             .Where(x => x.Score > 0)
-            .OrderByDescending(x => x.Score)
-            .ThenBy(x => x.Knowledge.Topic.StartsWith("place-", StringComparison.Ordinal) ? 1 : 0)
+            // What the author wrote for them beats what they know of places and people by default.
+            .OrderBy(x => x.Knowledge.Topic.StartsWith("place-", StringComparison.Ordinal) || x.Knowledge.Topic.StartsWith("person-", StringComparison.Ordinal) ? 1 : 0)
+            .ThenByDescending(x => x.Score)
             .Select(x => x.Knowledge)
             .FirstOrDefault();
     }
