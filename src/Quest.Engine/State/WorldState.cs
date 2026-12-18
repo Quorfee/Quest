@@ -70,6 +70,15 @@ public sealed class WorldState
 
     internal void Remove(EntityId id) => _entities.Remove(id);
 
+    /// <summary>Forgets every entity and fact, before a saved game is loaded.</summary>
+    internal void Clear()
+    {
+        _entities.Clear();
+        _facts.Clear();
+        History.Clear();
+        NextEntityId = 1;
+    }
+
     internal void SetFact(FactKey key, string? value)
     {
         if (value is null)

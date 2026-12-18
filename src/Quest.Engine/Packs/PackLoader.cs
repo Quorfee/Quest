@@ -224,17 +224,20 @@ public static class PackLoader
                     return found;
                 }
 
-                var kindName = data.GetValueOrDefault("kind")?.ToString();
+                // 'content:' names the kind of content. 'kind:' does too when it names one, which reads
+                // well for most files; places use 'content: place' so 'kind: room' stays theirs.
+                var key = data.ContainsKey("content") ? "content" : "kind";
+                var kindName = data.GetValueOrDefault(key)?.ToString();
                 if (kindName is null || ContentKinds.Find(kindName) is not { } kind)
                 {
-                    errors.Add($"{where}: front matter needs 'kind:' naming a kind of content.");
+                    errors.Add($"{where}: front matter needs 'content:' (or 'kind:') naming a kind of content.");
                     return found;
                 }
 
-                data.Remove("kind");
+                data.Remove(key);
                 if (body.Length > 0)
                 {
-                    data["description"] = body;
+                    data["description"] = Reflow(body);
                 }
 
                 data.TryAdd("id", Path.GetFileNameWithoutExtension(path));
@@ -387,7 +390,79 @@ public static class PackLoader
                 Check<ItemDefinition>(Id.Qualify(ingredient, recipe.Id.Namespace), $"Recipe '{recipe.Id}'");
             }
         }
+
+        foreach (var place in content.Places.Values)
+        {
+            Check<PlaceDefinition>(place.Parent, $"Place '{place.Id}'");
+            foreach (var item in place.Items)
+            {
+                Check<ItemDefinition>(item, $"Place '{place.Id}'");
+            }
+
+            foreach (var resource in place.Resources.Keys)
+            {
+                Check<ItemDefinition>(Id.Qualify(resource, place.Id.Namespace), $"Place '{place.Id}'");
+            }
+
+            foreach (var encounter in place.Encounters)
+            {
+                Check<CreatureDefinition>(encounter.Creature, $"Place '{place.Id}'");
+            }
+        }
+
+        foreach (var occupation in content.Occupations.Values)
+        {
+            foreach (var item in occupation.Items)
+            {
+                Check<ItemDefinition>(item, $"Occupation '{occupation.Id}'");
+            }
+        }
+
+        foreach (var npc in content.Npcs.Values)
+        {
+            var owner = $"NPC '{npc.Id}'";
+            Check<SpeciesDefinition>(npc.Species, owner);
+            Check<CultureDefinition>(npc.Culture, owner);
+            Check<OccupationDefinition>(npc.Occupation, owner);
+            Check<PlaceDefinition>(npc.Place, owner);
+            foreach (var item in npc.Items)
+            {
+                Check<ItemDefinition>(item, owner);
+            }
+        }
+
+        foreach (var creature in content.Creatures.Values)
+        {
+            foreach (var place in creature.Places)
+            {
+                Check<PlaceDefinition>(place, $"Creature '{creature.Id}'");
+            }
+
+            foreach (var item in creature.Loot)
+            {
+                Check<ItemDefinition>(item, $"Creature '{creature.Id}'");
+            }
+        }
+
+        foreach (var quest in content.Quests.Values)
+        {
+            foreach (var stage in quest.Stages)
+            {
+                foreach (var condition in stage.When.SelectMany(w => w.Keys).Where(k => !QuestConditions.Contains(k)))
+                {
+                    errors.Add($"Quest '{quest.Id}' stage '{stage.Id}' uses unknown condition '{condition}'. Known: {string.Join(", ", QuestConditions)}.");
+                }
+            }
+        }
     }
+
+    private static readonly string[] QuestConditions = ["fact", "not-fact", "has", "in", "gave", "stage"];
+
+    /// <summary>Joins wrapped lines into paragraphs, keeping blank lines as paragraph breaks.</summary>
+    internal static string Reflow(string text) =>
+        string.Join("\n\n", text.Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(p => string.Join(' ', p.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))));
 
     private static void Fail(List<string> errors)
     {

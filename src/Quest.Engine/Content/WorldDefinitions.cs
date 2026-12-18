@@ -1,0 +1,189 @@
+using Quest.Engine.Core;
+using Quest.Engine.World;
+
+namespace Quest.Engine.Content;
+
+/// <summary>
+/// An authored place: a Level 9 style room of prose plus tags, laid over the block world by bounds.
+/// Bounds are <c>x0,y0 - x1,y1</c> in region blocks.
+/// </summary>
+public sealed record PlaceDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    public required string Name { get; init; }
+
+    public PlaceKind Kind { get; init; } = PlaceKind.Outdoor;
+
+    public string? Bounds { get; init; }
+
+    /// <summary><c>room</c> or <c>overland</c>.</summary>
+    public string Tier { get; init; } = "room";
+
+    /// <summary>Minutes to cross on foot.</summary>
+    public double Crossing { get; init; } = 1;
+
+    public Id Parent { get; init; }
+
+    public string? Description { get; init; }
+
+    /// <summary>A one-line description for returning visits.</summary>
+    public string? Brief { get; init; }
+
+    public IReadOnlyList<string> Nouns { get; init; } = [];
+
+    public IReadOnlyList<string> Tags { get; init; } = [];
+
+    public bool Landmark { get; init; }
+
+    /// <summary>Items placed here at the start.</summary>
+    public IReadOnlyList<Id> Items { get; init; } = [];
+
+    /// <summary>Things that can be gathered here, item id (bare names in this pack) to how many.</summary>
+    public IReadOnlyDictionary<string, int> Resources { get; init; } = new Dictionary<string, int>();
+
+    /// <summary>What can interrupt a journey through here.</summary>
+    public IReadOnlyList<EncounterDefinition> Encounters { get; init; } = [];
+}
+
+/// <summary>Something that can happen on the road.</summary>
+public sealed record EncounterDefinition
+{
+    public required string Text { get; init; }
+
+    /// <summary>Chance per hour of travel, 0 to 1. Tripled at night.</summary>
+    public double Chance { get; init; } = 0.1;
+
+    /// <summary>A creature that turns up, if any.</summary>
+    public Id Creature { get; init; }
+
+    public bool NightOnly { get; init; }
+}
+
+/// <summary>Where things are in a region: river, bridge, roads, buildings, woods and hills.</summary>
+public sealed record RegionDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    public required string Name { get; init; }
+
+    public int Width { get; init; } = 128;
+
+    public int Depth { get; init; } = 128;
+
+    /// <summary>Where the player starts, <c>x,y</c>.</summary>
+    public string? Start { get; init; }
+
+    public RiverDefinition? River { get; init; }
+
+    public IReadOnlyList<RoadDefinition> Roads { get; init; } = [];
+
+    public IReadOnlyList<BuildingDefinition> Buildings { get; init; } = [];
+
+    public IReadOnlyList<WoodDefinition> Woods { get; init; } = [];
+
+    public IReadOnlyList<HillDefinition> Hills { get; init; } = [];
+}
+
+/// <summary>A river running south to north, meandering about <see cref="X"/>.</summary>
+public sealed record RiverDefinition
+{
+    public int X { get; init; }
+
+    public int Width { get; init; } = 5;
+
+    public int Depth { get; init; } = 2;
+
+    public int Meander { get; init; } = 4;
+
+    /// <summary>Where the bridge crosses, as a y coordinate; omit for no bridge.</summary>
+    public int? Bridge { get; init; }
+
+    public int BridgeWidth { get; init; } = 3;
+
+    /// <summary>A shallow ford at this y, if any.</summary>
+    public int? Ford { get; init; }
+}
+
+public sealed record RoadDefinition
+{
+    /// <summary><c>x0,y0 - x1,y1</c>: a straight run of road.</summary>
+    public required string From { get; init; }
+
+    public int Width { get; init; } = 3;
+
+    public Id Material { get; init; } = Id.Of("base", "gravel");
+}
+
+public sealed record BuildingDefinition
+{
+    public required string At { get; init; }
+
+    public Id Walls { get; init; } = Id.Of("base", "masonry");
+
+    public Id Roof { get; init; } = Id.Of("base", "thatch");
+
+    public Id Floor { get; init; } = Id.Of("base", "planks");
+
+    /// <summary>The side the door is on: north, east, south or west.</summary>
+    public string Door { get; init; } = "south";
+
+    public int Height { get; init; } = 3;
+
+    /// <summary>Internal walls splitting it into rooms: <c>x</c> or <c>y</c> lines, each with a doorway.</summary>
+    public IReadOnlyList<string> Partitions { get; init; } = [];
+}
+
+public sealed record WoodDefinition
+{
+    public required string At { get; init; }
+
+    /// <summary>Trees per square block.</summary>
+    public double Density { get; init; } = 0.05;
+}
+
+public sealed record HillDefinition
+{
+    public required string At { get; init; }
+
+    public int Height { get; init; } = 8;
+
+    public Id Material { get; init; } = Id.Of("base", "stone");
+
+    /// <summary>A cave carved into the hill: <c>x0,y0 - x1,y1</c>, with a passage out on <see cref="Mouth"/>.</summary>
+    public string? Cave { get; init; }
+
+    public string Mouth { get; init; } = "south";
+}
+
+/// <summary>A UK weather state: how it reads, what it does to sight and comfort, and what tends to follow.</summary>
+public sealed record WeatherDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    public required string Name { get; init; }
+
+    /// <summary>How the sky reads outdoors ("A thin drizzle drifts across the fields.").</summary>
+    public required string Outdoor { get; init; }
+
+    /// <summary>How it reads from inside ("Rain patters on the roof.").</summary>
+    public string? Indoor { get; init; }
+
+    /// <summary>Said when this weather sets in.</summary>
+    public string? Arrives { get; init; }
+
+    /// <summary>Multiplies outdoor sight range: fog 0.15, mist 0.4.</summary>
+    public double Sight { get; init; } = 1;
+
+    /// <summary>Multiplies daylight: heavy cloud makes for a gloomy afternoon.</summary>
+    public double Light { get; init; } = 1;
+
+    /// <summary>Wet weather soaks you if you stay out in it.</summary>
+    public bool Wet { get; init; }
+
+    /// <summary>Warmth lost per hour outdoors, before clothing.</summary>
+    public double Chill { get; init; }
+
+    /// <summary>Weather id (bare names in this pack) to relative chance of changing to it each hour.</summary>
+    public IReadOnlyDictionary<string, double> Next { get; init; } = new Dictionary<string, double>();
+}

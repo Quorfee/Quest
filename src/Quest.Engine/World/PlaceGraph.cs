@@ -77,6 +77,13 @@ public sealed class PlaceGraph
         Rebuild();
     }
 
+    /// <summary>Forgets every cached chunk and rebuilds, after the world's blocks were replaced.</summary>
+    public void Reset()
+    {
+        _cellCache.Clear();
+        Rebuild();
+    }
+
     public void Rebuild()
     {
         var cells = new Dictionary<BlockPos, Cell>();
@@ -115,7 +122,9 @@ public sealed class PlaceGraph
             corridor = [from.Root, .. coarse.Select(e => e.To)];
         }
 
-        return Search(from, to, p => p.Portals, p => corridor is null || corridor.Contains(p.Root));
+        // The corridor is a shortcut, not a rule: if it misses a way round, search everywhere.
+        return Search(from, to, p => p.Portals, p => corridor is null || corridor.Contains(p.Root))
+            ?? (corridor is null ? null : Search(from, to, p => p.Portals, _ => true));
     }
 
     private IEnumerable<Portal> CoarseEdges(Place root) =>
@@ -197,15 +206,21 @@ public sealed class PlaceGraph
         return cells;
     }
 
+    /// <summary>
+    /// Room for a body, on a floor that bears weight. Leafy canopies (solid, see-through and natural)
+    /// don't; glass someone laid does.
+    /// </summary>
     private bool IsStanding(BlockPos p) =>
-        _world.IsOpen(p) && _world.IsOpen(p.Above) && _world.IsSolid(p.Below);
+        _world.IsOpen(p) && _world.IsOpen(p.Above) && _world.IsSolid(p.Below)
+        && _world.MaterialAt(p.Below) is not { Transparent: true, Natural: true };
 
     private Cell Classify(BlockPos p)
     {
         var covered = false;
         for (var dz = 2; dz <= CoverHeight && !covered; dz++)
         {
-            covered = _world.IsSolid(p.Offset(0, 0, dz));
+            // Leaves overhead are shade, not a roof: only opaque blocks cover a place.
+            covered = _world.IsOpaque(p.Offset(0, 0, dz));
         }
 
         bool Wall(int dx, int dy) => _world.IsSolid(p.Offset(dx, dy, 0)) && _world.IsSolid(p.Offset(dx, dy, 1));
@@ -247,12 +262,18 @@ public sealed class PlaceGraph
         var oldPlaces = _places.Values.ToList();
         var groups = new List<(HashSet<BlockPos> Cells, PlaceKind Kind, AreaDefinition? Area)>();
         var covered = cells.Values.Where(c => c.Covered && !doors.Contains(c.Pos)).Select(c => c.Pos).ToHashSet();
-        foreach (var component in Components(covered, p => Neighbours(p, cells).Where(covered.Contains)))
+        // An authored covered area (a cave chamber) is its own place even where nothing narrows at
+        // its edge, so cells are grouped by the area whose bounds hold them before joining up.
+        foreach (var byArea in covered.GroupBy(AuthoredCoveredArea))
         {
-            var kind = component.Count(tunnelCells.Contains) * 10 >= component.Count * 6 && component.Count >= 3
-                ? PlaceKind.Tunnel
-                : RoofIsBuilt(component) ? PlaceKind.Room : PlaceKind.Cave;
-            groups.Add((component, kind, CoveredArea(component)));
+            var set = byArea.ToHashSet();
+            foreach (var component in Components(set, p => Neighbours(p, cells).Where(set.Contains)))
+            {
+                var kind = component.Count(tunnelCells.Contains) * 10 >= component.Count * 6 && component.Count >= 3
+                    ? PlaceKind.Tunnel
+                    : RoofIsBuilt(component) ? PlaceKind.Room : PlaceKind.Cave;
+                groups.Add((component, kind, byArea.Key ?? CoveredArea(component)));
+            }
         }
 
         var outdoor = cells.Values.Where(c => !c.Covered).Select(c => c.Pos).ToHashSet();
@@ -275,6 +296,7 @@ public sealed class PlaceGraph
         _places.Clear();
         _placeByCell.Clear();
         var claimedAreas = new HashSet<string>(StringComparer.Ordinal);
+        var pieces = new Dictionary<Place, AreaDefinition>();
         foreach (var (groupCells, kind, area) in groups.OrderByDescending(g => g.Cells.Count))
         {
             var key = area is not null && claimedAreas.Add(area.Id.ToString())
@@ -287,6 +309,7 @@ public sealed class PlaceGraph
             if (place.Area is null && area is not null)
             {
                 place.Name = kind == PlaceKind.Outdoor ? area.Name : DefaultName(kind, groupCells);
+                pieces[place] = area;
             }
 
             _places[key] = place;
@@ -297,6 +320,16 @@ public sealed class PlaceGraph
         }
 
         AssignParents();
+
+        // A piece of an area cut off from the rest (the far bank of a river) belongs to the same area.
+        foreach (var (piece, area) in pieces)
+        {
+            if (piece.Parent is null && _places.GetValueOrDefault(area.Id.ToString()) is { } whole && whole != piece)
+            {
+                piece.Parent = whole.Parent ?? whole;
+            }
+        }
+
         Doors = doors;
         LinkPortals(cells, doors);
     }
@@ -308,6 +341,9 @@ public sealed class PlaceGraph
             ? (area, 0, 0)
             : (null, (int)Math.Floor(p.X / (double)CountryTile), (int)Math.Floor(p.Y / (double)CountryTile));
     }
+
+    private AreaDefinition? AuthoredCoveredArea(BlockPos p) =>
+        _areas.FirstOrDefault(a => a.Kind is PlaceKind.Room or PlaceKind.Cave or PlaceKind.Tunnel && a.Bounds.Contains(p));
 
     private AreaDefinition? CoveredArea(HashSet<BlockPos> component)
     {

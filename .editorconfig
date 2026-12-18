@@ -48,3 +48,7 @@ dotnet_naming_symbols.private_static_readonly.required_modifiers = static, reado
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1515.severity = none
+
+# Services expose instance APIs even where a member happens not to touch state yet.
+[src/**.cs]
+dotnet_diagnostic.CA1822.severity = suggestion

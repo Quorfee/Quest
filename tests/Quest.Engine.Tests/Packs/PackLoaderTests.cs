@@ -236,4 +236,44 @@ public class PackLoaderTests
     [InlineData("1.2", "2.0.0", false)]
     public void Version_requirements(string requirement, string version, bool satisfied) =>
         Assert.Equal(satisfied, new VersionRequirement(requirement).IsSatisfiedBy(PackVersion.Parse(version)));
+
+    [Fact]
+    public void Markdown_places_use_content_for_the_kind_so_kind_stays_the_places_own()
+    {
+        const string cave = """
+            ---
+            content: place
+            kind: cave
+            name: the dripping cave
+            ---
+            Water drips from the roof
+            and pools on the floor.
+
+            A second paragraph.
+            """;
+        var content = PackLoader.Load([Pack("base", files: ("places/cave.md", cave))], "base");
+
+        var place = content.Places[Id.Of("base", "cave")];
+        Assert.Equal(Quest.Engine.World.PlaceKind.Cave, place.Kind);
+        Assert.Equal("Water drips from the roof and pools on the floor.\n\nA second paragraph.", place.Description);
+    }
+
+    [Fact]
+    public void References_from_places_people_and_quests_are_checked()
+    {
+        const string bad = """
+            places:
+              - { id: hut, name: a hut, items: [nothing-here] }
+            quests:
+              - id: q
+                name: A quest
+                stages:
+                  - { id: one, when: [{ wished: hard }] }
+            """;
+        var error = LoadFails([Pack("base", files: ("story.yaml", bad))], "base");
+
+        Assert.Contains(error.Errors, e => e.Contains("nothing-here", StringComparison.Ordinal));
+        Assert.Contains(error.Errors, e => e.Contains("unknown condition 'wished'", StringComparison.Ordinal));
+    }
 }
+

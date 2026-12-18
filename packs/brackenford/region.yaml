@@ -1,0 +1,23 @@
+# The block layout. X runs east, Y north. Rectangles are x0,y0 - x1,y1 in blocks (one block is a metre).
+regions:
+  - id: vale
+    name: the vale of the Wend
+    width: 96
+    depth: 96
+    start: 30,41
+    river: { x: 48, width: 5, depth: 2, meander: 3, bridge: 40, bridge-width: 3, ford: 80 }
+    roads:
+      - { from: "2,41 - 94,41", width: 3 }
+      - { from: "34,41 - 34,30", width: 3 }
+    buildings:
+      # The Drowned Lantern: a taproom at the front, a back room behind.
+      - { at: "28,44 - 40,52", walls: base:masonry, door: south, partitions: [y 49] }
+      # The mill house on the east bank.
+      - { at: "56,44 - 64,50", walls: base:planks, door: south }
+      # The smithy.
+      - { at: "16,44 - 24,50", walls: base:masonry, roof: base:planks, door: south }
+    woods:
+      - { at: "60,56 - 92,92", density: 0.06 }
+      - { at: "4,34 - 12,56", density: 0.03 }
+    hills:
+      - { at: "8,60 - 36,90", height: 8, material: base:stone, cave: "18,72 - 26,78", mouth: south }

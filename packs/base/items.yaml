@@ -27,6 +27,7 @@ items:
   # Food and drink
   - id: bread
     name: loaf of bread
+    plural: loaves of bread
     nouns: [loaf, bread]
     adjectives: [brown]
     description: A dense brown loaf, still faintly warm.
@@ -39,6 +40,7 @@ items:
     weight: 0.2
     behaviours:
       edible: { hunger: -10, thirst: -5 }
+      gatherable: { tags: orchard, count: 2, per-day: 6 }
   - id: flask
     name: water flask
     nouns: [flask, water, bottle]
@@ -61,6 +63,7 @@ items:
   # Tools and weapons
   - id: knife
     name: knife
+    plural: knives
     adjectives: [small, iron]
     description: A small iron knife with a horn handle.
     weight: 0.3
@@ -127,7 +130,7 @@ items:
   - { id: clay, name: clay, weight: 2, article: some, behaviours: { block: { material: clay } } }
   - { id: log, name: log, nouns: [log, logs, wood, timber], weight: 4, behaviours: { block: { material: wood } } }
   - { id: plank, name: plank, nouns: [plank, planks, board], weight: 1, behaviours: { block: { material: planks } } }
-  - { id: straw, name: straw, nouns: [straw, thatch], weight: 0.2, article: some, behaviours: { block: { material: thatch } } }
-  - { id: stick, name: stick, nouns: [stick, sticks, twig], weight: 0.1 }
-  - { id: flint, name: flint, nouns: [flint, flints], adjectives: [sharp], weight: 0.2 }
+  - { id: straw, name: straw, nouns: [straw, thatch], weight: 0.2, article: some, behaviours: { block: { material: thatch }, gatherable: { tags: fields farm, count: 2, per-day: 8 } } }
+  - { id: stick, name: stick, nouns: [stick, sticks, twig, twigs], weight: 0.1, behaviours: { gatherable: { near: leaves wood, count: 3, per-day: 9 } } }
+  - { id: flint, name: flint, nouns: [flint, flints], adjectives: [sharp], weight: 0.2, behaviours: { gatherable: { near: gravel stone, count: 1, per-day: 3 } } }
   - { id: rope, name: rope, nouns: [rope, coil], weight: 1 }

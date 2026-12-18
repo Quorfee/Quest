@@ -1,0 +1,65 @@
+# Weather in a damp, temperate island climate. 'next' gives the relative chance each hour of
+# changing to another state (staying put is the state's own weight).
+weather:
+  - id: clear
+    name: clear skies
+    outdoor: The sky is clear and wide, rinsed clean.
+    indoor: Bright light falls through the gaps.
+    arrives: The last of the cloud drifts off and the sky clears.
+    next: { clear: 6, fair: 3, mist: 1 }
+  - id: fair
+    name: fair weather
+    outdoor: White clouds drift across a pale blue sky.
+    arrives: The cloud breaks up into fair-weather puffs.
+    next: { fair: 6, clear: 2, overcast: 3 }
+  - id: overcast
+    name: grey cloud
+    outdoor: A lid of grey cloud sits low over everything.
+    arrives: Grey cloud creeps across the sky.
+    light: 0.8
+    next: { overcast: 6, fair: 2, drizzle: 3, mist: 1 }
+  - id: drizzle
+    name: drizzle
+    outdoor: A thin drizzle drifts sideways, beading on every surface.
+    indoor: Drizzle whispers against the walls.
+    arrives: A fine drizzle begins to fall.
+    light: 0.7
+    sight: 0.7
+    wet: true
+    chill: 2
+    next: { drizzle: 5, overcast: 3, rain: 2, mist: 1 }
+  - id: rain
+    name: rain
+    outdoor: Rain comes down steadily, drumming and running in rivulets.
+    indoor: Rain patters on the roof.
+    arrives: The heavens open and the rain comes down in earnest.
+    light: 0.6
+    sight: 0.6
+    wet: true
+    chill: 4
+    next: { rain: 4, drizzle: 3, storm: 1 }
+  - id: storm
+    name: storm
+    outdoor: Wind tears at everything, flinging sheets of rain. Thunder grumbles somewhere close.
+    indoor: Wind howls outside and something rattles in the rafters.
+    arrives: The wind rises to a howl as a storm rolls in.
+    light: 0.4
+    sight: 0.4
+    wet: true
+    chill: 8
+    next: { storm: 2, rain: 4 }
+  - id: mist
+    name: mist
+    outdoor: Mist hangs in the air, softening every shape beyond a stone's throw.
+    arrives: A mist rises and the distance fades to grey.
+    sight: 0.4
+    chill: 1
+    next: { mist: 3, overcast: 3, fog: 1, fair: 1 }
+  - id: fog
+    name: fog
+    outdoor: Thick fog presses in; you can barely see your own feet.
+    arrives: The mist thickens into a clinging fog.
+    sight: 0.15
+    light: 0.7
+    chill: 2
+    next: { fog: 2, mist: 4 }

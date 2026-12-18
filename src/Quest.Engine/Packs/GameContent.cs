@@ -49,6 +49,26 @@ public sealed class GameContent
 
     public IReadOnlyDictionary<Id, RecipeDefinition> Recipes => Of<RecipeDefinition>();
 
+    public IReadOnlyDictionary<Id, PlaceDefinition> Places => Of<PlaceDefinition>();
+
+    public IReadOnlyDictionary<Id, RegionDefinition> Regions => Of<RegionDefinition>();
+
+    public IReadOnlyDictionary<Id, WeatherDefinition> Weather => Of<WeatherDefinition>();
+
+    public IReadOnlyDictionary<Id, SpeciesDefinition> Species => Of<SpeciesDefinition>();
+
+    public IReadOnlyDictionary<Id, CultureDefinition> Cultures => Of<CultureDefinition>();
+
+    public IReadOnlyDictionary<Id, OccupationDefinition> Occupations => Of<OccupationDefinition>();
+
+    public IReadOnlyDictionary<Id, NpcDefinition> Npcs => Of<NpcDefinition>();
+
+    public IReadOnlyDictionary<Id, CreatureDefinition> Creatures => Of<CreatureDefinition>();
+
+    public IReadOnlyDictionary<Id, PhraseDefinition> Phrases => Of<PhraseDefinition>();
+
+    public IReadOnlyDictionary<Id, QuestDefinition> Quests => Of<QuestDefinition>();
+
     public IReadOnlyDictionary<Id, T> Of<T>()
         where T : class, IDefinition =>
         _byType.TryGetValue(typeof(T), out var store) ? (Dictionary<Id, T>)store : new Dictionary<Id, T>();

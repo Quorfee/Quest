@@ -1,0 +1,13 @@
+creatures:
+  - id: wolf
+    name: grey wolf
+    nouns: [wolf, animal, beast]
+    adjectives: [grey, lean]
+    description: A lean grey wolf, ribs showing, lips peeled back from yellow teeth.
+    stats: { health: 30, agility: 12, strength: 10 }
+    attack: 1d4
+    attack-text: ["The wolf's teeth snap shut on your arm.", "The wolf lunges and rakes you with its claws.", "The wolf darts in and bites your leg."]
+    hostile: true
+    places: [cave]
+    defeated: wolf-defeated
+    doing: crouched low and growling

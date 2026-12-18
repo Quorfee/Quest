@@ -64,6 +64,9 @@ public sealed record ItemDefinition : IDefinition
     /// <summary>"some" for mass nouns ("some bread"); otherwise a or an is worked out.</summary>
     public string? Article { get; init; }
 
+    /// <summary>The plural when English rules get it wrong ("loaves of bread", "knives").</summary>
+    public string? Plural { get; init; }
+
     /// <summary>Behaviour handler name to its parameters, e.g. <c>container: { capacity: 10 }</c>.</summary>
     public IReadOnlyDictionary<string, Dictionary<string, string>> Behaviours { get; init; } =
         new Dictionary<string, Dictionary<string, string>>();

@@ -1,0 +1,17 @@
+id: brackenford
+name: Brackenford
+version: 0.1.0
+description: >
+  The sample story for Milestone 1: a village where the road crosses the River Wend, with an inn,
+  a mill, a smithy, fields, a wood and a cave under Crow Hill. A short quest shows the engine end to end.
+depends:
+  base: ">=1.0.0"
+settings:
+  title: Brackenford
+  region: brackenford:vale
+  start: brackenford:road
+  start-time: "day 1, 09:00"
+  weather: base:overcast
+  intro: >
+    You come down the west road with the morning, boots damp from the long grass, and the smell of
+    woodsmoke tells you Brackenford is close. Someone at the inn will want to know your business.

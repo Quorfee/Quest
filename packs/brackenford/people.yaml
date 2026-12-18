@@ -1,0 +1,77 @@
+# The folk of Brackenford, built in layers: species, culture, occupation, then the person.
+species:
+  - { id: human, name: human, lifespan: 70 }
+
+cultures:
+  - id: wendfolk
+    name: Wendfolk
+    name-starts: [bran, os, tam, ael, cyn, hild, mor, ead, wyn, gar]
+    name-middles: [a, e, i]
+    name-ends: [agh, wy, sin, ric, wen, da, ock, el, ith]
+    greetings: ["Well met.", "Morning to you.", "You're not from round here."]
+    farewells: ["Mind the river.", "Go safe."]
+    histories:
+      - Born in {place}, and never saw much reason to leave.
+      - Came downriver as a child after a hard winter took a {relative}.
+
+occupations:
+  - id: innkeeper
+    name: innkeeper
+    doing: [wiping down the tables, stirring a pot over the fire]
+    knowledge:
+      - { topic: ale, keywords: [ale, beer, drink], says: "The ale's brewed here. Two coppers a cup, and worth three." }
+      - { topic: rooms, keywords: [room, bed, sleep], says: "There's a pallet in the back room if you need to rest." }
+  - id: miller
+    name: miller
+    doing: [shouldering a sack of flour, peering at the millstones]
+    knowledge:
+      - { topic: mill, keywords: [mill, flour, wheel], says: "The Wend turns the wheel and the wheel feeds the village. Simple as that." }
+  - id: smith
+    name: smith
+    doing: [hammering a bent hinge straight, working the bellows]
+    knowledge:
+      - { topic: tools, keywords: [tools, pick, shovel, iron], says: "There's a pick and a spade by the door. Take them if you've a use for them; bring them back after." }
+
+npcs:
+  - id: brannagh
+    name: Brannagh
+    species: human
+    culture: wendfolk
+    occupation: innkeeper
+    place: taproom
+    pronoun: she
+    description: A broad, red-faced woman with flour on her sleeves and a sharp eye for coin.
+    leanings: { chatty: 1, generous: 1 }
+    knowledge:
+      - topic: brooch
+        keywords: [brooch, silver, grandmother, crow, task, work, help, job]
+        says: >
+          My grandmother's silver brooch. A crow took it off the windowsill and carried it up to Crow
+          Hill. There's a cave on the south face where the creatures den. Bring it back and you'll eat
+          free all winter. Take the lamp from the shelf; it's black as pitch in there.
+        sets: heard-of-brooch
+      - topic: cave
+        keywords: [cave, den, hill]
+        says: "Nothing good lives up in that cave. Something with teeth, by the bones the children find."
+  - id: oswy
+    name: Oswy
+    species: human
+    culture: wendfolk
+    occupation: miller
+    place: mill
+    pronoun: he
+    description: A lean, stooped man, grey with flour from his eyebrows down.
+    leanings: { terse: 1, timid: 1 }
+    knowledge:
+      - { topic: wood, keywords: [wood, trees, hollin, axe], says: "Hollin Wood's east of the river. Borrow the axe if you want timber, but stay out of it after dark." }
+  - id: tamsin
+    name: Tamsin
+    species: human
+    culture: wendfolk
+    occupation: smith
+    place: smithy
+    pronoun: they
+    description: A stocky smith with a leather apron and forearms scarred by sparks.
+    leanings: { brave: 1, sceptical: 1 }
+    knowledge:
+      - { topic: wolf, keywords: [wolf, wolves, teeth, creature], says: "There's a wolf denning on Crow Hill. Go armed. A knife's better than nothing, an axe better still." }

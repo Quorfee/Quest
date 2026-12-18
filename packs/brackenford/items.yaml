@@ -1,0 +1,7 @@
+items:
+  - id: brooch
+    name: silver brooch
+    nouns: [brooch, pin]
+    adjectives: [silver, tarnished]
+    description: A silver brooch in the shape of a coiled hound, tarnished and scratched by a beak.
+    weight: 0.1
