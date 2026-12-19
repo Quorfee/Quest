@@ -12,6 +12,9 @@ internal sealed class BehavioursModule : IEngineModule
     public void Register(HandlerRegistry registry)
     {
         registry.Register<IItemBehaviour>(BuiltIns.Base("container"), new ContainerBehaviour());
+        registry.Register<IItemBehaviour>(BuiltIns.Base("door"), new DoorBehaviour());
+        registry.Register<IItemBehaviour>(BuiltIns.Base("lockable"), new LockableBehaviour());
+        registry.Register<IItemBehaviour>(BuiltIns.Base("key"), new PassiveBehaviour());
         registry.Register<IItemBehaviour>(BuiltIns.Base("edible"), new ConsumableBehaviour(BuiltIns.Base("eat"), "eat"));
         registry.Register<IItemBehaviour>(BuiltIns.Base("drinkable"), new ConsumableBehaviour(BuiltIns.Base("drink"), "drink"));
         registry.Register<IItemBehaviour>(BuiltIns.Base("wearable"), new WearableBehaviour());
@@ -60,6 +63,12 @@ internal sealed class ContainerBehaviour : IItemBehaviour
         if (c.Item.Flag(Props.Open) == open)
         {
             c.Action.Fail($"{Text.Capitalise(name)} is already {(open ? "open" : "closed")}.");
+            return true;
+        }
+
+        if (open && c.Action.Game.Doors.IsLocked(c.Item))
+        {
+            c.Action.Fail($"{Text.Capitalise(name)} is locked.");
             return true;
         }
 

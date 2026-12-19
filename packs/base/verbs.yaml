@@ -13,6 +13,8 @@ verbs:
   - { id: put, words: [put, place, insert, stow, pack], takes: required, usage: "put the key in the chest" }
   - { id: open, words: [open, unlatch], takes: required }
   - { id: close, words: [close, shut], takes: required }
+  - { id: lock, words: [lock, bolt, bar], takes: required, usage: "lock the door with the key" }
+  - { id: unlock, words: [unlock, unbolt, unbar], takes: required, usage: "unlock the chest with the key" }
   - { id: eat, words: [eat, devour, munch, consume, nibble], takes: required }
   - { id: drink, words: [drink, sip, quaff, swig], takes: required }
   - { id: wear, words: [wear, put on, don], takes: required }

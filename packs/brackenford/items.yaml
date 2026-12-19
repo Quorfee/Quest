@@ -6,3 +6,17 @@ items:
     description: A silver brooch in the shape of a coiled hound, tarnished and scratched by a beak.
     weight: 0.1
     unique: true
+  - id: mill-key
+    like: base:key
+    name: iron key
+    +adjectives: [iron, mill]
+    description: A heavy iron key, worn smooth, with a loop of twine through its bow.
+  - id: strongbox
+    like: base:chest
+    name: iron-bound strongbox
+    +nouns: [strongbox]
+    +adjectives: [iron-bound, iron]
+    description: A squat oak box bound with iron straps, its lock dusted white with flour.
+    weight: 40
+    behaviours:
+      lockable: { key: mill-key, locked: true, owner: oswy }

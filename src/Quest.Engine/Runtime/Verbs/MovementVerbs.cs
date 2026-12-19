@@ -170,6 +170,19 @@ internal sealed class MovementVerbs : IEngineModule
     internal static bool Traverse(ActionContext c, Portal portal, bool quiet = false)
     {
         var game = c.Game;
+        if (game.Doors.DoorOn(portal) is { } door && !door.Flag(Props.Open))
+        {
+            var name = game.Items.Definite(door);
+            if (game.Doors.IsLocked(door))
+            {
+                c.Fail($"{Text.Capitalise(name)} is locked.");
+                return true;
+            }
+
+            c.Ledger.SetFlag(door.Id, Props.Open, true, c.Cause($"you open {name}"));
+            c.Say($"You open {name}.");
+        }
+
         var overland = portal.Time >= TimeSpan.FromMinutes(30) || portal.To.Tier == TravelTier.Overland || portal.From.Tier == TravelTier.Overland;
         if (!overland)
         {

@@ -74,3 +74,26 @@ items:
   - id: crown-of-the-north
     unique: true                                   # exists once; recipes can't make it
 ```
+
+## Doors, locks and keys
+
+A building's front doorway can have a door hung in it. Closed doors block movement and sight; walking
+through an unlocked one opens it. Locked doors and containers need a key that fits, though from
+inside a building you can bolt or unbolt its door without one. An owner carries their key and locks
+up at dusk, never while you're in the doorway's places.
+
+```yaml
+regions:
+  - id: vale
+    buildings:
+      - { at: "56,44 - 64,50", door: south, fitted: { item: base:door, state: open, key: mill-key, owner: oswy } }
+items:
+  - id: mill-key
+    like: base:key                 # any key answers to "key"
+    name: iron key
+  - id: strongbox
+    like: base:chest
+    name: iron-bound strongbox
+    behaviours:
+      lockable: { key: mill-key, locked: true, owner: oswy }
+```

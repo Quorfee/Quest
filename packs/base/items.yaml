@@ -138,6 +138,24 @@ items:
     behaviours:
       weapon: { damage: 1d6, style: blunt }
 
+  # Doors and keys. Doors hang in doorways (see 'fitted' on buildings); 'key' is a group for keys.
+  - id: door
+    name: wooden door
+    nouns: [door]
+    adjectives: [wooden, plank]
+    description: A door of heavy planks on iron hinges.
+    weight: 30
+    portable: false
+    behaviours:
+      door: {}
+      lockable: {}
+  - id: key
+    abstract: true
+    nouns: [key]
+    weight: 0.05
+    behaviours:
+      key: {}
+
   # Containers
   - id: sack
     name: sack

@@ -139,12 +139,12 @@ public sealed class Visibility(VoxelWorld world)
     /// The places you can see from <paramref name="here"/>: through its portals into neighbours and,
     /// outdoors, any open ground within <paramref name="sightRange"/> with a clear line of sight.
     /// </summary>
-    public IReadOnlyList<Place> VisiblePlaces(PlaceGraph graph, Place here, BlockPos eye, double sightRange)
+    public IReadOnlyList<Place> VisiblePlaces(PlaceGraph graph, Place here, BlockPos eye, double sightRange, Func<Portal, bool>? closed = null)
     {
         var seen = new List<Place>();
         foreach (var portal in here.Portals)
         {
-            if (seen.Contains(portal.To))
+            if (seen.Contains(portal.To) || closed?.Invoke(portal) == true)
             {
                 continue;
             }

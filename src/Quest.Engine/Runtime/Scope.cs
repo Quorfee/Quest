@@ -39,6 +39,12 @@ public sealed class ScopeBuilder(GameSession game)
             }
         }
 
+        // Doors hung in this place's doorways, seen from either side.
+        foreach (var door in place.Portals.Select(game.Doors.DoorOn).OfType<Entity>().Distinct())
+        {
+            referents.Add(ItemReferent(door, -1));
+        }
+
         foreach (var being in game.BeingsIn(place).Where(b => b != actor))
         {
             referents.Add(new Referent($"e{being.Id.Value}", being.Name, game.People.Nouns(being), game.People.Adjectives(being))

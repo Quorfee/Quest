@@ -132,6 +132,24 @@ public sealed record BuildingDefinition
 
     /// <summary>Internal walls splitting it into rooms: <c>x</c> or <c>y</c> lines, each with a doorway.</summary>
     public IReadOnlyList<string> Partitions { get; init; } = [];
+
+    /// <summary>A door hung in the front doorway; without one the doorway stands open.</summary>
+    public DoorFitting? Fitted { get; init; }
+}
+
+/// <summary>A door hung in a doorway: which door item, how it starts, its key and its owner.</summary>
+public sealed record DoorFitting
+{
+    public Id Item { get; init; } = Id.Of("base", "door");
+
+    /// <summary>open, closed or locked.</summary>
+    public string State { get; init; } = "closed";
+
+    /// <summary>The key item (or group) that fits its lock, if it has one.</summary>
+    public Id Key { get; init; }
+
+    /// <summary>The NPC who owns it: they carry the key and lock up at night.</summary>
+    public Id Owner { get; init; }
 }
 
 public sealed record WoodDefinition
