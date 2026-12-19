@@ -109,6 +109,8 @@ public sealed class GameSession
         Light = new LightModel(this);
         Weather = new WeatherService(this);
         Overland = new Overland(this);
+        Purse = new Purse(this);
+        Transport = new Transport(this);
         Describer = new Describer(this);
         Debug = new DebugCommands(this);
         Events.Subscribe<BlocksChanged>(e => _dirty.UnionWith(e.Positions));
@@ -116,6 +118,7 @@ public sealed class GameSession
         Lexicon.Learn(content.Items.Values.SelectMany(i => i.Nouns.Concat(i.Adjectives).Append(i.Name)));
         Lexicon.Learn(content.Places.Values.SelectMany(p => p.Nouns.Append(p.Name)));
         Lexicon.Learn(Layout.Areas.SelectMany(a => a.Nouns.Append(a.Name)));
+        Lexicon.Learn(content.Transport.Values.SelectMany(t => t.Nouns.Concat(t.Name.Split(' '))));
         Lexicon.Learn(content.Recipes.Values.Select(r => r.Id.Name));
         Lexicon.Learn(FeatureWords);
 
@@ -159,6 +162,12 @@ public sealed class GameSession
 
     /// <summary>Journeys, landmarks and signposts across a generated island.</summary>
     public Overland Overland { get; }
+
+    /// <summary>Coins as money: totals, paying with change, and saying sums.</summary>
+    public Purse Purse { get; }
+
+    /// <summary>Carts and coaches between settlements on an island.</summary>
+    public Transport Transport { get; }
 
     /// <summary>
     /// The most chunks to hold in memory before far, unchanged ones are dropped (they regenerate on
@@ -603,6 +612,10 @@ public sealed class GameSession
             ? place.Anchor
             : Layout.Start;
         Ledger.SetPosition(player.Id, start, cause);
+        if (Content.Setting("purse") is { } purse)
+        {
+            Purse.Give(player, Purse.Parse(purse), cause);
+        }
         Ledger.SetFact(new FactKey(WeatherFact, EntityId.None), Content.Setting("weather") ?? Weather.Default.Id.ToString(), cause);
         var survival = _survivalChoice ?? Content.Setting("survival") ?? "realistic";
         var preset = Id.Qualify(survival, "base");

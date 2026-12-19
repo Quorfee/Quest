@@ -54,6 +54,9 @@ public sealed record StatDefinition : Content.IDefinition
     /// <summary>Weight of one unit, for coins.</summary>
     public double WeightEach { get; init; }
 
+    /// <summary>What one coin is worth in the smallest coin, so change can be made.</summary>
+    public double Worth { get; init; }
+
 
     public bool IsPairwise => Kind == StatKind.Relationship;
 

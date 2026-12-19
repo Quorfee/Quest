@@ -12,6 +12,8 @@ settings:
   start-time: "day 1, 08:00"
   calendar-start: 14
   weather: base:overcast
+  purse: "3 silver, 10 copper"
+  ferry-fare: 2
   intro: >
     The carter sets you down where the road comes into town and turns his cart for home. The whole
     island lies before you: rivers to follow, hills to climb, and nobody expecting you anywhere.

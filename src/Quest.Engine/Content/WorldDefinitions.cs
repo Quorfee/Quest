@@ -422,3 +422,39 @@ public sealed record SetPieceRule
     /// <summary>Prefer high ground (a tower, a cairn) or low (a ford shrine).</summary>
     public bool High { get; init; }
 }
+
+/// <summary>
+/// A paid service between settlements on an island: a carrier's cart to the next village, a stage
+/// coach between towns and cities. Departures, fares and pace are data; routes follow the roads.
+/// </summary>
+public sealed record TransportDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    /// <summary>"the carrier's cart".</summary>
+    public required string Name { get; init; }
+
+    /// <summary>Words the player may call it by.</summary>
+    public IReadOnlyList<string> Nouns { get; init; } = [];
+
+    /// <summary>Settlement kinds it stops at: hamlet, village, town, city.</summary>
+    public IReadOnlyList<string> Serves { get; init; } = ["village", "town", "city"];
+
+    /// <summary>Only to the next stop along each road (a carrier), or anywhere it serves (a coach).</summary>
+    public bool NextStopOnly { get; init; }
+
+    /// <summary>Fare in the smallest coin for each plan cell of road.</summary>
+    public double Fare { get; init; } = 1;
+
+    /// <summary>Journey time against walking the same road by day: 0.5 is twice as fast.</summary>
+    public double Pace { get; init; } = 1;
+
+    /// <summary>Hours of the day it leaves.</summary>
+    public IReadOnlyList<int> Departs { get; init; } = [8];
+
+    /// <summary>Who you might share the ride with, for rumours on the way.</summary>
+    public IReadOnlyList<string> Passengers { get; init; } = [];
+
+    /// <summary>What fellow passengers say. {town} is a settlement they name, which you then know of.</summary>
+    public IReadOnlyList<string> Rumours { get; init; } = [];
+}
