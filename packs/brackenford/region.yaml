@@ -13,7 +13,8 @@ regions:
       # The Drowned Lantern: a taproom at the front, a back room behind.
       - { at: "28,44 - 40,52", walls: base:masonry, door: south, partitions: [y 49] }
       # The mill house on the east bank.
-      - { at: "56,44 - 64,50", walls: base:planks, door: south }
+      # Oswy locks it at night and opens up in the morning.
+      - { at: "56,44 - 64,50", walls: base:planks, door: south, fitted: { state: open, key: mill-key, owner: oswy } }
       # The smithy.
       - { at: "16,44 - 24,50", walls: base:masonry, roof: base:planks, door: south }
     woods:

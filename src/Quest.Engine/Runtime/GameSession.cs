@@ -86,6 +86,7 @@ public sealed class GameSession
         _parser = new CommandParser(Lexicon);
         Resolver = new ReferenceResolver(new ParserContext());
         Items = new ItemService(this);
+        Doors = new DoorService(this);
         People = new PeopleService(this);
         Conversation = new Conversation(this);
         Scope = new ScopeBuilder(this);
@@ -151,6 +152,8 @@ public sealed class GameSession
     public ReferenceResolver Resolver { get; }
 
     public ItemService Items { get; }
+
+    public DoorService Doors { get; }
 
     public PeopleService People { get; }
 
@@ -346,7 +349,7 @@ public sealed class GameSession
             return [];
         }
 
-        return Visibility.VisiblePlaces(Places, place, eye, Light.SightRange(actor));
+        return Visibility.VisiblePlaces(Places, place, eye, Light.SightRange(actor), Doors.IsClosed);
     }
 
     public bool HasVisited(Place place) => World.HasFact(new FactKey(VisitedFact, Player.Id, PlaceEntity(place, create: false)?.Id ?? default));
@@ -510,7 +513,9 @@ public sealed class GameSession
             }
         }
 
+        Doors.Fit(Region.Doorways, cause);
         People.Populate(cause);
+        Doors.HandOutKeys(cause);
         return player;
     }
 

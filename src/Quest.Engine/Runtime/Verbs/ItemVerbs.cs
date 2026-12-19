@@ -15,7 +15,7 @@ internal sealed class ItemVerbs : IEngineModule
         registry.Register<IVerbHandler>(BuiltIns.Base("drop"), new Verb(Drop));
         registry.Register<IVerbHandler>(BuiltIns.Base("put"), new Verb(Put));
         registry.Register<IVerbHandler>(BuiltIns.Base("give"), new Verb(Give));
-        foreach (var verb in new[] { "open", "close", "eat", "drink", "wear", "remove", "light", "extinguish" })
+        foreach (var verb in new[] { "open", "close", "eat", "drink", "wear", "remove", "light", "extinguish", "lock", "unlock" })
         {
             registry.Register<IVerbHandler>(BuiltIns.Base(verb), new BehaviourVerb(BuiltIns.Base(verb)));
         }

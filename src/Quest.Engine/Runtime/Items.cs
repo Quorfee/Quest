@@ -159,7 +159,7 @@ public sealed class ItemService(GameSession game)
     /// <summary>Items lying in a place, in a stable order.</summary>
     public IEnumerable<Entity> ItemsIn(Place place) =>
         game.World.Entities
-            .Where(e => e.Kind == EntityKind.Item && e.Location.IsNone && e.Position is { } p && game.PlaceOf(p) == place)
+            .Where(e => e.Kind == EntityKind.Item && e.Location.IsNone && e.Position is { } p && game.PlaceOf(p) == place && !Has(e, "door"))
             .OrderBy(e => e.Id.Value);
 
     public Entity Spawn(Id template, Cause cause, EntityId location = default, BlockPos? position = null)
@@ -207,9 +207,19 @@ public sealed class ItemService(GameSession game)
                 game.Ledger.SetProperty(item.Id, Props.Uses, uses, cause);
             }
 
-            if (behaviour == "container" && parameters.GetValueOrDefault("open") == "true")
+            if (behaviour is "container" or "door" && parameters.GetValueOrDefault("open") == "true")
             {
                 game.Ledger.SetFlag(item.Id, Props.Open, true, cause);
+            }
+
+            if (behaviour == "lockable" && parameters.GetValueOrDefault("locked") == "true")
+            {
+                game.Ledger.SetFlag(item.Id, DoorService.Locked, true, cause);
+            }
+
+            if (behaviour == "lockable" && parameters.GetValueOrDefault("owner") is { } owner)
+            {
+                game.Ledger.SetProperty(item.Id, DoorService.Owner, Id.Qualify(owner, template.Namespace).ToString(), cause);
             }
         }
 

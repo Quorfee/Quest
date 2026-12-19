@@ -27,7 +27,7 @@ You can see a pick and a shovel here. Tamsin the smith is here, hammering a bent
 Taken.
 
 > ask tamsin about the wolf
-Tamsin says, “There's a wolf denning on Crow Hill.”
+Tamsin says, “Ah, happy to help. There's a wolf denning on Crow Hill. Go armed. A knife's better than nothing, an axe better still.”
 
 > s
 You return to the west road.
@@ -56,7 +56,7 @@ You can see a brass lamp and a loaf of bread here. Brannagh the innkeeper is her
 Brannagh says, “Well met. I'm Brannagh. Folk ask me about brooch, cave and ale, mostly.”
 
 > ask brannagh about the brooch
-Brannagh says, “Ah, happy to help. My grandmother's silver brooch. A crow took it off the windowsill and carried it up to Crow Hill. There's a cave on the south face where the creatures den. Bring it back and you'll eat free all winter. Take the lamp from the shelf; it's black as pitch in there.”
+Brannagh says, “Of course! My grandmother's silver brooch. A crow took it off the windowsill and carried it up to Crow Hill. There's a cave on the south face where the creatures den. Bring it back and you'll eat free all winter. Take the lamp from the shelf; it's black as pitch in there.”
 
 (You have a task: find Brannagh's silver brooch in the cave under Crow Hill.)
 
@@ -130,37 +130,12 @@ Exits: south into a cave.
 
 You can see a silver brooch here. A grey wolf is here, crouched low and growling.
 
-The wolf darts in and bites your leg. It hurts badly.
-
-> hit wolf with pick
-You strike the grey wolf with the pick.
-
-The wolf's teeth snap shut on your arm.
-
-> hit wolf with pick
-You swing at the grey wolf and miss.
-
-The grey wolf lunges at you, but you twist away.
-
-> hit wolf with pick
-You swing at the grey wolf and miss.
-
-The grey wolf lunges at you, but you twist away.
-
-> hit wolf with pick
-You swing at the grey wolf and miss.
-
-The wolf darts in and bites your leg.
-
-> hit wolf with pick
-You strike the grey wolf with the pick.
-
 The grey wolf lunges at you, but you twist away.
 
 > hit wolf with pick
 You strike the grey wolf with the pick.
 
-The wolf's teeth snap shut on your arm.
+The grey wolf lunges at you, but you twist away.
 
 > hit wolf with pick
 You swing at the grey wolf and miss.
@@ -172,22 +147,28 @@ You swing at the grey wolf and miss.
 
 The wolf lunges and rakes you with its claws.
 
-> take brooch
-Taken.
+> hit wolf with pick
+You swing at the grey wolf and miss.
 
 The grey wolf lunges at you, but you twist away.
+
+> hit wolf with pick
+You strike the grey wolf with the pick.
+
+The grey wolf falls and lies still.
+
+> take brooch
+Taken.
 
 That must be Brannagh's brooch.
 
 [Your score has gone up by 10 points.]
 
 > status
-You are badly hurt. Skills: close combat 1, evasion 1.
+You are in good health. Skills: evasion 1, close combat 1.
 
 > eat bread
 You eat the loaf of bread. Delicious.
-
-The grey wolf lunges at you, but you twist away.
 
 > go to the taproom
 You make your way by a cave, Crow Hill, open country and Brackenford to the taproom of the Drowned Lantern, about 33 minutes on foot.
@@ -209,9 +190,9 @@ Brannagh turns the brooch over in her hands and her eyes go bright. "You've no i
 
 *** The story is complete ***
 
-You scored 30 out of 30 in 30 turns.
+You scored 30 out of 30 in 27 turns.
 
 You can UNDO, RESTORE a saved game or QUIT.
 
 > score
-You have scored 30 out of a possible 30, in 30 turns.
+You have scored 30 out of a possible 30, in 27 turns.

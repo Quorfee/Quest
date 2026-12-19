@@ -32,7 +32,7 @@ Flour dust hangs in the air and coats every surface. Sacks are stacked against t
 
 Exits: south through a doorway to Brackenford.
 
-You can see a hand axe here. Oswy the miller is here, peering at the millstones.
+You can see a hand axe and an iron-bound strongbox here. Oswy the miller is here, shouldering a sack of flour.
 
 > ask oswy about the wood
 Oswy says, “Why d'you want to know? ... Fine. Hollin Wood's east of the river.”
@@ -61,14 +61,14 @@ You can now see open country to the south and Crow Hill to the north-west.
 > gather sticks
 You gather three sticks.
 
-The heavens open and the rain comes down in earnest.
+Grey cloud creeps across the sky.
 
 > go to the fields
 You make your way by Brackenford and the bridge to the south fields, about 34 minutes on foot.
 
 The South Fields
 
-Strip fields of barley stubble run down towards the river, divided by low banks. Rooks pick over the furrows. Rain comes down steadily, drumming and running in rivulets.
+Strip fields of barley stubble run down towards the river, divided by low banks. Rooks pick over the furrows. A lid of grey cloud sits low over everything.
 
 Further off you can see the west road to the north-west and the bridge to the north-east. In the distance you can make out Hollin Wood to the north-east and Crow Hill to the north.
 
@@ -82,8 +82,6 @@ You make a torch.
 
 > make planks
 You make four planks.
-
-The rain soaks you to the skin.
 
 > inventory
 You are carrying a hand axe, four logs, two sticks, some straw, a torch and four planks.
@@ -115,9 +113,11 @@ You can see four logs here.
 > wait
 Time passes.
 
-> again
-Time passes.
-
 A fine drizzle begins to fall.
 
 The drizzle soaks you to the skin.
+
+> again
+Time passes.
+
+The heavens open and the rain comes down in earnest.

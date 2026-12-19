@@ -37,6 +37,11 @@ public sealed class RegionGenerator : IWorldGenerator
 
     public BlockBounds Bounds { get; }
 
+    /// <summary>Each building's front doorway: the standing cell in the gap in its wall.</summary>
+    public IReadOnlyList<(BuildingDefinition Building, BlockPos Cell)> Doorways => _doorways;
+
+    private readonly List<(BuildingDefinition Building, BlockPos Cell)> _doorways = [];
+
     /// <summary>The standing cell at the region's start point.</summary>
     public BlockPos Start
     {
@@ -282,6 +287,7 @@ public sealed class RegionGenerator : IWorldGenerator
             _ => ((x0 + x1) / 2, y0),
         };
         Clear(dx, dy, floor);
+        _doorways.Add((building, new BlockPos(dx, dy, floor + 1)));
 
         foreach (var partition in building.Partitions)
         {
