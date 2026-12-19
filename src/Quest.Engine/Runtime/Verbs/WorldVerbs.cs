@@ -396,7 +396,7 @@ internal sealed class WorldVerbs : IEngineModule
         foreach (var (name, count) in recipe.Needs)
         {
             var template = Id.Qualify(name, recipe.Id.Namespace);
-            foreach (var used in carried.Where(i => i.Template == template).Take(count).ToList())
+            foreach (var used in carried.Where(i => game.Content.IsA<ItemDefinition>(i.Template, template)).Take(count).ToList())
             {
                 c.Ledger.Despawn(used.Id, cause);
             }
@@ -418,10 +418,10 @@ internal sealed class WorldVerbs : IEngineModule
         foreach (var (name, count) in recipe.Needs)
         {
             var template = Id.Qualify(name, recipe.Id.Namespace);
-            var have = carried.Count(i => i.Template == template);
+            var have = carried.Count(i => game.Content.IsA<ItemDefinition>(i.Template, template));
             if (have < count)
             {
-                var item = game.Content.Items.GetValueOrDefault(template);
+                var item = game.Content.Find<ItemDefinition>(template);
                 var label = item?.Name ?? name;
                 missing.Add(item is null ? $"{count - have} {label}" : ItemService.Counted(item, count - have));
             }

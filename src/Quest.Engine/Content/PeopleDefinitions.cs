@@ -120,6 +120,9 @@ public sealed record CreatureDefinition : IDefinition
 
     public IReadOnlyDictionary<string, double> Stats { get; init; } = new Dictionary<string, double>();
 
+    /// <summary>Per-instance variation: stat to how far each one may differ either way, so no two bears are identical.</summary>
+    public IReadOnlyDictionary<string, double> Vary { get; init; } = new Dictionary<string, double>();
+
     /// <summary>Damage dice for its attack, e.g. 1d6.</summary>
     public string Attack { get; init; } = "1d4";
 

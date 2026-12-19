@@ -94,7 +94,7 @@ internal sealed class QuestSystem : ITurnSystem
                 return game.World.Fact(new FactKey(Id.Qualify(value, pack), player.Id)) is null or "false";
             case "has":
                 var item = Id.Qualify(value, pack);
-                return game.Items.AllCarried(player).Any(i => i.Template == item);
+                return game.Items.AllCarried(player).Any(i => game.Content.IsA<ItemDefinition>(i.Template, item));
             case "gave":
                 var given = Id.Qualify(value, pack).ToString();
                 return game.World.Facts.Any(f => f.Key.Fact == GaveFact && f.Key.Subject == player.Id && f.Value == given);

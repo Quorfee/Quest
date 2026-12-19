@@ -24,17 +24,26 @@ items:
     behaviours:
       tool: { kinds: fire }
 
-  # Food and drink
+  # Food and drink. 'food' is a group: never found itself, but its variants answer to "food".
+  # Variants start from their group: '+nouns' adds to its nouns, maps merge key by key.
+  - id: food
+    abstract: true
+    nouns: [food]
+    weight: 0.3
+    behaviours:
+      edible: { hunger: -10 }
   - id: bread
+    like: food
     name: loaf of bread
     plural: loaves of bread
-    nouns: [loaf, bread]
+    +nouns: [loaf, bread]
     adjectives: [brown]
     description: A dense brown loaf, still faintly warm.
     weight: 0.5
     behaviours:
       edible: { hunger: -30 }
   - id: apple
+    like: food
     name: apple
     adjectives: [red, green]
     weight: 0.2
@@ -70,15 +79,20 @@ items:
     behaviours:
       tool: { kinds: knife }
       weapon: { damage: 1d4, style: thrust }
-  - id: hand-axe
-    name: hand axe
-    nouns: [axe, hatchet]
-    adjectives: [hand, iron]
-    description: A short-handled axe, good for kindling and better for felling.
+  - id: axe
+    abstract: true
+    nouns: [axe]
+    adjectives: [iron]
     weight: 1.2
     behaviours:
       tool: { kinds: axe }
       weapon: { damage: 1d6, style: slash }
+  - id: hand-axe
+    like: axe
+    name: hand axe
+    +nouns: [hatchet]
+    +adjectives: [hand]
+    description: A short-handled axe, good for kindling and better for felling.
   - id: pick
     name: pick
     nouns: [pick, pickaxe, mattock]

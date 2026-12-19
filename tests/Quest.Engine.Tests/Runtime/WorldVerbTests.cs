@@ -1,4 +1,5 @@
 using Quest.Engine.Core;
+using Quest.Engine.Ledger;
 using Quest.Engine.Runtime;
 using Quest.Engine.Tests.Support;
 
@@ -86,5 +87,18 @@ public class WorldVerbTests
 
         Assert.Contains("You make a torch", text, StringComparison.Ordinal);
         Assert.Contains(game.Items.Contents(game.Player), i => i.Template == Id.Of("base", "torch"));
+    }
+
+    [Fact]
+    public void Variants_answer_to_their_group_noun()
+    {
+        var game = Sample.NewGame();
+        game.Begin();
+        game.Items.Spawn(Id.Of("base", "bread"), Cause.Of("test"), game.Player.Id);
+
+        var text = game.Submit("eat food").Text;
+
+        Assert.Contains("bread", text, StringComparison.Ordinal);
+        Assert.DoesNotContain(game.Items.Contents(game.Player), i => i.Template == Id.Of("base", "bread"));
     }
 }
