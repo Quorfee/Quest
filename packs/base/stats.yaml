@@ -34,3 +34,8 @@ stats:
   - { id: respect, name: Respect, group: fiscal, kind: relationship, min: -100, max: 100 }
   - { id: owed, name: Owed, group: fiscal, kind: relationship, min: -1000, max: 1000 }
   - { id: trade, name: Trade, group: fiscal, kind: relationship, min: -100, max: 100 }
+  # Item: stats of things, on the same pipeline. Durability wears with use; condition is current against new.
+  - { id: durability, name: Durability, group: item, kind: quality, min: 0, max: 10000 }
+  - { id: sharpness, name: Sharpness, group: item, kind: quality, min: 0, max: 100 }
+  - { id: hardness, name: Hardness, group: item, kind: quality, min: 0, max: 100 }
+  - { id: insulation, name: Insulation, group: item, kind: quality, min: 0, max: 100 }

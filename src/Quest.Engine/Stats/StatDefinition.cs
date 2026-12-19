@@ -10,6 +10,9 @@ public enum StatGroup
     Spiritual,
     Temporal,
     Fiscal,
+
+    /// <summary>Stats of things rather than beings: durability, sharpness, hardness.</summary>
+    Item,
 }
 
 /// <summary>How a stat behaves over time.</summary>
@@ -26,6 +29,9 @@ public enum StatKind
 
     /// <summary>Held between two specific entities (Obligation, Respect).</summary>
     Relationship,
+
+    /// <summary>A property of an item that wears or improves (durability, sharpness).</summary>
+    Quality,
 }
 
 /// <summary>A stat a pack defines. The engine treats every stat the same way.</summary>
@@ -72,13 +78,14 @@ public static class CoreStats
     public static readonly Id Copper = Id.Of("base", "copper");
     public static readonly Id Silver = Id.Of("base", "silver");
     public static readonly Id Respect = Id.Of("base", "respect");
+    public static readonly Id Durability = Id.Of("base", "durability");
     public static readonly Id Obligation = Id.Of("base", "obligation");
 
     /// <summary>Every id above, so a loader can check the base pack defines them.</summary>
     public static IReadOnlyList<Id> All { get; } =
     [
         Strength, Stamina, Dexterity, Resilience, Agility, Intelligence, Wisdom,
-        Hunger, Thirst, Fatigue, Health, Warmth, Copper, Silver, Respect, Obligation,
+        Hunger, Thirst, Fatigue, Health, Warmth, Copper, Silver, Respect, Obligation, Durability,
     ];
 }
 
