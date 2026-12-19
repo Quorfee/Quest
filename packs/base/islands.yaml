@@ -1,0 +1,16 @@
+# Generated islands (plan decision 11). A story pack picks one with the `island` setting and may
+# override any of these numbers, the name syllables, or add set pieces placed by geography.
+islands:
+  - id: island
+    name: the island
+    size: 96        # plan cells along each side
+    cell: 64        # blocks along each side of a plan cell (about 6 km across in all)
+    height: 120     # blocks from sea level to the highest peak
+    sea-depth: 24
+    land: 0.8
+    river-threshold: 40
+    ford-limit: 160
+    cities: 2
+    towns: 5
+    villages: 14
+    hamlets: 20

@@ -309,3 +309,75 @@ public sealed record FestivalDefinition
 
     public string? Text { get; init; }
 }
+
+/// <summary>
+/// A procedurally generated island (plan decision 11). Generation is staged: heightmap and coastline,
+/// then climate, hydrology, settlements by logic, roads with crossings, and set pieces, all on a coarse
+/// plan from the seed; block chunks are generated from the plan on demand.
+/// </summary>
+public sealed record IslandDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    public required string Name { get; init; }
+
+    /// <summary>Plan cells along each side.</summary>
+    public int Size { get; init; } = 96;
+
+    /// <summary>Blocks along each side of a plan cell.</summary>
+    public int Cell { get; init; } = 64;
+
+    /// <summary>Blocks from sea level to the highest peak.</summary>
+    public int Height { get; init; } = 120;
+
+    /// <summary>Blocks from sea level down to the deepest sea floor.</summary>
+    public int SeaDepth { get; init; } = 24;
+
+    /// <summary>How much of the square is land: higher makes a bigger island.</summary>
+    public double Land { get; init; } = 0.8;
+
+    /// <summary>Drainage (in rain-weighted cells) a stream needs before it shows as a river.</summary>
+    public double RiverThreshold { get; init; } = 40;
+
+    /// <summary>Drainage above which a river is too deep to ford and needs a bridge.</summary>
+    public double FordLimit { get; init; } = 160;
+
+    public int Cities { get; init; } = 2;
+
+    public int Towns { get; init; } = 5;
+
+    public int Villages { get; init; } = 14;
+
+    public int Hamlets { get; init; } = 20;
+
+    /// <summary>Syllables for place names: one start and one end, sometimes a middle.</summary>
+    public IReadOnlyList<string> NameStarts { get; init; } =
+        ["Ash", "Brack", "Cald", "Dun", "Elm", "Fen", "Gar", "Holl", "Ivy", "Kel", "Lang", "Mor", "Nor", "Oak", "Pen", "Rook", "Sel", "Thorn", "Ul", "Wend", "Wick", "Yarrow"];
+
+    public IReadOnlyList<string> NameMiddles { get; init; } = ["en", "ing", "er", "le"];
+
+    public IReadOnlyList<string> NameEnds { get; init; } =
+        ["ford", "bridge", "by", "ton", "wick", "stead", "mouth", "ham", "thorpe", "dale", "combe", "hithe", "barrow", "mere"];
+
+    /// <summary>Authored set pieces placed where the geography suits them.</summary>
+    public IReadOnlyList<SetPieceRule> SetPieces { get; init; } = [];
+}
+
+/// <summary>Where a set piece may go: a biome, something it must be near, and how far from people.</summary>
+public sealed record SetPieceRule
+{
+    /// <summary>The authored place this becomes.</summary>
+    public required Id Place { get; init; }
+
+    /// <summary>coast, grassland, forest, heath, moor, marsh, hills or mountains; any if empty.</summary>
+    public IReadOnlyList<string> Biomes { get; init; } = [];
+
+    /// <summary>river, coast, road, lake or settlement, if it must be beside one.</summary>
+    public string? Near { get; init; }
+
+    /// <summary>The least distance in plan cells from any settlement.</summary>
+    public int Remote { get; init; }
+
+    /// <summary>Prefer high ground (a tower, a cairn) or low (a ford shrine).</summary>
+    public bool High { get; init; }
+}

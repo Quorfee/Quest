@@ -1,6 +1,7 @@
 using Quest.Cli;
 using Quest.Engine.Packs;
 using Quest.Engine.Runtime;
+using Quest.Engine.World;
 
 var options = CliOptions.Parse(args, out var error);
 if (options.Help)
@@ -38,6 +39,31 @@ if (story is null)
 {
     Console.Error.WriteLine($"Choose a story with --story: {string.Join(", ", stories.Select(s => s.Id))}.");
     return 2;
+}
+
+if (options.IslandMap)
+{
+    try
+    {
+        var content = PackLoader.Load(packs, story);
+        var island = IslandPlan.Choose(content);
+        var plan = new IslandPlan(island, options.Seed);
+        Console.WriteLine($"{island.Name}, seed {options.Seed}");
+        Console.WriteLine(IslandMap.Render(plan));
+        Console.WriteLine(IslandMap.Key);
+        Console.WriteLine();
+        foreach (var settlement in plan.Settlements.OrderByDescending(s => s.Kind).ThenBy(s => s.Name, StringComparer.Ordinal))
+        {
+            Console.WriteLine(IslandGenerator.Describe(settlement));
+        }
+
+        return 0;
+    }
+    catch (PackLoadException e)
+    {
+        Console.Error.WriteLine(e.Message);
+        return 1;
+    }
 }
 
 GameSession game;

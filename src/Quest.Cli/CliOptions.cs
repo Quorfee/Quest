@@ -25,6 +25,8 @@ internal sealed record CliOptions
 
     public string? Survival { get; init; }
 
+    public bool IslandMap { get; init; }
+
     public bool Help { get; init; }
 
     public const string Usage = """
@@ -39,6 +41,7 @@ internal sealed record CliOptions
           --width <columns>  wrap text at this width (default: the terminal's)
           --script <file>    play the commands in a file, echoing each, then stop
           --debug            allow slash commands such as /dump, /goto and /undo
+          --island-map       print the story's island for the seed as a character map, then stop
           --list             list installed stories
           --help             show this help
         """;
@@ -72,6 +75,7 @@ internal sealed record CliOptions
                     "--width" => options with { Width = int.Parse(Value(), CultureInfo.InvariantCulture) },
                     "--script" => options with { Script = Value() },
                     "--debug" => options with { Debug = true },
+                    "--island-map" => options with { IslandMap = true },
                     "--list" => options with { ListStories = true },
                     "--help" or "-h" or "-?" => options with { Help = true },
                     _ => throw new FormatException($"Unknown option {args[i]}."),

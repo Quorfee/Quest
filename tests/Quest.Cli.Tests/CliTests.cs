@@ -38,6 +38,10 @@ public class CliOptionsTests
     }
 
     [Fact]
+    public void Island_map_is_a_flag() =>
+        Assert.True(CliOptions.Parse(["--island-map", "--seed", "3"], out _).IslandMap);
+
+    [Fact]
     public void Unknown_options_and_missing_values_show_help_with_a_reason()
     {
         Assert.True(CliOptions.Parse(["--colour"], out var unknown).Help);
