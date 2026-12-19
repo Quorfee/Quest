@@ -91,6 +91,28 @@ public class SampleStoryTests
         Assert.Equal(first.Begin().Text + first.Play(lines), second.Begin().Text + second.Play(lines));
     }
 
+    [Fact]
+    public void Open_ground_south_of_the_road_is_a_way_into_the_village()
+    {
+        var game = Sample.NewGame();
+        game.Begin();
+
+        game.Submit("south");
+
+        Assert.Equal("brackenford:village", game.CurrentPlace?.Key);
+    }
+
+    [Fact]
+    public void The_wood_says_why_you_cannot_go_further_north()
+    {
+        var game = Sample.NewGame();
+        game.Begin();
+
+        var text = game.Submit("go to hollin wood").Text;
+
+        Assert.Contains("To the north, north-east and east the land gives out into trackless wild.", text, StringComparison.Ordinal);
+    }
+
     private static bool WolfDead(GameSession game) =>
         game.World.Entities.Any(e => e.Name == "grey wolf" && e.Flag(Props.Dead));
 }

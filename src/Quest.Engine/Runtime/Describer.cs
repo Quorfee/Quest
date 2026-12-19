@@ -83,6 +83,7 @@ public sealed class Describer(GameSession game)
 
         if (full || !game.HasVisited(place))
         {
+            prose.Add(Barriers(place));
             prose.Add(Atmosphere(place));
         }
 
@@ -266,7 +267,8 @@ public sealed class Describer(GameSession game)
         // Ways to the same kind of somewhere go together: "north-east and west to open country".
         var exits = place.Portals
             .OrderBy(p => p.Direction)
-            .GroupBy(p => (p.Kind == PortalKind.Door, p.To.Area is null ? p.To.Name : p.To.Key))
+            // Grouped by name, so both banks of a village split by its river read as one place.
+            .GroupBy(p => (p.Kind == PortalKind.Door, p.To.Name))
             .Select(g =>
             {
                 var directions = Text.List(g.Select(p => p.Direction.Name()));
@@ -274,6 +276,36 @@ public sealed class Describer(GameSession game)
                 return first.Kind == PortalKind.Door ? $"{directions} through a doorway {Into(first.To)}" : $"{directions} {Into(first.To)}";
             });
         return $"Exits: {Text.List(exits)}.";
+    }
+
+    /// <summary>
+    /// Why the ways that aren't exits are closed: "Buildings crowd in close, hemming you in to the
+    /// south and west." Without this, a missing exit reads as an unexplained void.
+    /// </summary>
+    private static string Barriers(Place place)
+    {
+        var open = place.Portals.Select(p => p.Direction).Where(Directions.IsCompass).Distinct().Order().ToList();
+        var sentences = place.Barriers
+            .GroupBy(b => b.Value, b => b.Key)
+            .OrderBy(g => g.Key)
+            .Select(g =>
+            {
+                var directions = g.Order().ToList();
+                var towards = $"to the {Text.List(directions.Select(d => d.Name()))}";
+                return g.Key switch
+                {
+                    BarrierKind.Built when directions.Count >= 4 && open.Count > 0 && directions.Count + open.Count == 8 =>
+                        $"Buildings crowd in close here, hemming you in on every side but the {Text.List(open.Select(d => d.Name()))}.",
+                    BarrierKind.Built when directions.Count >= 3 => $"Buildings crowd in close here, hemming you in {towards}.",
+                    BarrierKind.Built => $"Walls and buildings block the way {towards}.",
+                    BarrierKind.Water => $"Deep water bars the way {towards}.",
+                    BarrierKind.Steep => $"The ground rises too steeply to climb {towards}.",
+                    BarrierKind.Trees => $"Trees grow too thickly to pass {towards}.",
+                    BarrierKind.Drop => $"The ground falls away too sharply to follow {towards}.",
+                    _ => $"{Text.Capitalise(towards)} the land gives out into trackless wild.",
+                };
+            });
+        return string.Join(' ', sentences);
     }
 
     private static string Into(Place place) => place.IsCovered ? $"into {place.Name}" : $"to {place.Name}";

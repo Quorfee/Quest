@@ -67,6 +67,28 @@ public enum PortalKind
     TunnelMouth,
 }
 
+/// <summary>What stops you leaving an outdoor place in a direction that has no exit.</summary>
+public enum BarrierKind
+{
+    /// <summary>Walls and buildings: anything people built.</summary>
+    Built,
+
+    /// <summary>A river or pond too deep to wade.</summary>
+    Water,
+
+    /// <summary>Natural ground or rock rising too steeply to climb.</summary>
+    Steep,
+
+    /// <summary>Trunks and foliage growing too thickly to pass.</summary>
+    Trees,
+
+    /// <summary>Ground falling away too sharply to climb down.</summary>
+    Drop,
+
+    /// <summary>The edge of the world.</summary>
+    Edge,
+}
+
 /// <summary>A way from one place to the next.</summary>
 public sealed record Portal(Place From, Place To, PortalKind Kind, Direction Direction, BlockPos Cell, TimeSpan Time)
 {
@@ -117,6 +139,12 @@ public sealed class Place
     public BlockPos Anchor { get; }
 
     public IReadOnlyList<Portal> Portals => _portals;
+
+    /// <summary>
+    /// For outdoor places, what blocks each compass direction that has no exit, so a description
+    /// can say why you can't go that way. A direction with nothing worth saying is left out.
+    /// </summary>
+    public IReadOnlyDictionary<Direction, BarrierKind> Barriers { get; internal set; } = new Dictionary<Direction, BarrierKind>();
 
     public bool IsCovered => Kind is PlaceKind.Room or PlaceKind.Tunnel or PlaceKind.Cave;
 

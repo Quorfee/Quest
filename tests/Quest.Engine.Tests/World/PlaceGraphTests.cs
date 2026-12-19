@@ -68,6 +68,57 @@ public class PlaceGraphTests
     }
 
     [Fact]
+    public void A_lane_between_buildings_records_what_blocks_each_closed_direction()
+    {
+        var world = Build.World();
+
+        // A three-wide lane running north out of town, shut in by buildings on either side and a wall at its foot.
+        Build.Box(world, new(10, 10, 1), new(13, 20, 3), "base:masonry");
+        Build.Box(world, new(17, 10, 1), new(20, 20, 3), "base:masonry");
+        Build.Box(world, new(13, 9, 1), new(17, 9, 3), "base:masonry");
+        var graph = new PlaceGraph(world, [Area("t:town", "the town", 0, 21, 30, 47), Area("t:lane", "the lane", 14, 10, 16, 20)]);
+
+        var lane = graph.Find("t:lane")!;
+        var exit = Assert.Single(lane.Portals);
+        Assert.Equal(Direction.North, exit.Direction);
+        Assert.Equal("t:town", exit.To.Key);
+        Assert.Equal(
+            [Direction.NorthEast, Direction.East, Direction.SouthEast, Direction.South, Direction.SouthWest, Direction.West, Direction.NorthWest],
+            lane.Barriers.Keys.Order());
+        Assert.All(lane.Barriers.Values, b => Assert.Equal(BarrierKind.Built, b));
+    }
+
+    [Fact]
+    public void Open_ground_that_carries_on_into_a_neighbour_is_a_way_there_in_that_direction_too()
+    {
+        var world = Build.World();
+
+        // A road along the north edge of a green: the green lies south of the road as well as east.
+        var graph = new PlaceGraph(world, [Area("t:road", "the road", 0, 20, 30, 24), Area("t:green", "the green", 0, 0, 47, 47)]);
+
+        var road = graph.Find("t:road")!;
+        var south = road.Exit(Direction.South);
+        Assert.NotNull(south);
+        Assert.Equal("t:green", south.To.Key);
+        Assert.Equal(-1, south.Arrival.Y - south.Cell.Y);
+        Assert.False(road.Barriers.ContainsKey(Direction.South));
+    }
+
+    [Fact]
+    public void Water_and_the_edge_of_the_world_are_barriers()
+    {
+        var world = Build.World();
+
+        // A strip of bank between a pond to the east and the world's west edge.
+        Build.Box(world, new(6, 0, -1), new(47, 47, 0), "base:water");
+        var graph = new PlaceGraph(world, [Area("t:bank", "the bank", 0, 0, 5, 47)]);
+
+        var bank = graph.Find("t:bank")!;
+        Assert.Equal(BarrierKind.Water, bank.Barriers[Direction.East]);
+        Assert.Equal(BarrierKind.Edge, bank.Barriers[Direction.West]);
+    }
+
+    [Fact]
     public void A_long_narrow_dug_passage_is_a_tunnel()
     {
         var world = Build.World();
@@ -116,7 +167,9 @@ public class PlaceGraphTests
         var green = graph.Find("t:green")!;
         var wood = graph.Find("t:wood")!;
 
-        Assert.Equal(Direction.East, green.Portals.Single().Direction);
+        // The lane lies all along the green's east side, so north-east and south-east lead there too.
+        Assert.Equal([Direction.NorthEast, Direction.East, Direction.SouthEast], green.Portals.Select(p => p.Direction).Order());
+        Assert.All(green.Portals, p => Assert.Equal("t:lane", p.To.Key));
         var route = graph.Route(green, wood)!;
         Assert.Equal(["t:lane", "t:wood"], route.Select(p => p.To.Key));
         Assert.Equal(TimeSpan.FromMinutes(60.5), route[1].Time);

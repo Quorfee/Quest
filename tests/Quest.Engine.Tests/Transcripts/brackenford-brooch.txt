@@ -8,11 +8,11 @@ You come down the west road with the morning, boots damp from the long grass, an
 
 The West Road
 
-The west road runs muddy between hawthorn hedges, rutted by cartwheels. Ahead, roofs of thatch and stone cluster where the road meets the river. A lid of grey cloud sits low over everything.
+The west road runs muddy between hawthorn hedges, rutted by cartwheels. Ahead, roofs of thatch and stone cluster where the road meets the river. Walls and buildings block the way to the north-east. A lid of grey cloud sits low over everything.
 
 Further off you can see the south fields to the south and the bridge to the east.
 
-Exits: north through a doorway into the smithy, east to Brackenford and north-west to open country.
+Exits: north through a doorway into the smithy, east, south-east and south to Brackenford and south-west, west and north-west to open country.
 
 > n
 The Smithy
@@ -34,14 +34,14 @@ You return to the west road.
 
 The West Road
 
-Exits: north through a doorway into the smithy, east to Brackenford and north-west to open country.
+Exits: north through a doorway into the smithy, east, south-east and south to Brackenford and south-west, west and north-west to open country.
 
 > e
 Brackenford
 
 Brackenford is a scatter of cottages around a trampled green, gathered where the road comes down to the River Wend. The inn sign creaks in the wind, and somewhere a hammer rings on iron. A lid of grey cloud sits low over everything.
 
-Exits: north through a doorway into the taproom of the Drowned Lantern, north-east, south-west and north-west to open country, east to the bridge, south to the south fields and west to the west road.
+Exits: north through a doorway into the taproom of the Drowned Lantern, north-east, south-west and north-west to open country, east to the bridge, south-east and south to the south fields and west to the west road.
 
 > n
 The Taproom of the Drowned Lantern
@@ -93,7 +93,7 @@ You return to Brackenford.
 
 Brackenford
 
-Exits: north through a doorway into the taproom of the Drowned Lantern, north-east, south-west and north-west to open country, east to the bridge, south to the south fields and west to the west road.
+Exits: north through a doorway into the taproom of the Drowned Lantern, north-east, south-west and north-west to open country, east to the bridge, south-east and south to the south fields and west to the west road.
 
 > inventory
 You are carrying a tinderbox, a pick, a brass lamp and a loaf of bread.
@@ -107,7 +107,7 @@ Crow Hill rises in grey stone steps above the village, bare but for gorse. Crows
 
 Further off you can see Brackenford to the south and the west road to the south-west. In the distance you can make out Hollin Wood to the east.
 
-Exits: north into a cave and east, south-east, south and west to open country.
+Exits: north into a cave and north-east, east, south-east, south, south-west, west and north-west to open country.
 
 > light lamp
 The brass lamp is now lit.

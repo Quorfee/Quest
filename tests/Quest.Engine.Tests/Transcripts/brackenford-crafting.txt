@@ -8,11 +8,11 @@ You come down the west road with the morning, boots damp from the long grass, an
 
 The West Road
 
-The west road runs muddy between hawthorn hedges, rutted by cartwheels. Ahead, roofs of thatch and stone cluster where the road meets the river. A lid of grey cloud sits low over everything.
+The west road runs muddy between hawthorn hedges, rutted by cartwheels. Ahead, roofs of thatch and stone cluster where the road meets the river. Walls and buildings block the way to the north-east. A lid of grey cloud sits low over everything.
 
 Further off you can see the south fields to the south and the bridge to the east.
 
-Exits: north through a doorway into the smithy, east to Brackenford and north-west to open country.
+Exits: north through a doorway into the smithy, east, south-east and south to Brackenford and south-west, west and north-west to open country.
 
 > xyzzy
 I don't know how to "xyzzy". Try a verb such as look, examine, take, go, inventory, or type HELP.
@@ -45,9 +45,9 @@ You make your way by Brackenford to Hollin Wood, about 26 minutes on foot.
 
 Hollin Wood
 
-Oak and holly crowd together, and the light comes down green. The bracken is waist-high and the paths are made by deer. A lid of grey cloud sits low over everything.
+Oak and holly crowd together, and the light comes down green. The bracken is waist-high and the paths are made by deer. To the north, north-east and east the land gives out into trackless wild. A lid of grey cloud sits low over everything.
 
-Exits: south-east to Brackenford and south, south-west and west to open country.
+Exits: south-east to Brackenford and south, south-west, west and north-west to open country.
 
 A fine drizzle begins to fall.
 
@@ -72,7 +72,7 @@ Strip fields of barley stubble run down towards the river, divided by low banks.
 
 Further off you can see the west road to the north-west and the bridge to the north-east. In the distance you can make out Hollin Wood to the north-east and Crow Hill to the north.
 
-Exits: north to Brackenford and east and west to open country.
+Exits: north and north-east to Brackenford and east, south-east, south, south-west, west and north-west to open country.
 
 > gather straw
 You gather some straw.
@@ -108,7 +108,7 @@ It is afternoon on day 1, a little after 13:00.
 
 The South Fields
 
-Exits: north to Brackenford and east and west to open country.
+Exits: north and north-east to Brackenford and east, south-east, south, south-west, west and north-west to open country.
 
 You can see four logs here.
 

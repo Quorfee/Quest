@@ -510,6 +510,114 @@ public sealed class PlaceGraph
                 place.AddPortal(portal);
             }
         }
+
+        foreach (var place in _places.Values.Where(p => p.Kind == PlaceKind.Outdoor && p.Cells.Count > 0))
+        {
+            LinkEdges(place, cells);
+        }
+    }
+
+    /// <summary>
+    /// Looks at each compass direction an outdoor place has no exit in. Where open ground carries on
+    /// into a neighbouring place (the green also lies south of the road), that direction becomes
+    /// another way there; otherwise the place records what stops you: walls, water, rock, the edge.
+    /// Each stretch of the place's edge counts for the direction it lies in, seen from the anchor,
+    /// and only where it faces outwards that way.
+    /// </summary>
+    private void LinkEdges(Place place, Dictionary<BlockPos, Cell> cells)
+    {
+        var taken = place.Portals.Select(p => p.Direction).ToHashSet();
+        var ways = new Dictionary<Direction, Dictionary<Place, List<(BlockPos Cell, BlockPos Across)>>>();
+        var barriers = new Dictionary<Direction, Dictionary<BarrierKind, int>>();
+        foreach (var cell in place.Cells)
+        {
+            foreach (var (dx, dy) in Steps)
+            {
+                var sector = Directions.FromOffset(cell.X + (dx / 2.0) - place.Anchor.X, cell.Y + (dy / 2.0) - place.Anchor.Y);
+                var (sx, sy, _) = sector.Step();
+                if (taken.Contains(sector) || (sx * dx) + (sy * dy) <= 0)
+                {
+                    continue;
+                }
+
+                var across = LevelSteps.Select(dz => cell.Offset(dx, dy, dz)).Where(cells.ContainsKey).Cast<BlockPos?>().FirstOrDefault();
+                if (across is { } n)
+                {
+                    // Open ground: a way on if it belongs to another outdoor place, else nothing to say.
+                    if (_placeByCell.TryGetValue(n, out var to) && to != place && to.Kind == PlaceKind.Outdoor)
+                    {
+                        var byPlace = ways.TryGetValue(sector, out var w) ? w : ways[sector] = [];
+                        (byPlace.TryGetValue(to, out var list) ? list : byPlace[to] = []).Add((cell, n));
+                    }
+
+                    continue;
+                }
+
+                if (BarrierAt(cell.Offset(dx, dy, 0)) is { } barrier)
+                {
+                    var tally = barriers.TryGetValue(sector, out var t) ? t : barriers[sector] = [];
+                    tally[barrier] = tally.GetValueOrDefault(barrier) + 1;
+                }
+            }
+        }
+
+        foreach (var (direction, byPlace) in ways.OrderBy(w => w.Key))
+        {
+            // A touch of a cell or two is a crack, not a way through.
+            var (to, list) = byPlace.Where(w => w.Value.Count >= 2).OrderByDescending(w => w.Value.Count).ThenBy(w => w.Key.Key, StringComparer.Ordinal).FirstOrDefault();
+            if (to is null)
+            {
+                continue;
+            }
+
+            var middle = BlockBounds.Of(list.Select(x => x.Cell)).Centre;
+            var (cell, n) = list.OrderBy(x => x.Cell.DistanceTo(middle)).ThenBy(x => x.Cell.X).ThenBy(x => x.Cell.Y).First();
+            place.AddPortal(new Portal(place, to, PortalKind.Path, direction, cell, TravelTime(place, to)) { Arrival = n });
+            barriers.Remove(direction);
+        }
+
+        place.Barriers = barriers
+            .Where(b => !place.Portals.Any(p => p.Direction == b.Key))
+            .ToDictionary(b => b.Key, b => b.Value.OrderByDescending(t => t.Value).ThenBy(t => t.Key).First().Key);
+    }
+
+    /// <summary>What stops you stepping into a column beside a standing cell, judged at foot level.</summary>
+    private BarrierKind? BarrierAt(BlockPos foot)
+    {
+        if (!_world.Bounds.ContainsColumn(foot.X, foot.Y))
+        {
+            return BarrierKind.Edge;
+        }
+
+        for (var dz = 0; dz <= 2; dz++)
+        {
+            var p = foot.Offset(0, 0, dz);
+            if (_world.IsSolid(p))
+            {
+                var material = _world.MaterialAt(p);
+                return !material.Natural ? BarrierKind.Built
+                    : material.Id.Name is "wood" or "leaves" ? BarrierKind.Trees
+                    : dz == 0 && !_world.IsSolid(p.Above) && !_world.IsSolid(p.Offset(0, 0, 2)) ? null // a low step under an overhang
+                    : BarrierKind.Steep;
+            }
+        }
+
+        // Nothing in the way at foot or head height, so the ground isn't there to stand on.
+        for (var depth = 1; depth <= 4; depth++)
+        {
+            var p = foot.Offset(0, 0, -depth);
+            if (_world.MaterialAt(p).Liquid)
+            {
+                return BarrierKind.Water;
+            }
+
+            if (_world.IsSolid(p))
+            {
+                return depth == 1 ? null : BarrierKind.Drop;
+            }
+        }
+
+        return BarrierKind.Drop;
     }
 
     /// <summary>Gives each exit its own direction: when two want the same, the closer fit keeps it.</summary>
