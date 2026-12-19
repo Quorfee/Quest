@@ -82,16 +82,19 @@ public sealed class GameSession
         };
         Clock = new GameClock(Events, ParseStartTime(content.Setting("start-time")), daylight);
 
-        var region = (content.Setting("region") is { } r ? content.Get<RegionDefinition>(Id.Parse(r)) : content.Regions.Values.FirstOrDefault())
-            ?? new RegionDefinition { Id = Id.Of("base", "nowhere"), Name = "nowhere", Width = 32, Depth = 32 };
-        Region = new RegionGenerator(region, seed);
-        Blocks = new VoxelWorld(new MaterialPalette(content.Materials.Values), Region);
+        Layout = content.Setting("island") is not null
+            ? new IslandGenerator(new IslandPlan(IslandPlan.Choose(content), seed), seed)
+            : new RegionGenerator(
+                (content.Setting("region") is { } r ? content.Get<RegionDefinition>(Id.Parse(r)) : content.Regions.Values.FirstOrDefault())
+                    ?? new RegionDefinition { Id = Id.Of("base", "nowhere"), Name = "nowhere", Width = 32, Depth = 32 },
+                seed);
+        Blocks = new VoxelWorld(new MaterialPalette(content.Materials.Values), Layout);
         World = new WorldState(Events, Clock) { Blocks = Blocks };
         Ledger = new Ledger.Ledger(World, new StatCatalogue(content.Stats.Values));
         Stats = new StatService(World, Ledger.Stats, Handlers);
         Skills = new SkillService(Ledger, Stats, content.Skills);
-        Areas = [.. content.Places.Values.Where(p => p.Bounds is not null).Select(ToArea)];
-        Places = new PlaceGraph(Blocks, Areas);
+        Areas = [.. content.Places.Values.Where(p => p.Bounds is not null).Select(ToArea), .. Layout.Areas];
+        Places = new PlaceGraph(Blocks, Areas, Layout.Streamed ? WindowAround(Layout.Start) : null);
         Recogniser = new FeatureRecogniser(Blocks);
         Visibility = new Visibility(Blocks);
         Lexicon = Lexicon.From(content);
@@ -149,7 +152,20 @@ public sealed class GameSession
     /// <summary>The story's calendar: dates, seasons, day length and the year's temperatures.</summary>
     public Calendar Calendar { get; }
 
-    public RegionGenerator Region { get; }
+    /// <summary>The generated world: an authored region, or a whole island streamed round the player.</summary>
+    public IWorldLayout Layout { get; }
+
+    /// <summary>
+    /// The most chunks to hold in memory before far, unchanged ones are dropped (they regenerate on
+    /// demand). Front ends on small devices set it lower.
+    /// </summary>
+    public int ChunkBudget { get; set; } = 6000;
+
+    /// <summary>Blocks from the player to the edge of the place-graph window in a streamed world.</summary>
+    public int StreamRadius { get; set; } = 80;
+
+    /// <summary>Background generation of the chunks just beyond the window; done when nothing is pending.</summary>
+    public Task Streaming { get; private set; } = Task.CompletedTask;
 
     public VoxelWorld Blocks { get; }
 
@@ -360,8 +376,18 @@ public sealed class GameSession
     }
 
     /// <summary>Features of a place that weren't there when the world was made: things the player changed.</summary>
-    public IEnumerable<Feature> NewFeaturesOf(Place place) =>
-        FeaturesOf(place).Where(f => !_baselineFeatures.TryGetValue(place.Key, out var baseline) || !baseline.Contains(f.Key));
+    public IEnumerable<Feature> NewFeaturesOf(Place place)
+    {
+        if (Layout.Streamed && !_baselineFeatures.ContainsKey(place.Key) &&
+            !place.Cells.Select(c => c.Chunk).Distinct().Any(c => Blocks.IsLoaded(c) && Blocks.ChunkAt(c).Modified))
+        {
+            // First seen after the world was made, as the player travelled: what is there is how it
+            // was made, since nobody has changed its blocks.
+            _baselineFeatures[place.Key] = [.. FeaturesOf(place).Select(f => f.Key)];
+        }
+
+        return FeaturesOf(place).Where(f => !_baselineFeatures.TryGetValue(place.Key, out var baseline) || !baseline.Contains(f.Key));
+    }
 
     public IReadOnlyList<Place> VisiblePlaces(Entity actor)
     {
@@ -404,6 +430,7 @@ public sealed class GameSession
         Player = World[player];
         Over = over;
         Places.Reset();
+        Follow(force: true);
         _dirty.Clear();
         _features.Clear();
         _pending = null;
@@ -418,6 +445,52 @@ public sealed class GameSession
             Places.Update([.. _dirty]);
             _dirty.Clear();
         }
+
+        Follow();
+    }
+
+    /// <summary>
+    /// In a streamed world, moves the place graph's window with the player once they near its edge,
+    /// starts generating the chunks beyond it in the background, and drops far chunks when over budget.
+    /// </summary>
+    internal void Follow(bool force = false)
+    {
+        if (!Layout.Streamed || Player?.Position is not { } at)
+        {
+            return;
+        }
+
+        var window = Places.Window;
+        var margin = StreamRadius / 2;
+        var inside = at.X - window.Min.X >= margin && window.Max.X - at.X >= margin &&
+                     at.Y - window.Min.Y >= margin && window.Max.Y - at.Y >= margin &&
+                     at.Z - window.Min.Z >= 4 && window.Max.Z - at.Z >= 8;
+        if (inside && !force)
+        {
+            return;
+        }
+
+        Places.Recentre(WindowAround(at));
+        _features.Clear();
+        var ahead = Places.Window;
+        var ring = new BlockBounds(ahead.Min.Offset(-margin, -margin, 0), ahead.Max.Offset(margin, margin, 0));
+        if (Blocks.LoadedCount > ChunkBudget)
+        {
+            var keep = ring.Chunks().ToHashSet();
+            Blocks.Unload(keep.Contains);
+        }
+
+        var have = ahead.Chunks().ToHashSet();
+        Streaming = Blocks.Prefetch(ring.Chunks().Where(c => !have.Contains(c)));
+    }
+
+    private BlockBounds WindowAround(BlockPos at)
+    {
+        var r = StreamRadius;
+        var (low, high) = Layout.GroundRange(at.X - r, at.Y - r, at.X + r, at.Y + r);
+        return new BlockBounds(
+            new BlockPos(at.X - r, at.Y - r, Math.Min(low, at.Z) - 4),
+            new BlockPos(at.X + r, at.Y + r, Math.Max(high, at.Z) + 12));
     }
 
     internal void MarkVisited()
@@ -517,7 +590,7 @@ public sealed class GameSession
         var player = Ledger.Spawn(EntityKind.Player, "you", EntityId.None, cause);
         var start = Content.Setting("start") is { } s && Places.Find(Id.Qualify(s, Content.Packs[^1].Id).ToString()) is { } place
             ? place.Anchor
-            : Region.Start;
+            : Layout.Start;
         Ledger.SetPosition(player.Id, start, cause);
         Ledger.SetFact(new FactKey(WeatherFact, EntityId.None), Content.Setting("weather") ?? Weather.Default.Id.ToString(), cause);
         var survival = _survivalChoice ?? Content.Setting("survival") ?? "realistic";
@@ -543,7 +616,7 @@ public sealed class GameSession
             }
         }
 
-        Doors.Fit(Region.Doorways, cause);
+        Doors.Fit(Layout.Doorways, cause);
         People.Populate(cause);
         Doors.HandOutKeys(cause);
         return player;
@@ -556,7 +629,7 @@ public sealed class GameSession
         {
             Id = place.Id,
             Name = place.Name,
-            Bounds = new BlockBounds(new BlockPos(x0, y0, Region.Bounds.Min.Z), new BlockPos(x1, y1, Region.Bounds.Max.Z)),
+            Bounds = new BlockBounds(new BlockPos(x0, y0, Layout.Bounds.Min.Z), new BlockPos(x1, y1, Layout.Bounds.Max.Z)),
             Kind = place.Kind,
             Tier = place.Tier == "overland" ? TravelTier.Overland : TravelTier.Room,
             Crossing = TimeSpan.FromMinutes(place.Crossing),

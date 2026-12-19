@@ -10,7 +10,7 @@ namespace Quest.Engine.World;
 /// a step so they can be climbed, a meandering river with a bridge or ford, roads, buildings with
 /// doors and rooms, scattered woods and caves cut into hills. Deterministic for a seed.
 /// </summary>
-public sealed class RegionGenerator : IWorldGenerator
+public sealed class RegionGenerator : IWorldLayout
 {
     public const int Ground = 0;
     private const int Bottom = -8;
@@ -36,6 +36,13 @@ public sealed class RegionGenerator : IWorldGenerator
     }
 
     public BlockBounds Bounds { get; }
+
+    /// <summary>A region is small enough to hold whole; its places come from the story's pack.</summary>
+    public bool Streamed => false;
+
+    public IReadOnlyList<AreaDefinition> Areas => [];
+
+    public (int Low, int High) GroundRange(int x0, int y0, int x1, int y1) => (Bounds.Min.Z, Bounds.Max.Z);
 
     /// <summary>Each building's front doorway: the standing cell in the gap in its wall.</summary>
     public IReadOnlyList<(BuildingDefinition Building, BlockPos Cell)> Doorways => _doorways;

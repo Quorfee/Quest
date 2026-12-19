@@ -19,12 +19,19 @@ public sealed class PlaceGraph
     private readonly Dictionary<string, Place> _places = new(StringComparer.Ordinal);
     private int _nextKey = 1;
 
-    public PlaceGraph(VoxelWorld world, IEnumerable<AreaDefinition> areas)
+    public PlaceGraph(VoxelWorld world, IEnumerable<AreaDefinition> areas, BlockBounds? window = null)
     {
         _world = world;
         _areas = [.. areas.OrderBy(a => a.Bounds.Width * a.Bounds.Depth)];
+        Window = Fit(window ?? world.Bounds);
         Rebuild();
     }
+
+    /// <summary>
+    /// The part of the world the graph covers, in whole chunks: all of a small world, or a window
+    /// round the player in a big one.
+    /// </summary>
+    public BlockBounds Window { get; private set; }
 
     /// <summary>Bumped whenever places or portals change.</summary>
     public int Version { get; private set; }
@@ -84,10 +91,33 @@ public sealed class PlaceGraph
         Rebuild();
     }
 
+    /// <summary>Moves the window (as the player travels) and rebuilds; chunks it left are forgotten.</summary>
+    public void Recentre(BlockBounds window)
+    {
+        Window = Fit(window);
+        var keep = Window.Chunks().ToHashSet();
+        foreach (var chunk in _cellCache.Keys.Where(c => !keep.Contains(c)).ToList())
+        {
+            _cellCache.Remove(chunk);
+        }
+
+        Rebuild();
+    }
+
+    private BlockBounds Fit(BlockBounds window)
+    {
+        // Whole chunks only, so each chunk's cached cells are either all in or all out.
+        var bounds = _world.Bounds;
+        var min = new BlockPos(Math.Max(window.Min.X, bounds.Min.X), Math.Max(window.Min.Y, bounds.Min.Y), Math.Max(window.Min.Z, bounds.Min.Z)).Chunk.Origin;
+        var max = new BlockPos(Math.Min(window.Max.X, bounds.Max.X), Math.Min(window.Max.Y, bounds.Max.Y), Math.Min(window.Max.Z, bounds.Max.Z)).Chunk.Origin
+            .Offset(ChunkPos.Size - 1, ChunkPos.Size - 1, ChunkPos.Size - 1);
+        return new BlockBounds(min, max);
+    }
+
     public void Rebuild()
     {
         var cells = new Dictionary<BlockPos, Cell>();
-        foreach (var chunk in _world.Bounds.Chunks())
+        foreach (var chunk in Window.Chunks())
         {
             foreach (var cell in CellsOf(chunk))
             {
@@ -187,14 +217,47 @@ public sealed class PlaceGraph
 
         var cells = new List<Cell>();
         var origin = chunk.Origin;
-        for (var z = 0; z < ChunkPos.Size; z++)
+
+        // Solid rock has nowhere to stand, and open air only on its bottom layer.
+        var layers = ChunkPos.Size;
+        var palette = _world.Palette;
+        if (data.IsUniform)
+        {
+            layers = palette.IsOpen(data[0, 0, 0]) ? 1 : 0;
+        }
+
+        if (layers == 0)
+        {
+            _cellCache[chunk] = (data.Version, cells);
+            return cells;
+        }
+
+        // Read blocks straight from this chunk and its neighbours above and below: much faster
+        // than a world lookup per block.
+        var above = _world.ChunkAt(chunk with { Z = chunk.Z + 1 });
+        var below = _world.ChunkAt(chunk with { Z = chunk.Z - 1 });
+        ushort At(int x, int y, int z) => z < 0 ? below[x, y, z + ChunkPos.Size] : z >= ChunkPos.Size ? above[x, y, z - ChunkPos.Size] : data[x, y, z];
+
+        for (var z = 0; z < layers; z++)
         {
             for (var y = 0; y < ChunkPos.Size; y++)
             {
                 for (var x = 0; x < ChunkPos.Size; x++)
                 {
+                    if (!palette.IsOpen(At(x, y, z)) || !palette.IsOpen(At(x, y, z + 1)))
+                    {
+                        continue;
+                    }
+
+                    // A floor that bears weight: leafy canopies (solid, see-through and natural) don't.
+                    var floor = At(x, y, z - 1);
+                    if (!palette.IsSolid(floor) || palette[floor] is { Transparent: true, Natural: true })
+                    {
+                        continue;
+                    }
+
                     var p = origin.Offset(x, y, z);
-                    if (_world.Bounds.Contains(p) && IsStanding(p))
+                    if (_world.Bounds.Contains(p))
                     {
                         cells.Add(Classify(p));
                     }
@@ -205,14 +268,6 @@ public sealed class PlaceGraph
         _cellCache[chunk] = (data.Version, cells);
         return cells;
     }
-
-    /// <summary>
-    /// Room for a body, on a floor that bears weight. Leafy canopies (solid, see-through and natural)
-    /// don't; glass someone laid does.
-    /// </summary>
-    private bool IsStanding(BlockPos p) =>
-        _world.IsOpen(p) && _world.IsOpen(p.Above) && _world.IsSolid(p.Below)
-        && _world.MaterialAt(p.Below) is not { Transparent: true, Natural: true };
 
     private Cell Classify(BlockPos p)
     {
@@ -260,7 +315,7 @@ public sealed class PlaceGraph
 
         // 2. Covered places, and outdoor places split by authored area.
         var oldPlaces = _places.Values.ToList();
-        var groups = new List<(HashSet<BlockPos> Cells, PlaceKind Kind, AreaDefinition? Area)>();
+        var groups = new List<(HashSet<BlockPos> Cells, PlaceKind Kind, AreaDefinition? Area, string? Quarter)>();
         var covered = cells.Values.Where(c => c.Covered && !doors.Contains(c.Pos)).Select(c => c.Pos).ToHashSet();
         // An authored covered area (a cave chamber) is its own place even where nothing narrows at
         // its edge, so cells are grouped by the area whose bounds hold them before joining up.
@@ -272,7 +327,7 @@ public sealed class PlaceGraph
                 var kind = component.Count(tunnelCells.Contains) * 10 >= component.Count * 6 && component.Count >= 3
                     ? PlaceKind.Tunnel
                     : RoofIsBuilt(component) ? PlaceKind.Room : PlaceKind.Cave;
-                groups.Add((component, kind, byArea.Key ?? CoveredArea(component)));
+                groups.Add((component, kind, byArea.Key ?? CoveredArea(component), null));
             }
         }
 
@@ -280,6 +335,7 @@ public sealed class PlaceGraph
         foreach (var byArea in outdoor.GroupBy(OutdoorKey))
         {
             var area = byArea.Key.Area;
+            var quarter = area is { Quarters: > 1 } ? QuarterName(area, byArea.Key.TileX, byArea.Key.TileY) : null;
             var set = byArea.ToHashSet();
             var parts = Components(set, p => Neighbours(p, cells).Where(set.Contains)).OrderByDescending(c => c.Count).ToList();
             foreach (var part in parts)
@@ -287,7 +343,7 @@ public sealed class PlaceGraph
                 // Tiny fragments (a gap behind a barrel) are not worth naming: fold them in later as unplaced.
                 if (part.Count >= 2 || parts.Count == 1)
                 {
-                    groups.Add((part, PlaceKind.Outdoor, area));
+                    groups.Add((part, PlaceKind.Outdoor, area, quarter));
                 }
             }
         }
@@ -297,9 +353,10 @@ public sealed class PlaceGraph
         _placeByCell.Clear();
         var claimedAreas = new HashSet<string>(StringComparer.Ordinal);
         var pieces = new Dictionary<Place, AreaDefinition>();
-        foreach (var (groupCells, kind, area) in groups.OrderByDescending(g => g.Cells.Count))
+        foreach (var (groupCells, kind, area, quarter) in groups.OrderByDescending(g => g.Quarter is null).ThenByDescending(g => g.Cells.Count))
         {
-            var key = area is not null && claimedAreas.Add(area.Id.ToString())
+            // A quartered area (a town) is claimed by its middle; the other quarters hang off it.
+            var key = area is not null && quarter is null && claimedAreas.Add(area.Id.ToString())
                 ? area.Id.ToString()
                 : StableKey(groupCells, oldPlaces);
             var place = new Place(key, area?.Name ?? DefaultName(kind, groupCells), kind, groupCells)
@@ -308,7 +365,7 @@ public sealed class PlaceGraph
             };
             if (place.Area is null && area is not null)
             {
-                place.Name = kind == PlaceKind.Outdoor ? area.Name : DefaultName(kind, groupCells);
+                place.Name = kind == PlaceKind.Outdoor ? quarter ?? area.Name : DefaultName(kind, groupCells);
                 pieces[place] = area;
             }
 
@@ -337,9 +394,28 @@ public sealed class PlaceGraph
     private (AreaDefinition? Area, int TileX, int TileY) OutdoorKey(BlockPos p)
     {
         var area = _areas.FirstOrDefault(a => a.Kind is PlaceKind.Outdoor && a.Bounds.ContainsColumn(p.X, p.Y));
+        if (area is { Quarters: > 1 } q)
+        {
+            int Tile(int at, int min, int size) => Math.Clamp((at - min) * q.Quarters / size, 0, q.Quarters - 1);
+            return (area, Tile(p.X, area.Bounds.Min.X, area.Bounds.Width), Tile(p.Y, area.Bounds.Min.Y, area.Bounds.Depth));
+        }
+
         return area is not null
             ? (area, 0, 0)
             : (null, (int)Math.Floor(p.X / (double)CountryTile), (int)Math.Floor(p.Y / (double)CountryTile));
+    }
+
+    /// <summary>"the north side of Oakhithe", or null for the middle quarter, which is the place itself.</summary>
+    private static string? QuarterName(AreaDefinition area, int tileX, int tileY)
+    {
+        var middle = (area.Quarters - 1) / 2.0;
+        double dx = tileX - middle, dy = tileY - middle;
+        if (Math.Abs(dx) < 0.5 && Math.Abs(dy) < 0.5)
+        {
+            return null;
+        }
+
+        return $"the {Directions.FromOffset(dx, dy).Name()} side of {area.Name}";
     }
 
     private AreaDefinition? AuthoredCoveredArea(BlockPos p) =>
@@ -629,11 +705,21 @@ public sealed class PlaceGraph
             var direction = portal.Direction;
             if (!taken.Add(direction))
             {
+                // The nearest free compass point; a door may fall back on "in". A place with more
+                // ways out than that keeps the best fits.
                 var preferred = Angle(place, portal);
-                direction = Enumerable.Range(0, 8).Select(i => (Direction)i)
+                Direction? free = Enumerable.Range(0, 8).Select(i => (Direction)i)
                     .Where(d => !taken.Contains(d))
                     .OrderBy(d => Math.Abs(DeltaAngle(preferred, (int)d * 45)))
-                    .FirstOrDefault(direction);
+                    .Cast<Direction?>()
+                    .FirstOrDefault()
+                    ?? (portal.Kind == PortalKind.Door && !taken.Contains(Direction.In) ? Direction.In : null);
+                if (free is null)
+                {
+                    continue;
+                }
+
+                direction = free.Value;
                 taken.Add(direction);
             }
 

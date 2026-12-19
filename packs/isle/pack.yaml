@@ -1,0 +1,17 @@
+id: isle
+name: The Open Isle
+version: 0.1.0
+description: >
+  A sandbox with no story: a whole generated island to wander, from its harbours and river towns
+  to its moors and snowy peaks. Every seed makes a different island.
+depends:
+  base: ">=1.0.0"
+settings:
+  title: The Open Isle
+  island: base:island
+  start-time: "day 1, 08:00"
+  calendar-start: 14
+  weather: base:overcast
+  intro: >
+    The carter sets you down where the road comes into town and turns his cart for home. The whole
+    island lies before you: rivers to follow, hills to climb, and nobody expecting you anywhere.

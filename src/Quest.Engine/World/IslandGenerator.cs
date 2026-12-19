@@ -14,7 +14,7 @@ namespace Quest.Engine.World;
 /// square; woods are trees. Every chunk depends only on the plan and the seed, so any chunk can be
 /// generated in any order and always comes out the same.
 /// </summary>
-public sealed class IslandGenerator : IWorldGenerator
+public sealed class IslandGenerator : IWorldLayout
 {
     private const int TreeGrid = 6;
     private const int ColumnCacheLimit = 512;
@@ -56,7 +56,33 @@ public sealed class IslandGenerator : IWorldGenerator
     public IReadOnlyList<AreaDefinition> Areas => _areas;
 
     /// <summary>Each house's doorway: the standing cell in the gap in its wall.</summary>
-    public IEnumerable<BlockPos> Doorways => _allHouses.Select(h => h.Door);
+    public IEnumerable<BlockPos> HouseDoors => _allHouses.Select(h => h.Door);
+
+    /// <summary>Generated houses have no authored buildings to fit doors from.</summary>
+    public IReadOnlyList<(BuildingDefinition Building, BlockPos Cell)> Doorways => [];
+
+    /// <summary>An island is far too big to hold at once.</summary>
+    public bool Streamed => true;
+
+    /// <summary>Stories start in the biggest settlement unless they say otherwise.</summary>
+    public BlockPos Start =>
+        Plan.Settlements.Count > 0 ? StartIn(Plan.Settlements.MaxBy(s => s.Kind)!) : StandingAt(_width / 2, _width / 2);
+
+    public (int Low, int High) GroundRange(int x0, int y0, int x1, int y1)
+    {
+        var (low, high) = (int.MaxValue, int.MinValue);
+        for (var x = x0; x <= x1; x += 4)
+        {
+            for (var y = y0; y <= y1; y += 4)
+            {
+                var column = ColumnAt(x, y);
+                low = Math.Min(low, Math.Min(column.Top, column.Water));
+                high = Math.Max(high, Math.Max(column.Top, column.Water));
+            }
+        }
+
+        return low > high ? (0, 0) : (low, high);
+    }
 
     /// <summary>The block at the heart of a plan cell: where its river, roads and settlement meet.</summary>
     public (int X, int Y) Node(PlanCell c)
@@ -87,13 +113,19 @@ public sealed class IslandGenerator : IWorldGenerator
     public BlockPos StartIn(Settlement settlement)
     {
         var (x, y) = Node(settlement.Cell);
-        for (var r = 0; r < _cell / 2; r++)
+        return DryNear(x, y);
+    }
+
+    /// <summary>The nearest dry standing cell outside any house, searching outwards from a column.</summary>
+    public BlockPos DryNear(int x, int y)
+    {
+        for (var r = 0; r < _cell * 2; r++)
         {
             for (var dx = -r; dx <= r; dx++)
             {
                 for (var dy = -r; dy <= r; dy++)
                 {
-                    if ((Math.Abs(dx) == r || Math.Abs(dy) == r) && WaterAt(x + dx, y + dy) is null && !InHouse(x + dx, y + dy))
+                    if ((Math.Abs(dx) == r || Math.Abs(dy) == r) && WaterAt(x + dx, y + dy) is null && !InHouse(x + dx, y + dy) && SurfaceAt(x + dx, y + dy) > 0)
                     {
                         return StandingAt(x + dx, y + dy);
                     }
@@ -520,7 +552,8 @@ public sealed class IslandGenerator : IWorldGenerator
             // The green or square is levelled wherever it is dry; a river through it keeps its channel.
             AddPlot(settlement.Cell, new Plot(cx - green, cy - green, cx + green, cy + green, centreFloor, stone ? Surface.Cobbles : Surface.Grass));
 
-            var random = new Random(HashCode.Combine(_seed, settlement.Cell.X, settlement.Cell.Y));
+            // Not HashCode.Combine: it is salted per process, and islands must come out the same every run.
+            var random = new Random((int)(Noise.Hash(_seed + 501, settlement.Cell.X, settlement.Cell.Y) * int.MaxValue));
             var placed = new List<House>();
             for (var attempt = 0; attempt < houses * 8 && placed.Count < houses; attempt++)
             {
@@ -574,6 +607,7 @@ public sealed class IslandGenerator : IWorldGenerator
                 Nouns = [settlement.Name.ToLowerInvariant(), kind],
                 Tags = [kind, settlement.Reason.ToString().ToLowerInvariant(), "settlement"],
                 Landmark = settlement.Kind >= SettlementKind.Town,
+                Quarters = settlement.Kind == SettlementKind.Hamlet ? 1 : 3,
             });
         }
     }

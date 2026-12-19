@@ -108,7 +108,7 @@ public sealed class DebugCommands(GameSession game)
         }
 
         var words = name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => w is not ("the" or "a" or "an")).ToList();
-        var eye = game.Player.Position ?? game.Region.Start;
+        var eye = game.Player.Position ?? game.Layout.Start;
         var target = game.Places.Places
             .Where(p => p.Cells.Count > 0)
             .Where(p => p.Key.Equals(name, StringComparison.OrdinalIgnoreCase)
