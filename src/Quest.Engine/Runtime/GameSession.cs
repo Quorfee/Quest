@@ -123,6 +123,7 @@ public sealed class GameSession
         Lexicon.Learn(FeatureWords);
 
         Player = SetUp();
+        Rename();
         foreach (var place in Places.Places)
         {
             _baselineFeatures[place.Key] = [.. FeaturesOf(place).Select(f => f.Key)];
@@ -445,6 +446,7 @@ public sealed class GameSession
         Over = over;
         Places.Reset();
         Follow(force: true);
+        Rename(force: true);
         _dirty.Clear();
         _features.Clear();
         _pending = null;
@@ -461,6 +463,56 @@ public sealed class GameSession
         }
 
         Follow();
+        Rename();
+    }
+
+    /// <summary>A name the player gave a place, kept on a marker where they stood when they named it.</summary>
+    public static readonly Id GivenName = Id.Of("base", "given-name");
+
+    private int _namedVersion = -1;
+
+    /// <summary>
+    /// Names places the graph only knows by kind: a room recognised as a building becomes "a cottage"
+    /// or "a barn", and a place the player named takes that name. Redone when the graph changes.
+    /// </summary>
+    internal void Rename(bool force = false)
+    {
+        if (_namedVersion == Places.Version && !force)
+        {
+            return;
+        }
+
+        _namedVersion = Places.Version;
+        foreach (var place in Places.Places.Where(p => p.Area is null && p.Kind == PlaceKind.Room && p.Cells.Count > 0))
+        {
+            if (FeaturesOf(place).FirstOrDefault(f => f.Kind == FeatureKinds.Building || f.Kind == FeatureKinds.Tower) is { } building)
+            {
+                place.Name = building.Name;
+            }
+        }
+
+        foreach (var marker in World.Entities.Where(e => e.Kind == EntityKind.Place && e.Position is not null && e.Property(GivenName) is not null))
+        {
+            if (Places.PlaceAt(marker.Position!.Value) is { Area: null } place)
+            {
+                place.Name = marker.Property(GivenName)!;
+            }
+        }
+    }
+
+    /// <summary>Gives the place a name of the player's choosing. False if it already has an authored one.</summary>
+    public bool NamePlace(Place place, BlockPos where, string name, Cause cause)
+    {
+        if (place.Area is not null)
+        {
+            return false;
+        }
+
+        var marker = Ledger.Spawn(EntityKind.Place, name, EntityId.None, cause);
+        Ledger.SetPosition(marker.Id, where, cause);
+        Ledger.SetProperty(marker.Id, GivenName, name, cause);
+        Rename(force: true);
+        return true;
     }
 
     /// <summary>

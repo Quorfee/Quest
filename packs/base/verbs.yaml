@@ -10,6 +10,7 @@ verbs:
   - { id: continue, words: [continue, carry on, press on, resume, keep going, go on], takes: none, usage: "continue (an interrupted journey)" }
   - { id: ride, words: [ride, catch, board, book passage on, travel by], takes: optional, usage: "ride the cart to Penford" }
   - { id: fares, words: [fares, timetable, timetables, departures], takes: none, meta: true }
+  - { id: name, words: [name, call, christen, dub], takes: topic, usage: "name this place Mossgate" }
   - { id: wait, words: [wait, z, rest], takes: none }
   - { id: sleep, words: [sleep, nap, doze, lie down, go to bed, slumber], takes: none }
   - { id: take, words: [take, get, pick up, grab, collect, lift], takes: required, usage: "take the lamp" }

@@ -26,6 +26,52 @@ internal sealed class MovementVerbs : IEngineModule
         registry.Register<IVerbHandler>(BuiltIns.Base("continue"), new Verb(Continue));
         registry.Register<IVerbHandler>(BuiltIns.Base("ride"), new Verb(Ride));
         registry.Register<IVerbHandler>(BuiltIns.Base("fares"), new Verb(Fares));
+        registry.Register<IVerbHandler>(BuiltIns.Base("name"), new Verb(Name));
+    }
+
+    private static readonly string[] NameLead = ["this place", "this building", "this room", "the place", "it", "here", "as", "to", "is", "be"];
+
+    /// <summary>"name this place the Rookery", "call it Mossgate": names a place you built or found.</summary>
+    private static void Name(ActionContext c)
+    {
+        var game = c.Game;
+        if (game.PlaceOf(c.Actor) is not { } place || c.Actor.Position is not { } at)
+        {
+            c.Fail("There's nowhere here to name.");
+            return;
+        }
+
+        var words = (c.Frame.Topic ?? string.Empty).Trim();
+        var stripped = true;
+        while (stripped)
+        {
+            stripped = false;
+            foreach (var lead in NameLead)
+            {
+                if (words.StartsWith(lead + " ", StringComparison.OrdinalIgnoreCase))
+                {
+                    words = words[(lead.Length + 1)..].TrimStart();
+                    stripped = true;
+                }
+            }
+        }
+
+        if (words.Length == 0)
+        {
+            c.Fail("What do you want to call it? Try: name this place Mossgate.");
+            return;
+        }
+
+        var name = string.Join(' ', words.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select((w, i) => i == 0 && w is "the" ? "the" : w is "of" or "the" or "and" ? w : char.ToUpperInvariant(w[0]) + w[1..]));
+        if (!game.NamePlace(place, at, name, c.Cause($"you name {place.Name}")))
+        {
+            c.Fail($"This place already has a name: {place.Name}.");
+            return;
+        }
+
+        game.Lexicon.Learn(name.Split(' '));
+        c.Say($"From now on, this place is {name}.");
     }
 
     /// <summary>"ride the cart to Penford", "catch the coach to Ashwick".</summary>

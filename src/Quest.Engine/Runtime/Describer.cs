@@ -22,7 +22,7 @@ public sealed record Perception(
 /// </summary>
 public sealed class Describer(GameSession game)
 {
-    private static readonly HashSet<string> SalientKinds = ["wall", "structure", "tree", "wood", "bridge", "hill", "river", "pond"];
+    private static readonly HashSet<string> SalientKinds = ["wall", "structure", "tree", "wood", "bridge", "hill", "river", "pond", "well", "tower", "boat"];
 
     public Perception Perceive(Entity actor)
     {
