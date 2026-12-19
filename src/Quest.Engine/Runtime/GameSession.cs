@@ -28,6 +28,9 @@ public sealed record GameOptions
 
     /// <summary>Where saves go. Null disables saving.</summary>
     public string? SaveDirectory { get; init; }
+
+    /// <summary>The survival preset (peaceful, realistic, brutal...), or null for the story's default.</summary>
+    public string? Survival { get; init; }
 }
 
 /// <summary>
@@ -41,6 +44,7 @@ public sealed class GameSession
     public static readonly Id VisitedFact = Id.Of("base", "visited");
     public static readonly Id ScoreFact = Id.Of("base", "score");
     public static readonly Id TurnsFact = Id.Of("base", "turns");
+    public static readonly Id SurvivalFact = Id.Of("base", "survival");
 
     private readonly HashSet<BlockPos> _dirty = [];
     private readonly Dictionary<string, (int Version, IReadOnlyList<Feature> Features)> _features = new(StringComparer.Ordinal);
@@ -50,10 +54,12 @@ public sealed class GameSession
     private readonly Queue<string> _recent = new();
     private PendingQuestion? _pending;
     private string? _lastLine;
+    private readonly string? _survivalChoice;
 
-    public GameSession(GameContent content, int seed = 1, string? saveDirectory = null)
+    public GameSession(GameContent content, int seed = 1, string? saveDirectory = null, string? survival = null)
     {
         Content = content;
+        _survivalChoice = survival;
         Seed = seed;
         SaveDirectory = saveDirectory;
         Random = new Random(seed);
@@ -111,7 +117,13 @@ public sealed class GameSession
     }
 
     public static GameSession Start(GameOptions options) =>
-        new(PackLoader.Load(options.Packs, options.Story), options.Seed, options.SaveDirectory);
+        new(PackLoader.Load(options.Packs, options.Story), options.Seed, options.SaveDirectory, options.Survival);
+
+    /// <summary>The survival preset in play, chosen at the start and kept in the save.</summary>
+    public SurvivalDefinition? Survival =>
+        World.Fact(new FactKey(SurvivalFact, EntityId.None)) is { } id && Id.TryParse(id, out var key)
+            ? Content.Survival.GetValueOrDefault(key)
+            : null;
 
     public GameContent Content { get; }
 
@@ -498,6 +510,14 @@ public sealed class GameSession
             : Region.Start;
         Ledger.SetPosition(player.Id, start, cause);
         Ledger.SetFact(new FactKey(WeatherFact, EntityId.None), Content.Setting("weather") ?? Weather.Default.Id.ToString(), cause);
+        var survival = _survivalChoice ?? Content.Setting("survival") ?? "realistic";
+        var preset = Id.Qualify(survival, "base");
+        if (!Content.Survival.ContainsKey(preset))
+        {
+            throw new ArgumentException($"There is no survival preset '{survival}'. Choose from: {string.Join(", ", Content.Survival.Keys.Select(k => k.Name))}.");
+        }
+
+        Ledger.SetFact(new FactKey(SurvivalFact, EntityId.None), preset.ToString(), cause);
 
         foreach (var definition in Content.Places.Values.OrderBy(p => p.Id))
         {

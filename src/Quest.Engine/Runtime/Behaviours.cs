@@ -276,56 +276,105 @@ internal sealed class LightFuelSystem : ITurnSystem
     }
 }
 
-/// <summary>Hunger, thirst and fatigue rise with time; the survival preset decides whether they can hurt.</summary>
+/// <summary>
+/// Hunger, thirst and fatigue rise with time and shelter and fire warm you; the survival preset sets
+/// how fast, and whether going without hurts (Realistic, never below a floor) or kills (Brutal).
+/// </summary>
 internal sealed class NeedsSystem : ITurnSystem
 {
+    /// <summary>Set while the player sleeps: fatigue falls instead of rising, and wounds heal.</summary>
+    internal static readonly Id Sleeping = Id.Of("base", "sleeping");
+
     public void AfterAction(GameSession game, GameOutput output, TimeSpan elapsed)
     {
         var hours = elapsed.TotalHours;
-        if (hours <= 0)
+        if (hours <= 0 || game.Over)
         {
             return;
         }
 
-        var preset = game.Content.Setting("survival") ?? "realistic";
+        var preset = game.Survival;
         var player = game.Player;
         var stats = game.Stats;
         var cause = Cause.Of("time passing");
-        var before = (Hunger: stats.Value(player.Id, CoreStats.Hunger), Thirst: stats.Value(player.Id, CoreStats.Thirst));
-        game.Ledger.Adjust(player.Id, CoreStats.Hunger, 4 * hours, cause);
-        game.Ledger.Adjust(player.Id, CoreStats.Thirst, 5 * hours, cause);
-        game.Ledger.Adjust(player.Id, CoreStats.Fatigue, 3 * hours, cause);
+        var asleep = player.Flag(Sleeping);
+        var before = (Hunger: stats.Value(player.Id, CoreStats.Hunger), Thirst: stats.Value(player.Id, CoreStats.Thirst),
+            Fatigue: stats.Value(player.Id, CoreStats.Fatigue), Warmth: stats.Value(player.Id, CoreStats.Warmth));
 
-        // Shelter and a fire warm you back up.
-        var place = game.PlaceOf(player);
-        if (place is { IsCovered: true } && stats.Value(player.Id, CoreStats.Warmth) < 100)
+        // Asleep, the body runs slower: half as hungry and thirsty, and rested rather than tired.
+        var pace = asleep ? 0.5 : 1;
+        game.Ledger.Adjust(player.Id, CoreStats.Hunger, (preset?.Hunger ?? 4) * hours * pace, cause);
+        game.Ledger.Adjust(player.Id, CoreStats.Thirst, (preset?.Thirst ?? 5) * hours * pace, cause);
+        if (!asleep)
         {
-            game.Ledger.Adjust(player.Id, CoreStats.Warmth, 12 * hours, Cause.Of("shelter"));
+            game.Ledger.Adjust(player.Id, CoreStats.Fatigue, (preset?.Fatigue ?? 3) * hours, cause);
+        }
+
+        // Shelter warms you back up, and a fire faster still.
+        var place = game.PlaceOf(player);
+        var fire = NearFire(game, player);
+        if ((place is { IsCovered: true } || fire) && before.Warmth < 100)
+        {
+            game.Ledger.Adjust(player.Id, CoreStats.Warmth, (fire ? 30 : 12) * hours, Cause.Of(fire ? "the warmth of a fire" : "shelter"));
         }
 
         var hunger = stats.Value(player.Id, CoreStats.Hunger);
         var thirst = stats.Value(player.Id, CoreStats.Thirst);
-        if (before.Hunger < 60 && hunger >= 60)
+        var fatigue = stats.Value(player.Id, CoreStats.Fatigue);
+        var warmth = stats.Value(player.Id, CoreStats.Warmth);
+        void Crossed(double was, double now, double line, string text)
         {
-            output.Notice("Your stomach growls.");
+            if (was < line && now >= line)
+            {
+                output.Notice(text);
+            }
         }
 
-        if (before.Thirst < 60 && thirst >= 60)
-        {
-            output.Notice("Your mouth is dry.");
-        }
+        Crossed(before.Hunger, hunger, 60, "Your stomach growls.");
+        Crossed(before.Hunger, hunger, 90, "You are weak with hunger.");
+        Crossed(before.Thirst, thirst, 60, "Your mouth is dry.");
+        Crossed(before.Thirst, thirst, 90, "Your tongue sticks to the roof of your mouth. You need water.");
+        Crossed(before.Fatigue, fatigue, 75, "You are flagging. You could do with some sleep.");
+        Crossed(before.Fatigue, fatigue, 95, "Your eyes keep closing. You need to sleep.");
+        Crossed(-before.Warmth, -warmth, -40, "You are shivering hard.");
+        Crossed(-before.Warmth, -warmth, -15, "The cold is in your bones. Find shelter or a fire.");
 
-        var harm = preset switch
+        var suffering = (hunger >= 100 ? 1 : 0) + (thirst >= 100 ? 1 : 0) + (warmth <= 10 ? 1 : 0) + (fatigue >= 100 ? 1 : 0);
+        var health = stats.Value(player.Id, CoreStats.Health);
+        var harm = preset?.Harm ?? 2;
+        var floor = preset?.Floor ?? 15;
+        if (harm > 0 && suffering > 0 && health > floor)
         {
-            "brutal" => 6.0,
-            "realistic" => 2.0,
-            _ => 0.0,
-        };
-        var suffering = (hunger >= 100 ? 1 : 0) + (thirst >= 100 ? 1 : 0) + (stats.Value(player.Id, CoreStats.Warmth) <= 10 ? 1 : 0);
-        if (harm > 0 && suffering > 0)
-        {
-            game.Ledger.Adjust(player.Id, CoreStats.Health, -harm * suffering * hours, Cause.Of("hunger, thirst and cold"));
+            var loss = Math.Min(harm * suffering * hours, health - floor);
+            game.Ledger.Adjust(player.Id, CoreStats.Health, -loss, Cause.Of("hunger, thirst, cold and exhaustion"));
             CombatSystem.CheckDeath(game, output, "You collapse, and the cold and hunger finish what they started.");
         }
+        else if (asleep && suffering == 0 && health < 100)
+        {
+            game.Ledger.Adjust(player.Id, CoreStats.Health, Math.Min(100 - health, (preset?.Healing ?? 4) * hours), Cause.Of("a night's rest"));
+        }
+
+        if (asleep)
+        {
+            game.Ledger.SetFlag(player.Id, Sleeping, false, Cause.Of("you wake"));
+        }
     }
+
+    /// <summary>A worn item's insulation: its stat (scaled by condition), or its wearable warmth.</summary>
+    internal static double Insulation(GameSession game, Entity item)
+    {
+        var stat = Id.Of("base", "insulation");
+        if (game.Stats.Catalogue.Contains(stat) && game.Stats.Value(item.Id, stat) is var insulation and > 0)
+        {
+            return insulation * (0.5 + (0.5 * game.Items.Condition(item)));
+        }
+
+        return game.Items.Parameters(item, "wearable").TryGetValue("warmth", out var w)
+            && double.TryParse(w, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : 0;
+    }
+
+    /// <summary>A fire at hand: a lit fire item here, a place tagged <c>fire</c>, or a hearth feature.</summary>
+    internal static bool NearFire(GameSession game, Entity actor) =>
+        Crafting.StationAt(game, actor, "fire")
+        || (game.PlaceOf(actor) is { } place && game.Items.ItemsIn(place).Any(i => i.Flag(Props.Lit) && game.Items.Nouns(i).Contains("fire")));
 }

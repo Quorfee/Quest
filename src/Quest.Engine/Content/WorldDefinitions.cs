@@ -205,3 +205,36 @@ public sealed record WeatherDefinition : IDefinition
     /// <summary>Weather id (bare names in this pack) to relative chance of changing to it each hour.</summary>
     public IReadOnlyDictionary<string, double> Next { get; init; } = new Dictionary<string, double>();
 }
+
+/// <summary>
+/// A survival preset for the Temporal meters (Peaceful, Realistic, Brutal): how fast needs grow and
+/// whether going without can hurt or kill. The <c>survival</c> setting names the default; players can
+/// pick another when they start.
+/// </summary>
+public sealed record SurvivalDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    public required string Name { get; init; }
+
+    public string? Description { get; init; }
+
+    /// <summary>Hunger, thirst and fatigue gained per hour awake.</summary>
+    public double Hunger { get; init; } = 4;
+
+    public double Thirst { get; init; } = 5;
+
+    public double Fatigue { get; init; } = 3;
+
+    /// <summary>Warmth lost to weather, times this.</summary>
+    public double Cold { get; init; } = 1;
+
+    /// <summary>Health lost per hour for each need that is at its worst (starving, parched, freezing, exhausted).</summary>
+    public double Harm { get; init; } = 2;
+
+    /// <summary>Needs never take Health below this. 0 means they can kill.</summary>
+    public double Floor { get; init; } = 15;
+
+    /// <summary>Health regained per hour of sleep while no need is at its worst.</summary>
+    public double Healing { get; init; } = 4;
+}

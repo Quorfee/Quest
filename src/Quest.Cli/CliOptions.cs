@@ -23,6 +23,8 @@ internal sealed record CliOptions
 
     public bool Debug { get; init; }
 
+    public string? Survival { get; init; }
+
     public bool Help { get; init; }
 
     public const string Usage = """
@@ -32,6 +34,7 @@ internal sealed record CliOptions
           --packs <folder>   where packs are installed (default: next to the program)
           --seed <number>    world seed (default: 1)
           --saves <folder>   where saved games go
+          --survival <name>  peaceful, realistic or brutal (default: the story's choice)
           --plain            no colour or cursor tricks: best for screen readers and logs
           --width <columns>  wrap text at this width (default: the terminal's)
           --script <file>    play the commands in a file, echoing each, then stop
@@ -64,6 +67,7 @@ internal sealed record CliOptions
                     "--packs" => options with { PacksDirectory = Value() },
                     "--seed" => options with { Seed = int.Parse(Value(), CultureInfo.InvariantCulture) },
                     "--saves" => options with { SaveDirectory = Value() },
+                    "--survival" => options with { Survival = Value() },
                     "--plain" => options with { Plain = true },
                     "--width" => options with { Width = int.Parse(Value(), CultureInfo.InvariantCulture) },
                     "--script" => options with { Script = Value() },

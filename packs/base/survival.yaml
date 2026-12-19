@@ -1,0 +1,32 @@
+# Survival presets for the Temporal meters. The pack setting 'survival' picks the default; players can
+# choose another when they start a game (quest --survival brutal).
+survival:
+  - id: peaceful
+    name: Peaceful
+    description: Hunger, thirst, cold and tiredness are flavour only. They never harm you.
+    hunger: 2
+    thirst: 2.5
+    fatigue: 1.5
+    cold: 0.5
+    harm: 0
+    healing: 10
+  - id: realistic
+    name: Realistic
+    description: Needs matter and going without hurts, but they will never quite kill you.
+    hunger: 4
+    thirst: 5
+    fatigue: 3
+    cold: 1
+    harm: 2
+    floor: 15
+    healing: 5
+  - id: brutal
+    name: Brutal
+    description: Cold, hunger, thirst and exhaustion can kill. Plan your days.
+    hunger: 6
+    thirst: 8
+    fatigue: 4.5
+    cold: 1.5
+    harm: 6
+    floor: 0
+    healing: 3
