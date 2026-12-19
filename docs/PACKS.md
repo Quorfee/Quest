@@ -97,3 +97,37 @@ items:
     behaviours:
       lockable: { key: mill-key, locked: true, owner: oswy }
 ```
+
+## Crafting: tools, tiers, workstations and yields
+
+```yaml
+items:
+  - id: stone-axe
+    like: axe
+    behaviours:
+      tool: { kinds: axe, tier: 1 }            # 1 stone or flint, 2 bronze or iron, 3 steel
+  - id: forge
+    portable: false
+    behaviours:
+      workstation: { kinds: forge fire }       # what recipes' 'station' can name
+  - id: stick
+    behaviours:
+      gatherable: { near: leaves, per-day: 9, total: 18, regrow-days: 14 }   # a wood runs out, then regrows
+materials:
+  - { id: iron-ore, tool: pick, tool-tier: 2 }  # needs an iron pick or better
+recipes:
+  - id: iron-knife
+    makes: knife
+    needs: { iron-bar: 1, stick: 1 }
+    station: anvil        # an item here or carried, a place tag (tags: [anvil]) or a recognised feature
+    tool: hammer
+    tool-tier: 2
+    min-skill: 10
+    hidden: true          # unknown until the player has the fact below (a teacher's knowledge 'sets' it)
+    learned-by: knows-smithing
+  - { id: stone-axe, makes: stone-axe, needs: { stick: 1, stone: 1, rope: 1 }, inherit: true, weight-factor: 0.4 }
+```
+
+Every made item's stats reflect the crafter's skill above the recipe's minimum (0.8 for a beginner up
+to 1.2 for a master). With `inherit: true` the product also weighs what its parts did (times
+`weight-factor`) and worn parts make a weaker product. `recipes` lists what the player knows.

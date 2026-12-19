@@ -34,6 +34,9 @@ public sealed record MaterialDefinition : IDefinition
     /// <summary>The tool kind needed to dig it at all (<c>pick</c>), if any.</summary>
     public string? Tool { get; init; }
 
+    /// <summary>How good that tool must be: 1 stone or flint, 2 bronze or iron, 3 steel.</summary>
+    public int ToolTier { get; init; }
+
     /// <summary>The item you get from digging a block.</summary>
     public Id Yields { get; init; }
 
@@ -172,10 +175,33 @@ public sealed record RecipeDefinition : IDefinition
     /// <summary>A tool kind that must be carried but is not used up (<c>knife</c>).</summary>
     public string? Tool { get; init; }
 
-    /// <summary>A place tag or item that must be at hand (<c>fire</c>, <c>workbench</c>).</summary>
+    /// <summary>The least tool tier that will do: 1 stone or flint, 2 bronze or iron, 3 steel.</summary>
+    public int ToolTier { get; init; }
+
+    /// <summary>
+    /// A workstation that must be at hand: an item with <c>workstation: { kinds: forge }</c> here or carried,
+    /// a place tagged with it, or a recognised feature named for it (<c>fire</c>, <c>hearth</c>).
+    /// </summary>
     public string? Station { get; init; }
 
     public Id Skill { get; init; }
+
+    /// <summary>The least skill level needed to attempt it.</summary>
+    public int MinSkill { get; init; }
+
+    /// <summary>Unknown until learned: the player needs the <see cref="LearnedBy"/> fact.</summary>
+    public bool Hidden { get; init; }
+
+    /// <summary>The fact that teaches a hidden recipe, set by a book, a teacher or experiment.</summary>
+    public Id LearnedBy { get; init; }
+
+    /// <summary>
+    /// The product inherits from its ingredients: its weight is theirs times <see cref="WeightFactor"/>,
+    /// and their condition carries into its stats. Every made item's stats also reflect the crafter's skill.
+    /// </summary>
+    public bool Inherit { get; init; }
+
+    public double WeightFactor { get; init; } = 1;
 
     public double Minutes { get; init; } = 10;
 }

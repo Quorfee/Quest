@@ -2,5 +2,19 @@ recipes:
   - { id: torch, makes: torch, needs: { stick: 1, straw: 1 }, skill: crafting, minutes: 5 }
   - { id: planks, makes: plank, count: 4, needs: { log: 1 }, tool: axe, skill: crafting, minutes: 20 }
   - { id: rope, makes: rope, needs: { straw: 3 }, skill: crafting, minutes: 15 }
-  - { id: flint-knife, makes: knife, needs: { flint: 1, stick: 1 }, skill: crafting, minutes: 15 }
+  - { id: flint-knife, makes: flint-knife, needs: { flint: 1, stick: 1 }, skill: crafting, minutes: 15, inherit: true }
   - { id: club, makes: club, needs: { log: 1 }, tool: knife, skill: crafting, minutes: 20 }
+
+  # Tools and workstations. 'inherit' makes the product as heavy as its parts and as sound as they were.
+  - { id: stone-axe, makes: stone-axe, needs: { stick: 1, stone: 1, rope: 1 }, skill: crafting, minutes: 30, inherit: true, weight-factor: 0.4 }
+  - { id: workbench, makes: workbench, needs: { plank: 4 }, tool: axe, skill: crafting, minutes: 40 }
+  - { id: forge, makes: forge, needs: { stone: 6, clay: 3 }, skill: building, min-skill: 2, minutes: 90 }
+
+  # Smithing: a tree from ore to tools. Hidden recipes are learned from a smith (base:knows-smithing).
+  - { id: charcoal, makes: charcoal, count: 2, needs: { log: 1 }, station: fire, skill: crafting, minutes: 60 }
+  - { id: iron-bar, makes: iron-bar, needs: { iron-ore: 2, charcoal: 2 }, station: forge, skill: crafting, min-skill: 5, minutes: 60 }
+  - { id: anvil, makes: anvil, needs: { iron-bar: 4 }, station: forge, skill: crafting, min-skill: 8, minutes: 120 }
+  - { id: hammer, makes: hammer, needs: { iron-bar: 1, stick: 1 }, station: anvil, skill: crafting, min-skill: 5, minutes: 45 }
+  - { id: iron-knife, makes: knife, needs: { iron-bar: 1, stick: 1 }, station: anvil, tool: hammer, tool-tier: 2, skill: crafting, min-skill: 10, minutes: 45, hidden: true, learned-by: knows-smithing }
+  - { id: iron-axe, makes: hand-axe, needs: { iron-bar: 2, stick: 1 }, station: anvil, tool: hammer, tool-tier: 2, skill: crafting, min-skill: 12, minutes: 60, hidden: true, learned-by: knows-smithing }
+  - { id: iron-pick, makes: pick, needs: { iron-bar: 2, stick: 1 }, station: anvil, tool: hammer, tool-tier: 2, skill: crafting, min-skill: 12, minutes: 60, hidden: true, learned-by: knows-smithing }

@@ -83,7 +83,7 @@ items:
     effects:
       damage: { min: 1, max: 4, stat: sharpness, attribute: strength }
     behaviours:
-      tool: { kinds: knife }
+      tool: { kinds: knife, tier: 2 }
       weapon: { damage: 1d4, style: thrust }
       repairable: { needs: stone, restores: 80 }
   - id: axe
@@ -96,7 +96,7 @@ items:
     effects:
       damage: { min: 1, max: 6, stat: sharpness, attribute: strength }
     behaviours:
-      tool: { kinds: axe }
+      tool: { kinds: axe, tier: 2 }
       weapon: { damage: 1d6, style: slash }
       repairable: { needs: stone, restores: 100 }
   - id: hand-axe
@@ -115,7 +115,7 @@ items:
     vary: { durability: 40 }
     behaviours:
       repairable: { needs: plank, restores: 150 }
-      tool: { kinds: pick }
+      tool: { kinds: pick, tier: 2 }
       weapon: { damage: 1d6, style: thrust }
   - id: shovel
     name: shovel
@@ -127,7 +127,7 @@ items:
     vary: { durability: 25 }
     behaviours:
       repairable: { needs: plank, restores: 100 }
-      tool: { kinds: shovel }
+      tool: { kinds: shovel, tier: 2 }
       weapon: { damage: 1d4, style: blunt }
   - id: club
     name: club
@@ -182,6 +182,73 @@ items:
   - { id: log, name: log, nouns: [log, logs, wood, timber], weight: 4, behaviours: { block: { material: wood } } }
   - { id: plank, name: plank, nouns: [plank, planks, board], weight: 1, behaviours: { block: { material: planks } } }
   - { id: straw, name: straw, nouns: [straw, thatch], weight: 0.2, article: some, behaviours: { block: { material: thatch }, gatherable: { tags: fields farm, count: 2, per-day: 8 } } }
-  - { id: stick, name: stick, nouns: [stick, sticks, twig, twigs], weight: 0.1, behaviours: { gatherable: { near: leaves wood, count: 3, per-day: 9 } } }
+  - { id: stick, name: stick, nouns: [stick, sticks, twig, twigs], weight: 0.1, behaviours: { gatherable: { near: leaves wood, count: 3, per-day: 9, total: 18, regrow-days: 14 } } }
   - { id: flint, name: flint, nouns: [flint, flints], adjectives: [sharp], weight: 0.2, behaviours: { gatherable: { near: gravel stone, count: 1, per-day: 3 } } }
   - { id: rope, name: rope, nouns: [rope, coil], weight: 1 }
+
+  # Crafted tools: tier 1 is stone and flint, tier 2 bronze and iron, tier 3 steel.
+  - id: flint-knife
+    like: knife
+    name: flint knife
+    +adjectives: [flint]
+    -adjectives: [iron]
+    description: A flake of knapped flint lashed into a split stick.
+    stats: { durability: 80, sharpness: 40, hardness: 10 }
+    vary: { durability: 8, sharpness: 4 }
+    behaviours:
+      tool: { kinds: knife, tier: 1 }
+      repairable: { needs: flint, restores: 40 }
+  - id: stone-axe
+    like: axe
+    name: stone axe
+    +adjectives: [stone]
+    -adjectives: [iron]
+    description: A wedge of stone bound to a haft with rope. Crude, but it bites.
+    stats: { durability: 120, sharpness: 10, hardness: 30 }
+    vary: { durability: 10, sharpness: 2 }
+    behaviours:
+      tool: { kinds: axe, tier: 1 }
+      repairable: { needs: rope, restores: 60 }
+  - id: hammer
+    name: smith's hammer
+    nouns: [hammer]
+    adjectives: [smith's, iron]
+    description: A heavy cross-peen hammer, its face polished by use.
+    weight: 1.5
+    stats: { durability: 500, hardness: 50 }
+    behaviours:
+      tool: { kinds: hammer, tier: 2 }
+      weapon: { damage: 1d6, style: blunt }
+
+  # Smithing materials
+  - { id: iron-ore, name: lump of iron ore, plural: lumps of iron ore, nouns: [ore, lump], adjectives: [iron, rusty], weight: 3 }
+  - { id: charcoal, name: charcoal, nouns: [charcoal, coal], weight: 0.5, article: some }
+  - { id: iron-bar, name: iron bar, nouns: [bar, ingot], adjectives: [iron], weight: 2 }
+
+  # Workstations: fixtures you craft at. 'workstation' names the station kinds recipes ask for.
+  - id: workbench
+    name: workbench
+    nouns: [workbench, bench]
+    adjectives: [sturdy, wooden]
+    description: A sturdy bench of planks, scarred by tools.
+    weight: 20
+    portable: false
+    behaviours:
+      workstation: { kinds: workbench }
+  - id: forge
+    name: forge
+    nouns: [forge, hearth]
+    adjectives: [stone, clay]
+    description: A squat hearth of stone and clay with a bellows of hide.
+    weight: 200
+    portable: false
+    behaviours:
+      workstation: { kinds: forge fire }
+  - id: anvil
+    name: anvil
+    adjectives: [iron, heavy]
+    description: A block of iron on an oak stump, ringing faintly when touched.
+    weight: 80
+    portable: false
+    behaviours:
+      workstation: { kinds: anvil }

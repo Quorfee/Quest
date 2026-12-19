@@ -24,6 +24,7 @@ verbs:
   - { id: dig, words: [dig, tunnel, excavate, mine, burrow], takes: direction, usage: "dig north (or dig down)" }
   - { id: build, words: [build, construct, raise, wall up, brick up], takes: optional, usage: "build a stone wall east" }
   - { id: repair, words: [repair, mend, fix, sharpen, patch], takes: required, usage: "repair the axe" }
+  - { id: recipes, words: [recipes, crafts, what can i make], takes: none, meta: true }
   - { id: make, words: [make, craft, fashion, create], takes: required, usage: "make a torch" }
   - { id: chop, words: [chop, fell, cut down, hew], takes: optional, usage: "chop tree" }
   - { id: gather, words: [gather, forage, pick], takes: optional, usage: "gather sticks" }
