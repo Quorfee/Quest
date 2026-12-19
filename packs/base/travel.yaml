@@ -1,0 +1,19 @@
+# Things that can happen on an overland journey across an island. Chances are per hour of travel and
+# triple at night. A delay costs minutes; stop ends the journey where it happens (carry on with
+# "continue"); a creature turns up and stops it. Story packs add their own, such as wolves or bandits.
+travel-events:
+  - { id: carter, text: A carter rattles past with a load of turnips and raises his whip in greeting., chance: 0.25, road: true, night: false }
+  - { id: drovers, text: "You stand aside for drovers moving cattle along the road, and wait while they pass.", chance: 0.1, road: true, night: false, delay: 15 }
+  - { id: pedlar, text: "A pedlar with a pack taller than himself trudges the other way, humming.", chance: 0.1, road: true, night: false }
+  - { id: milestone, text: "A worn milestone leans at the roadside, its numbers long weathered away.", chance: 0.1, road: true }
+  - { id: downpour, text: "A sudden downpour sends you under a hedge until the worst of it passes.", chance: 0.4, weather: [rain, storm], delay: 30 }
+  - { id: drizzle, text: "Drizzle beads on your sleeves and drips from the end of your nose.", chance: 0.3, weather: [drizzle] }
+  - { id: fallen-tree, text: "A tree has come down across the way, and you lose time scrambling round it.", chance: 0.08, biomes: [forest], delay: 20 }
+  - { id: deer, text: "A deer starts from the bracken and is gone between the trees.", chance: 0.15, biomes: [forest], night: false }
+  - { id: lark, text: "A skylark climbs, singing, into the open sky above the grass.", chance: 0.15, biomes: [grassland, heath], night: false }
+  - { id: curlew, text: "A curlew calls across the empty moor, a long rising cry.", chance: 0.2, biomes: [moor, heath] }
+  - { id: bog, text: "The ground gives under you and you flounder out of a bog, soaked to the knee.", chance: 0.2, biomes: [marsh], road: false, delay: 20 }
+  - { id: scree, text: "Loose scree slides under your boots, and you pick your way across it with care.", chance: 0.25, biomes: [hills, mountains], road: false, delay: 15 }
+  - { id: gulls, text: "Gulls wheel and cry overhead, and the wind tastes of salt.", chance: 0.2, biomes: [coast] }
+  - { id: owl, text: "An owl drifts across your path, pale and silent.", chance: 0.2, night: true }
+  - { id: noise, text: "Something heavy moves in the dark beside the way. You stop and wait, heart thumping, until it has gone.", chance: 0.04, night: true, stop: true }

@@ -7,6 +7,7 @@ verbs:
   - { id: go, words: [go, walk, run, head, travel, climb, move], takes: direction, usage: "go north (or n, s, e, w, u, d)" }
   - { id: enter, words: [enter, go into, go in], takes: optional }
   - { id: leave, words: [leave, exit, go out, out], takes: optional }
+  - { id: continue, words: [continue, carry on, press on, resume, keep going, go on], takes: none, usage: "continue (an interrupted journey)" }
   - { id: wait, words: [wait, z, rest], takes: none }
   - { id: sleep, words: [sleep, nap, doze, lie down, go to bed, slumber], takes: none }
   - { id: take, words: [take, get, pick up, grab, collect, lift], takes: required, usage: "take the lamp" }

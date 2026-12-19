@@ -25,6 +25,7 @@ public static class ContentKinds
         new("survival", "survival preset", typeof(SurvivalDefinition)),
         new("calendars", "calendar", typeof(CalendarDefinition)),
         new("islands", "island", typeof(IslandDefinition)),
+        new("travel-events", "travel event", typeof(TravelEventDefinition)),
         new("species", "species", typeof(SpeciesDefinition)),
         new("cultures", "culture", typeof(CultureDefinition)),
         new("occupations", "occupation", typeof(OccupationDefinition)),

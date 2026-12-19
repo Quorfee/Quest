@@ -196,3 +196,32 @@ only a window of places round the player, moves it as they travel, makes the chu
 in the background, and drops far, unchanged chunks when it holds more than its budget. Towns and
 villages are split into quarters ("the north side of Oakhithe") round their middle. To see an island without playing, run
 `dotnet run --project src/Quest.Cli -- --island-map --seed 7`.
+
+## Overland journeys and travel events
+
+On an island, "go to Ashwick" sets off on a journey across the island's plan: along the roads if
+they lead there, otherwise across country. You can head for a settlement you have been to, one a
+signpost names (every settlement's signpost lists where its roads go), or one you can see from
+open ground (a city's walls, a town's roofs, a village's chimney smoke, or the lights of a town at
+night). The island's `minutes-per-cell` sets the pace of a road by day; rough ground, hills and
+marsh are slower, the dark half as slow again, and the season has its say: rain floods the fords,
+hard frost freezes rivers so you can walk across them, and snow closes the mountain passes.
+
+Things happen on the way. A `travel-events:` entry says what, where and when:
+
+```yaml
+travel-events:
+  - id: wolves
+    text: Wolves lope out of the trees and circle you.
+    chance: 0.05          # per hour of travel; tripled at night
+    biomes: [forest, hills]
+    road: false           # true: only on roads; false: only off them; leave out for either
+    night: true           # true: only at night; false: only by day; leave out for either
+    weather: [snow]       # only in this weather; leave out for any
+    creature: wolf        # turns up, and the journey stops
+  - { id: downpour, text: "A downpour sends you under a hedge.", weather: [rain], delay: 30 }  # costs minutes
+  - { id: noise, text: "Something moves in the dark.", night: true, stop: true }            # stops the journey
+```
+
+A stopped journey can be taken up again with `continue`. Off the road, fog or darkness can get you
+lost: you lose an hour or two and find your bearings somewhere off the way.

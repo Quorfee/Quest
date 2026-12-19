@@ -63,6 +63,8 @@ public sealed class GameContent
 
     public IReadOnlyDictionary<Id, IslandDefinition> Islands => Of<IslandDefinition>();
 
+    public IReadOnlyDictionary<Id, TravelEventDefinition> TravelEvents => Of<TravelEventDefinition>();
+
     public IReadOnlyDictionary<Id, SpeciesDefinition> Species => Of<SpeciesDefinition>();
 
     public IReadOnlyDictionary<Id, CultureDefinition> Cultures => Of<CultureDefinition>();

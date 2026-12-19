@@ -108,12 +108,14 @@ public sealed class GameSession
         Scope = new ScopeBuilder(this);
         Light = new LightModel(this);
         Weather = new WeatherService(this);
+        Overland = new Overland(this);
         Describer = new Describer(this);
         Debug = new DebugCommands(this);
         Events.Subscribe<BlocksChanged>(e => _dirty.UnionWith(e.Positions));
 
         Lexicon.Learn(content.Items.Values.SelectMany(i => i.Nouns.Concat(i.Adjectives).Append(i.Name)));
         Lexicon.Learn(content.Places.Values.SelectMany(p => p.Nouns.Append(p.Name)));
+        Lexicon.Learn(Layout.Areas.SelectMany(a => a.Nouns.Append(a.Name)));
         Lexicon.Learn(content.Recipes.Values.Select(r => r.Id.Name));
         Lexicon.Learn(FeatureWords);
 
@@ -154,6 +156,9 @@ public sealed class GameSession
 
     /// <summary>The generated world: an authored region, or a whole island streamed round the player.</summary>
     public IWorldLayout Layout { get; }
+
+    /// <summary>Journeys, landmarks and signposts across a generated island.</summary>
+    public Overland Overland { get; }
 
     /// <summary>
     /// The most chunks to hold in memory before far, unchanged ones are dropped (they regenerate on
@@ -498,6 +503,12 @@ public sealed class GameSession
         if (CurrentPlace is { } place && PlaceEntity(place) is { } entity)
         {
             Ledger.SetFact(new FactKey(VisitedFact, Player.Id, entity.Id), "true", Cause.Of($"you reach {place.Name}"));
+        }
+
+        // In a town you remember it, and where its signpost says the roads go.
+        if (Overland.Active && Player.Position is { } at && Overland.SettlementAt(at) is { } town)
+        {
+            Overland.Learn(Player, Overland.Signposted(town).Append(town), Cause.Of($"you reach {town.Name}"));
         }
     }
 

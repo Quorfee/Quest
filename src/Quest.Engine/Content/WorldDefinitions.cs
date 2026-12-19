@@ -361,6 +361,47 @@ public sealed record IslandDefinition : IDefinition
 
     /// <summary>Authored set pieces placed where the geography suits them.</summary>
     public IReadOnlyList<SetPieceRule> SetPieces { get; init; } = [];
+
+    /// <summary>
+    /// Game minutes to walk one plan cell along a road by day. Rough ground, hills and the dark take
+    /// longer. The default makes neighbouring villages a few hours apart and the island days across.
+    /// </summary>
+    public double MinutesPerCell { get; init; } = 20;
+}
+
+/// <summary>
+/// Something that can happen on an overland journey: a passing shower, a carter, a fallen tree, or
+/// wolves after dark. Most are only told; some cost time, and some stop the journey.
+/// </summary>
+public sealed record TravelEventDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    public required string Text { get; init; }
+
+    /// <summary>Chance per hour of travel, 0 to 1. Tripled at night.</summary>
+    public double Chance { get; init; } = 0.1;
+
+    /// <summary>coast, grassland, forest, heath, moor, marsh, hills or mountains; anywhere if empty.</summary>
+    public IReadOnlyList<string> Biomes { get; init; } = [];
+
+    /// <summary>Only on a road (true), only off one (false), or either.</summary>
+    public bool? Road { get; init; }
+
+    /// <summary>Only at night (true), only by day (false), or either.</summary>
+    public bool? Night { get; init; }
+
+    /// <summary>Weather ids it needs; any weather if empty.</summary>
+    public IReadOnlyList<Id> Weather { get; init; } = [];
+
+    /// <summary>Minutes it costs: sheltering from a downpour, going round a fallen tree.</summary>
+    public double Delay { get; init; }
+
+    /// <summary>Stops the journey where it happens; you can carry on afterwards.</summary>
+    public bool Stop { get; init; }
+
+    /// <summary>A creature that turns up. The journey stops.</summary>
+    public Id Creature { get; init; }
 }
 
 /// <summary>Where a set piece may go: a biome, something it must be near, and how far from people.</summary>
