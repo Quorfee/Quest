@@ -1,0 +1,57 @@
+# Writing Quest packs
+
+A Quest pack is a folder of YAML and Markdown files with a `pack.yaml` manifest. This page grows as
+the engine does; for the design behind it see [PLAN.md](PLAN.md).
+
+## Adding, extending and overriding
+
+Bare ids belong to the pack that writes them (`lamp` in pack `base` is `base:lamp`). To change
+another pack's definition, name it in full and give a mode:
+
+```yaml
+items:
+  - id: base:lamp
+    mode: extend      # merge these fields into it (or 'override' to replace it)
+    weight: 1
+```
+
+## Groups and variants
+
+A definition can start from another of the same kind with `like:`, and `abstract: true` makes a
+group that is never spawned, placed or made directly.
+
+```yaml
+creatures:
+  - id: bear
+    abstract: true
+    nouns: [bear]
+    stats: { strength: 16, stamina: 14 }
+  - id: brown-bear
+    like: bear
+    name: brown bear
+    +adjectives: [brown]
+    stats: { strength: +2 }
+  - id: grizzly-bear
+    like: bear
+    name: grizzly bear
+    stats: { strength: +4, health: x1.2 }
+    vary: { strength: 2 }      # each grizzly differs by up to 2 either way
+```
+
+How a variant's fields combine with its parent's:
+
+| You write | What happens |
+| --- | --- |
+| a map (`stats`, `behaviours`, a behaviour's parameters) | merged key by key |
+| `key: ~` | removes what the parent had, e.g. `behaviours: { edible: ~ }` |
+| a list or a plain value | replaces the parent's |
+| `+nouns: [loaf]` | adds to the parent's list |
+| `-habitat: [moor]` | takes things out of the parent's list |
+| `+2`, `+-2`, `x1.2` where the parent has a number | adds, takes away, scales |
+| `=+2` | sets the value outright, even where it looks relative |
+
+- Chains can go several levels deep (bear, brown bear, cave bear). Loops and missing parents are load errors.
+- A bare `like:` names something in your own pack; use `like: base:bear` for another pack's.
+- Variants are worked out after every pack has loaded, so a pack that extends `base:bear` changes every bear.
+- Places, NPCs, loot and recipe products must name a concrete variant. A recipe ingredient may name a
+  group: `needs: { axe: 1 }` takes any axe.

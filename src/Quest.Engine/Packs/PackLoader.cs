@@ -20,7 +20,7 @@ public sealed class PackLoadException(IReadOnlyList<string> errors)
 /// references to another pack's things must be qualified. Handler names (behaviours, verb handlers)
 /// are engine-provided in V1, so bare handler names mean <c>base</c>.
 /// </remarks>
-public static class PackLoader
+public static partial class PackLoader
 {
     public const string ManifestFile = "pack.yaml";
 
@@ -37,15 +37,19 @@ public static class PackLoader
         var entries = Merge(order, manifests, errors);
         Fail(errors);
 
+        var variants = ResolveVariants(entries, errors);
+        Fail(errors);
+
         var content = new GameContent([.. order.Select(id => manifests[id].Manifest)]);
         foreach (var entry in entries.Values)
         {
+            var family = variants[(entry.Kind, entry.Id)];
             try
             {
                 var definition = (IDefinition)typeof(Yaml).GetMethod(nameof(Yaml.Convert))!
                     .MakeGenericMethod(entry.Kind.Type)
-                    .Invoke(null, [entry.Data, entry.Id.Namespace])!;
-                content.Add(entry.Kind.Type, definition, entry.Provenance);
+                    .Invoke(null, [family.Data, entry.Id.Namespace])!;
+                content.Add(entry.Kind.Type, definition, entry.Provenance, family.Abstract, family.Lineage);
             }
             catch (System.Reflection.TargetInvocationException ex) when (ex.InnerException is YamlException or FormatException)
             {
@@ -373,12 +377,25 @@ public static class PackLoader
 
     private static void Validate(GameContent content, List<string> errors)
     {
-        void Check<T>(Id reference, string owner)
+        void Check<T>(Id reference, string owner, bool groupAllowed = false)
             where T : class, IDefinition
         {
-            if (!reference.IsEmpty && !content.Of<T>().ContainsKey(reference))
+            if (reference.IsEmpty || content.Of<T>().ContainsKey(reference))
+            {
+                return;
+            }
+
+            if (!content.Groups<T>().ContainsKey(reference))
             {
                 errors.Add($"{owner} refers to {ContentKinds.For<T>().Singular} '{reference}', which no loaded pack defines.");
+            }
+            else if (!groupAllowed)
+            {
+                errors.Add($"{owner} refers to {ContentKinds.For<T>().Singular} '{reference}', which is an abstract group; name one of its variants.");
+            }
+            else if (!content.Members<T>(reference).Any())
+            {
+                errors.Add($"{owner} refers to group '{reference}', which has no variants to use.");
             }
         }
 
@@ -401,7 +418,7 @@ public static class PackLoader
             Check<Skills.SkillDefinition>(recipe.Skill, $"Recipe '{recipe.Id}'");
             foreach (var ingredient in recipe.Needs.Keys)
             {
-                Check<ItemDefinition>(Id.Qualify(ingredient, recipe.Id.Namespace), $"Recipe '{recipe.Id}'");
+                Check<ItemDefinition>(Id.Qualify(ingredient, recipe.Id.Namespace), $"Recipe '{recipe.Id}'", groupAllowed: true);
             }
         }
 

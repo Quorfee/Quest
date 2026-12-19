@@ -161,7 +161,11 @@ public sealed partial class PeopleService
             var id = Id.Qualify(stat, "base");
             if (Game.Stats.Catalogue.Contains(id))
             {
-                ledger.SetBase(creature.Id, id, value, cause);
+                var spread = definition.Vary.GetValueOrDefault(stat);
+                var varied = spread > 0
+                    ? Game.Stats.Catalogue[id].Clamp(value + Math.Round(((Game.Random.NextDouble() * 2) - 1) * spread))
+                    : value;
+                ledger.SetBase(creature.Id, id, varied, cause);
             }
         }
 
