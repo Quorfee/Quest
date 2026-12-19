@@ -12,7 +12,9 @@ public sealed partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow();
+            var args = desktop.Args ?? [];
+            var debug = args.Contains("--debug", StringComparer.Ordinal);
+            desktop.MainWindow = args.Contains("--touch", StringComparer.Ordinal) ? new TouchWindow(debug) : new MainWindow();
         }
 
         base.OnFrameworkInitializationCompleted();

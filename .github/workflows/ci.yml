@@ -49,3 +49,39 @@ jobs:
 
       - name: Test
         run: dotnet test --solution Quest.slnx --configuration Release --no-build
+
+  android:
+    # The phone app needs the .NET Android workload and an Android SDK, which the hosted Ubuntu
+    # image already has, so it builds here rather than in the solution build above.
+    name: Build Android app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        shell: bash
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}"
+          git fetch --quiet --depth=1 --no-tags origin "${{ github.ref }}"
+          git checkout --quiet --detach FETCH_HEAD
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install the Android workload
+        run: dotnet workload install android
+
+      - name: Build
+        run: dotnet build src/Quest.Android/Quest.Android.csproj --configuration Release -p:AndroidSdkDirectory="$ANDROID_HOME"
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: quest-android
+          path: src/Quest.Android/bin/Release/net10.0-android/*-Signed.apk
+          if-no-files-found: warn

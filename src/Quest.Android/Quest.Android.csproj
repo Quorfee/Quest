@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Android front end. Needs the .NET Android workload (dotnet workload install android) and an
+    Android SDK, so it sits outside Quest.slnx and CI builds it in a job of its own.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <RootNamespace>Quest.Android</RootNamespace>
+    <ApplicationId>uk.quorfee.quest</ApplicationId>
+    <ApplicationTitle>Quest</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.2</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Android bindings have no XML docs to inherit. -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Quest.App\Quest.App.csproj" />
+  </ItemGroup>
+  <!-- The packs ship as assets and are copied out to the app's files on first run (see PackAssets). -->
+  <ItemGroup>
+    <AndroidAsset Include="..\..\packs\**\*" LogicalName="packs/%(RecursiveDir)%(Filename)%(Extension)" Link="Assets\packs\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

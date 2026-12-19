@@ -1,0 +1,388 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using Quest.Engine.Packs;
+using Quest.Engine.Runtime;
+
+namespace Quest.App;
+
+/// <summary>One paragraph of the story as the window shows it.</summary>
+public sealed record StoryBlock(string Text, string Kind)
+{
+    public bool IsCommand => Kind == "Command";
+}
+
+/// <summary>
+/// The front ends' shared state: the story so far, the status line, the command history, the chips
+/// and the text size. All game logic stays in the engine; this only turns its output into something
+/// to bind to.
+/// </summary>
+public sealed class GameViewModel : INotifyPropertyChanged
+{
+    public const double SmallestText = 13;
+    public const double LargestText = 30;
+
+    private readonly List<string> _history = [];
+    private GameSession? _game;
+    private string? _dataFolder;
+    private int _recall;
+    private bool _quit;
+    private string _status = string.Empty;
+    private string _input = string.Empty;
+    private string _chipHeading = string.Empty;
+    private double _textSize = 17;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public ObservableCollection<StoryBlock> Story { get; } = [];
+
+    /// <summary>The chips showing now: the actions and things, or what can be done with one thing.</summary>
+    public ObservableCollection<Chip> Chips { get; } = [];
+
+    /// <summary>Topic tiles for the person whose chips are showing.</summary>
+    public ObservableCollection<Chip> Topics { get; } = [];
+
+    public string Title { get; private set; } = "Quest";
+
+    public string Status
+    {
+        get => _status;
+        private set => Set(ref _status, value);
+    }
+
+    public string Input
+    {
+        get => _input;
+        set => Set(ref _input, value);
+    }
+
+    /// <summary>What the chips are about ("Brannagh"), or empty at the top level.</summary>
+    public string ChipHeading
+    {
+        get => _chipHeading;
+        private set
+        {
+            Set(ref _chipHeading, value);
+            OnPropertyChanged(nameof(CanGoBack));
+        }
+    }
+
+    public bool CanGoBack => ChipHeading.Length > 0;
+
+    public bool HasTopics => Topics.Count > 0;
+
+    /// <summary>The story's text size in points; the front ends scale headings and commands from it.</summary>
+    public double TextSize
+    {
+        get => _textSize;
+        set
+        {
+            Set(ref _textSize, Math.Clamp(Math.Round(value), SmallestText, LargestText));
+            OnPropertyChanged(nameof(LineHeight));
+            OnPropertyChanged(nameof(TitleSize));
+            OnPropertyChanged(nameof(CommandSize));
+        }
+    }
+
+    public double LineHeight => Math.Round(TextSize * 1.5);
+
+    public double TitleSize => Math.Round(TextSize * 1.75);
+
+    public double CommandSize => Math.Max(SmallestText, TextSize - 2);
+
+    public bool IsOver => _game?.Over ?? false;
+
+    /// <summary>The running game, for front ends and tests that need more than the bindings.</summary>
+    public GameSession? Game => _game;
+
+    /// <summary>
+    /// Starts the only installed story (or the one named). The packs come from <paramref name="packsFolder"/>,
+    /// or are looked for next to the program; saves and settings go under <paramref name="dataFolder"/>, or
+    /// the user's local app data. A suspended game is picked up where it was left. Debug mode allows slash commands.
+    /// </summary>
+    public void Start(string? story = null, int seed = 1, bool debug = false, string? packsFolder = null, string? dataFolder = null)
+    {
+        _dataFolder = dataFolder ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
+            "Quest");
+        LoadSettings();
+        packsFolder ??= FindPacks();
+        if (packsFolder is null)
+        {
+            Show("Can't find the packs folder next to the program.", "Error");
+            return;
+        }
+
+        var packs = DirectoryPackSource.FindAll(packsFolder);
+        story ??= packs.Select(PackLoader.ReadManifest).FirstOrDefault(m => m?.Settings.ContainsKey("title") == true)?.Id;
+        if (story is null)
+        {
+            Show("No story is installed.", "Error");
+            return;
+        }
+
+        try
+        {
+            _game = GameSession.Start(new GameOptions
+            {
+                Packs = packs,
+                Story = story,
+                Seed = seed,
+                SaveDirectory = Path.Combine(_dataFolder, "saves", story),
+            });
+        }
+        catch (PackLoadException e)
+        {
+            Show(e.Message, "Error");
+            return;
+        }
+
+        _game.DebugMode = debug;
+        Title = _game.Title;
+        OnPropertyChanged(nameof(Title));
+        Show(_game.Resume() ?? _game.Begin());
+    }
+
+    /// <summary>Plays what's in the input line. Returns false when the player quits.</summary>
+    public bool Submit()
+    {
+        var line = Input.Trim();
+        Input = string.Empty;
+        return Play(line);
+    }
+
+    /// <summary>
+    /// A chip was tapped. A thing opens what can be done with it (and, for a person, what to ask them
+    /// about); a command that wants a second thing offers those; anything else is played. Returns
+    /// false when the player quits.
+    /// </summary>
+    public bool Tap(Chip chip)
+    {
+        ArgumentNullException.ThrowIfNull(chip);
+        if (_game is null)
+        {
+            return true;
+        }
+
+        if (chip.Kind == ChipKind.Thing && chip.Key is { } key)
+        {
+            ShowChips(chip.Label, _game.Chips.VerbsFor(key), _game.Chips.Topics(key));
+            return true;
+        }
+
+        if (chip.Then.Count > 0)
+        {
+            ShowChips($"{chip.Label} {Lower(ChipHeading)}".Trim(), chip.Then, []);
+            return true;
+        }
+
+        return Play(chip.Command);
+    }
+
+    /// <summary>Back to the actions and things.</summary>
+    public void Back() => RefreshChips();
+
+    /// <summary>Steps back (-1) or forward (+1) through earlier commands.</summary>
+    public void Recall(int step)
+    {
+        if (_history.Count == 0)
+        {
+            return;
+        }
+
+        _recall = Math.Clamp(_recall + step, 0, _history.Count);
+        Input = _recall < _history.Count ? _history[_recall] : string.Empty;
+    }
+
+    public void Bigger()
+    {
+        TextSize += 2;
+        SaveSettings();
+    }
+
+    public void Smaller()
+    {
+        TextSize -= 2;
+        SaveSettings();
+    }
+
+    /// <summary>
+    /// The app is being paused or closed by the system: keep the game so the next start resumes it.
+    /// Quitting the game on purpose leaves nothing behind.
+    /// </summary>
+    public void Suspend()
+    {
+        if (_quit)
+        {
+            return;
+        }
+
+        try
+        {
+            _game?.Suspend();
+        }
+        catch (IOException)
+        {
+            // Nowhere to write it: the phone is full. Losing a suspended game beats crashing on pause.
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+
+    /// <summary>
+    /// The app came back with the game still running, so the suspended copy is stale: drop it, or a
+    /// later cold start would rewind to it.
+    /// </summary>
+    public void Unsuspend()
+    {
+        if (_game?.SuspendPath is { } path)
+        {
+            try
+            {
+                File.Delete(path);
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+
+    private bool Play(string line)
+    {
+        if (_game is null || line.Length == 0)
+        {
+            return true;
+        }
+
+        if (_history.Count == 0 || _history[^1] != line)
+        {
+            _history.Add(line);
+        }
+
+        _recall = _history.Count;
+        Show($"> {line}", "Command");
+        var result = _game.Submit(line);
+        Show(result);
+        _quit |= result.Quit;
+        return !result.Quit;
+    }
+
+    private void Show(GameOutput output)
+    {
+        foreach (var block in output.Blocks.Where(b => b.Text.Length > 0))
+        {
+            Show(block.Text, block.Kind.ToString());
+        }
+
+        if (_game is not null)
+        {
+            var status = _game.Status;
+            var score = status.MaxScore > 0 ? $"Score {status.Score}/{status.MaxScore}" : $"Score {status.Score}";
+            Status = $"{status.Place}   ·   {char.ToUpperInvariant(status.Time[0])}{status.Time[1..]}   ·   {score}   ·   Turns {status.Turns}";
+        }
+
+        OnPropertyChanged(nameof(IsOver));
+        RefreshChips();
+    }
+
+    private void RefreshChips()
+    {
+        if (_game is null || _game.Over)
+        {
+            ShowChips(string.Empty, [], []);
+            return;
+        }
+
+        ShowChips(string.Empty, [.. _game.Chips.Actions(), .. _game.Chips.Things()], []);
+    }
+
+    private void ShowChips(string heading, IEnumerable<Chip> chips, IEnumerable<Chip> topics)
+    {
+        Chips.Clear();
+        foreach (var chip in chips)
+        {
+            Chips.Add(chip);
+        }
+
+        Topics.Clear();
+        foreach (var topic in topics)
+        {
+            Topics.Add(topic);
+        }
+
+        ChipHeading = heading;
+        OnPropertyChanged(nameof(HasTopics));
+    }
+
+    private void Show(string text, string kind) => Story.Add(new StoryBlock(text, kind));
+
+    private string? SettingsPath => _dataFolder is null ? null : Path.Combine(_dataFolder, "settings.txt");
+
+    // Settings are a few "name = value" lines, so they stay readable and need no extra library.
+    private void LoadSettings()
+    {
+        if (SettingsPath is not { } path || !File.Exists(path))
+        {
+            return;
+        }
+
+        foreach (var line in File.ReadAllLines(path))
+        {
+            var parts = line.Split('=', 2, StringSplitOptions.TrimEntries);
+            if (parts is ["text-size", var size] && double.TryParse(size, NumberStyles.Float, CultureInfo.InvariantCulture, out var points))
+            {
+                TextSize = points;
+            }
+        }
+    }
+
+    private void SaveSettings()
+    {
+        if (SettingsPath is not { } path)
+        {
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, $"text-size = {TextSize.ToString(CultureInfo.InvariantCulture)}\n");
+        }
+        catch (IOException)
+        {
+            // A setting that can't be kept still applies for now.
+        }
+    }
+
+    private static string? FindPacks()
+    {
+        foreach (var start in new[] { AppContext.BaseDirectory, Environment.CurrentDirectory })
+        {
+            for (var dir = new DirectoryInfo(start); dir is not null; dir = dir.Parent)
+            {
+                var candidate = Path.Combine(dir.FullName, "packs");
+                if (File.Exists(Path.Combine(candidate, "base", "pack.yaml")))
+                {
+                    return candidate;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static string Lower(string text) => text.Length > 0 ? char.ToLowerInvariant(text[0]) + text[1..] : text;
+
+    private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
+    {
+        if (!EqualityComparer<T>.Default.Equals(field, value))
+        {
+            field = value;
+            OnPropertyChanged(name);
+        }
+    }
+
+    private void OnPropertyChanged(string? name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+}

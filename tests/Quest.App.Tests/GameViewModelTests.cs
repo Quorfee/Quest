@@ -1,0 +1,158 @@
+using Quest.Engine.Runtime;
+
+namespace Quest.App.Tests;
+
+/// <summary>The shared front-end model the desktop and phone apps bind to, played without a window.</summary>
+public sealed class GameViewModelTests : IDisposable
+{
+    private readonly string _data = Path.Combine(Path.GetTempPath(), "quest-app-tests-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_data))
+        {
+            Directory.Delete(_data, recursive: true);
+        }
+    }
+
+    private GameViewModel Start()
+    {
+        var model = new GameViewModel();
+        model.Start(story: "brackenford", packsFolder: Packs, dataFolder: _data);
+        return model;
+    }
+
+    private static string Packs
+    {
+        get
+        {
+            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "Quest.slnx")))
+                {
+                    return Path.Combine(dir.FullName, "packs");
+                }
+            }
+
+            throw new DirectoryNotFoundException("No repository root.");
+        }
+    }
+
+    private static void Type(GameViewModel model, string line)
+    {
+        model.Input = line;
+        model.Submit();
+    }
+
+    [Fact]
+    public void Starting_shows_the_story_and_the_top_level_chips()
+    {
+        var model = Start();
+
+        Assert.Equal("Brackenford", model.Story[0].Text);
+        Assert.Contains(model.Chips, c => c.Command == "look");
+        Assert.Contains(model.Chips, c => c.Kind == ChipKind.Direction);
+        Assert.False(model.CanGoBack);
+    }
+
+    [Fact]
+    public void Tapping_a_thing_offers_its_verbs_and_tapping_a_verb_plays_it()
+    {
+        var model = Start();
+        Type(model, "n");
+
+        model.Tap(model.Chips.Single(c => c.Label == "Pick"));
+        Assert.True(model.CanGoBack);
+        Assert.Equal("Pick", model.ChipHeading);
+
+        model.Tap(model.Chips.Single(c => c.Label == "Take"));
+
+        Assert.Contains(model.Story, b => b.Text == "> take the pick");
+        Assert.Contains(model.Story, b => b.Text.Contains("Taken.", StringComparison.Ordinal));
+        Assert.False(model.CanGoBack);
+    }
+
+    [Fact]
+    public void A_verb_that_wants_a_second_thing_asks_for_it_before_playing()
+    {
+        var model = Start();
+        Type(model, "n");
+        Type(model, "take pick");
+        Type(model, "s");
+        Type(model, "e");
+        Type(model, "n");
+        var before = model.Story.Count;
+
+        model.Tap(model.Chips.Single(c => c.Label == "Pick"));
+        model.Tap(model.Chips.Single(c => c.Label == "Give"));
+
+        Assert.Equal(before, model.Story.Count);
+        Assert.Equal("Give pick", model.ChipHeading);
+        var to = Assert.Single(model.Chips);
+        Assert.StartsWith("give the pick to ", to.Command, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_person_gets_topic_tiles()
+    {
+        var model = Start();
+        Type(model, "e");
+        Type(model, "n");
+
+        model.Tap(model.Chips.Single(c => c.Tags.Contains("person")));
+
+        Assert.True(model.HasTopics);
+        Assert.Contains(model.Topics, t => t.Command.EndsWith("about brooch", StringComparison.Ordinal));
+        model.Back();
+        Assert.False(model.HasTopics);
+    }
+
+    [Fact]
+    public void A_paused_game_comes_back_on_the_next_start_but_not_after_resuming()
+    {
+        var model = Start();
+        Type(model, "n");
+        Type(model, "take pick");
+
+        model.Suspend();
+        var restarted = Start();
+        Assert.Contains(restarted.Story, b => b.Text.Contains("where you left off", StringComparison.Ordinal));
+        Type(restarted, "inventory");
+        Assert.Contains(restarted.Story, b => b.Text.Contains("pick", StringComparison.Ordinal));
+
+        // Paused and resumed with the game still in memory: the copy on disk is dropped.
+        model.Suspend();
+        model.Unsuspend();
+        Assert.DoesNotContain(Start().Story, b => b.Text.Contains("where you left off", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Quitting_leaves_nothing_to_resume()
+    {
+        var model = Start();
+        Type(model, "n");
+        model.Input = "quit";
+
+        Assert.False(model.Submit());
+        model.Suspend();
+
+        Assert.DoesNotContain(Start().Story, b => b.Text.Contains("where you left off", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Text_size_is_kept_between_runs_and_stays_in_bounds()
+    {
+        var model = Start();
+        var size = model.TextSize;
+
+        model.Bigger();
+        Assert.Equal(size + 2, Start().TextSize);
+
+        for (var i = 0; i < 30; i++)
+        {
+            model.Smaller();
+        }
+
+        Assert.Equal(GameViewModel.SmallestText, model.TextSize);
+    }
+}
