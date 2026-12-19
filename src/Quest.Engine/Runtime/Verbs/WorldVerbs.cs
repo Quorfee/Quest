@@ -25,11 +25,12 @@ internal sealed class WorldVerbs : IEngineModule
         registry.Register<IVerbHandler>(BuiltIns.Base("chop"), new Verb(Chop));
         registry.Register<IVerbHandler>(BuiltIns.Base("gather"), new Verb(Gather));
         registry.Register<IVerbHandler>(BuiltIns.Base("make"), new Verb(Make));
+        registry.Register<IVerbHandler>(BuiltIns.Base("repair"), new Verb(Repair));
     }
 
     /// <summary>A carried item that is a tool of the given kind ("pick", "axe").</summary>
     internal static Entity? ToolOfKind(ActionContext c, string kind) =>
-        c.Game.Items.AllCarried(c.Actor).FirstOrDefault(i =>
+        c.Game.Items.AllCarried(c.Actor).FirstOrDefault(i => !c.Game.Items.IsBroken(i) &&
             c.Game.Items.Parameters(i, "tool").GetValueOrDefault("kinds", string.Empty)
                 .Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Contains(kind));
 
@@ -79,10 +80,12 @@ internal sealed class WorldVerbs : IEngineModule
             return;
         }
 
-        var shovel = ToolOfKind(c, "shovel") ?? ToolOfKind(c, "pick");
+        var shovel = (material.Tool is { } kind ? ToolOfKind(c, kind) : null) ?? ToolOfKind(c, "shovel") ?? ToolOfKind(c, "pick");
         var skill = game.Skills.Level(c.Actor.Id, Digging);
-        var minutes = materials.Sum(m => m.Hardness) * 5 * (shovel is null && material.Tool is null ? 2 : 1) / (1 + (skill / 50.0));
+        var minutes = materials.Sum(m => m.Hardness) * 5 * (shovel is null && material.Tool is null ? 2 : 1)
+            / (1 + (skill / 50.0)) / (shovel is null ? 1 : game.Items.Performance(shovel));
         var cause = c.Cause($"you dig {direction.Name()}");
+        var broke = shovel is not null && game.Items.Wear(shovel, materials.Sum(m => m.Hardness), cause);
         if (plan.StandAt != standing)
         {
             c.Ledger.SetPosition(c.Actor.Id, plan.StandAt, cause);
@@ -105,6 +108,11 @@ internal sealed class WorldVerbs : IEngineModule
         c.Elapsed = TimeSpan.FromMinutes(Math.Max(1, minutes));
         var got = yields.Count == 0 ? string.Empty : $" You keep {Text.List(yields.Select(g => ItemService.Counted(game.Content.Get<ItemDefinition>(g.Key), g.Count())))}";
         var spill = dropped > 0 ? ", though some of it has to stay on the ground." : yields.Count == 0 ? string.Empty : ".";
+        if (broke)
+        {
+            c.Say($"{Text.Capitalise(game.Items.Definite(shovel!))} breaks as you work.");
+        }
+
         switch (direction)
         {
             case Direction.Down:
@@ -272,7 +280,12 @@ internal sealed class WorldVerbs : IEngineModule
 
         var skill = game.Skills.Level(c.Actor.Id, Woodcraft);
         game.Skills.Practise(c.Actor.Id, Woodcraft, 2, cause);
-        c.Elapsed = TimeSpan.FromMinutes(Math.Max(10, logs * 10 / (1 + (skill / 50.0))));
+        c.Elapsed = TimeSpan.FromMinutes(Math.Max(10, logs * 10 / (1 + (skill / 50.0)) / game.Items.Performance(axe)));
+        if (game.Items.Wear(axe, logs, cause))
+        {
+            c.Say($"{Text.Capitalise(game.Items.Definite(axe))} breaks on the last cut.");
+        }
+
         var kept = logs - dropped;
         var carry = kept == logs
             ? $"You trim it into {Count(logs, "log")} and keep them."
@@ -360,6 +373,83 @@ internal sealed class WorldVerbs : IEngineModule
         c.Elapsed = TimeSpan.FromMinutes(10);
         var list = Text.List(found.Select(f => ItemService.Counted(f.Item, f.Count)));
         c.Say(dropped > 0 ? $"You gather {list}, but can't carry it all." : $"You gather {list}.");
+    }
+
+    /// <summary>Mends a worn item with what its <c>repairable</c> behaviour asks for.</summary>
+    private static void Repair(ActionContext c)
+    {
+        var game = c.Game;
+        if (c.Frame.DirectObject is not { } phrase)
+        {
+            c.Fail("What do you want to repair?");
+            return;
+        }
+
+        if (c.Resolve(phrase) is not { } targets)
+        {
+            return;
+        }
+
+        if (targets.Select(c.EntityOf).FirstOrDefault(e => e is { Kind: EntityKind.Item }) is not { } item)
+        {
+            c.Fail("That isn't something you can mend.");
+            return;
+        }
+
+        var name = game.Items.Definite(item);
+        if (!game.Items.IsCarriedBy(item, c.Actor))
+        {
+            c.Fail($"You'd need to be holding {name} first.");
+            return;
+        }
+
+        if (!game.Items.Wears(item) || game.Items.Condition(item) >= 1)
+        {
+            c.Fail($"{Text.Capitalise(name)} doesn't need mending.");
+            return;
+        }
+
+        var parameters = game.Items.Parameters(item, "repairable");
+        if (parameters.Count == 0)
+        {
+            c.Fail($"You don't know how to mend {name}.");
+            return;
+        }
+
+        var carried = game.Items.AllCarried(c.Actor).Where(i => i.Id != item.Id).ToList();
+        Entity? used = null;
+        if (parameters.GetValueOrDefault("needs") is { } needs)
+        {
+            var template = Id.Qualify(needs, item.Template.Namespace);
+            used = carried.FirstOrDefault(i => game.Content.IsA<ItemDefinition>(i.Template, template));
+            if (used is null)
+            {
+                var label = game.Content.Find<ItemDefinition>(template) is { } needed ? ItemService.Counted(needed, 1) : needs;
+                c.Fail($"To mend {name} you'd need {label}.");
+                return;
+            }
+        }
+
+        if (parameters.GetValueOrDefault("tool") is { } tool && ToolOfKind(c, tool) is null)
+        {
+            c.Fail($"To mend {name} you'd need {Text.Article(tool)} {tool}.");
+            return;
+        }
+
+        var cause = c.Cause($"you mend {name}");
+        if (used is not null)
+        {
+            c.Ledger.Despawn(used.Id, cause);
+        }
+
+        var level = game.Skills.Level(c.Actor.Id, Crafting);
+        var restores = double.TryParse(parameters.GetValueOrDefault("restores"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var r) ? r : 50;
+        game.Items.Repair(item, restores * (1 + (level / 50.0)), cause);
+        game.Skills.Practise(c.Actor.Id, Crafting, cause: cause);
+        c.Elapsed = TimeSpan.FromMinutes(15);
+        c.Say(game.Items.Condition(item) >= 1
+            ? $"You mend {name}. It's as good as new."
+            : $"You mend {name} as best you can. {game.Items.ConditionSentence(item) ?? "It will serve."}");
     }
 
     private static void Make(ActionContext c)

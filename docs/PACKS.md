@@ -55,3 +55,22 @@ How a variant's fields combine with its parent's:
 - Variants are worked out after every pack has loaded, so a pack that extends `base:bear` changes every bear.
 - Places, NPCs, loot and recipe products must name a concrete variant. A recipe ingredient may name a
   group: `needs: { axe: 1 }` takes any axe.
+
+## Item stats, condition and effects
+
+Items can carry stats from the `item` group (`durability`, `sharpness`, `hardness`, `insulation`, or
+your own). Durability wears down with use; an item's condition is its durability now against new,
+and shows in its name ("a battered knife"), when examined, and in how well it works. At zero it breaks.
+
+```yaml
+items:
+  - id: knife
+    stats: { durability: 200, sharpness: 30, hardness: 20 }
+    vary: { durability: 20 }                       # each knife made differs a little
+    effects:
+      damage: { min: 1, max: 4, stat: sharpness, attribute: strength }   # add 'mode: multiply' to scale
+    behaviours:
+      repairable: { needs: stone, restores: 80 }   # 'repair knife' uses up a stone
+  - id: crown-of-the-north
+    unique: true                                   # exists once; recipes can't make it
+```

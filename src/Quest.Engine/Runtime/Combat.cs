@@ -58,6 +58,12 @@ internal sealed class DiceRollCombat : ICombatHandler
         var stats = game.Stats;
         var random = game.Random;
         var player = attacker.Kind == EntityKind.Player;
+        if (weapon is not null && game.Items.IsBroken(weapon))
+        {
+            context.Say($"{Text.Capitalise(game.Items.Definite(weapon))} is broken, so you use your fists.");
+            weapon = null;
+        }
+
         var weaponStyle = weapon is null ? "unarmed" : game.Items.Parameters(weapon, "weapon").GetValueOrDefault("style", "blunt");
         var penalty = 0;
         if (player && StyleOfWord.TryGetValue(context.Frame.VerbWord, out var wanted) && wanted != weaponStyle && weapon is not null)
@@ -82,7 +88,10 @@ internal sealed class DiceRollCombat : ICombatHandler
         var dice = weapon is not null
             ? game.Items.Parameters(weapon, "weapon").GetValueOrDefault("damage", "1d2")
             : game.People.CreatureOf(attacker)?.Attack ?? "1d2";
-        var damage = Math.Max(1, (Dice.Roll(dice, random) + Math.Max(0, stats.Bonus(attacker.Id, CoreStats.Strength))) * DamageScale);
+        var rolled = weapon is not null && game.Items.Effect(weapon, attacker, "damage") is { } effect
+            ? effect
+            : (Dice.Roll(dice, random) + Math.Max(0, stats.Bonus(attacker.Id, CoreStats.Strength))) * (weapon is null ? 1 : game.Items.Performance(weapon));
+        var damage = Math.Max(1, (int)Math.Round(rolled * DamageScale));
         if (roll == 20)
         {
             damage *= 2;
@@ -90,6 +99,11 @@ internal sealed class DiceRollCombat : ICombatHandler
 
         game.Ledger.Adjust(defender.Id, CoreStats.Health, -damage, cause);
         context.Say(Hit(game, attacker, defender, weapon, roll == 20));
+        if (weapon is not null && game.Items.Wear(weapon, 1, cause) && player)
+        {
+            context.Say($"{Text.Capitalise(game.Items.Definite(weapon))} breaks!");
+        }
+
         CombatSystem.AfterHarm(context, defender);
     }
 

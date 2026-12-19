@@ -89,6 +89,11 @@ internal sealed class CoreVerbs : IEngineModule
                 }
             }
 
+            if (game.Items.ConditionSentence(entity) is { } condition)
+            {
+                lines.Add(condition);
+            }
+
             if (entity.Flag(Props.Worn))
             {
                 lines.Add("You are wearing it.");

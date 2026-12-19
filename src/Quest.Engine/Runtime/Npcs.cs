@@ -163,7 +163,7 @@ public sealed partial class PeopleService
             {
                 var spread = definition.Vary.GetValueOrDefault(stat);
                 var varied = spread > 0
-                    ? Game.Stats.Catalogue[id].Clamp(value + Math.Round(((Game.Random.NextDouble() * 2) - 1) * spread))
+                    ? Game.Stats.Catalogue[id].Clamp(value + Variation.Offset(Game.Seed, creature.Id.Value, stat, spread))
                     : value;
                 ledger.SetBase(creature.Id, id, varied, cause);
             }

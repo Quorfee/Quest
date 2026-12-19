@@ -412,9 +412,29 @@ public static partial class PackLoader
             Check<ItemDefinition>(material.Yields, $"Material '{material.Id}'");
         }
 
+        foreach (var item in content.Items.Values)
+        {
+            foreach (var stat in item.Stats.Keys.Concat(item.Vary.Keys).Distinct())
+            {
+                Check<Stats.StatDefinition>(Id.Qualify(stat, "base"), $"Item '{item.Id}'");
+            }
+
+            foreach (var (name, effect) in item.Effects)
+            {
+                Check<Skills.SkillDefinition>(effect.Skill, $"Item '{item.Id}' effect '{name}'");
+                Check<Stats.StatDefinition>(effect.Attribute, $"Item '{item.Id}' effect '{name}'");
+                Check<Stats.StatDefinition>(effect.Stat, $"Item '{item.Id}' effect '{name}'");
+            }
+        }
+
         foreach (var recipe in content.Recipes.Values)
         {
             Check<ItemDefinition>(recipe.Makes, $"Recipe '{recipe.Id}'");
+            if (content.Items.GetValueOrDefault(recipe.Makes) is { Unique: true })
+            {
+                errors.Add($"Recipe '{recipe.Id}' makes '{recipe.Makes}', which is unique and can't be made.");
+            }
+
             Check<Skills.SkillDefinition>(recipe.Skill, $"Recipe '{recipe.Id}'");
             foreach (var ingredient in recipe.Needs.Keys)
             {

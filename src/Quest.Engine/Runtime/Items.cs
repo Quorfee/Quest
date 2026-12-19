@@ -22,6 +22,9 @@ public static class Props
     public static readonly Id Dead = Id.Of("base", "dead");
     public static readonly Id Doing = Id.Of("base", "doing");
     public static readonly Id Gathered = Id.Of("base", "gathered");
+
+    /// <summary>An item's durability when new, so condition can be read against it.</summary>
+    public static readonly Id NewDurability = Id.Of("base", "new-durability");
 }
 
 /// <summary>Items: their definitions, names, weights, behaviours and where they are.</summary>
@@ -52,8 +55,9 @@ public sealed class ItemService(GameSession game)
             return entity.Name;
         }
 
-        var article = Definition(entity)?.Article ?? Text.Article(entity.Name);
-        return $"{article} {entity.Name}";
+        var name = ConditionWord(entity) is { } word ? $"{word} {entity.Name}" : entity.Name;
+        var article = Definition(entity)?.Article ?? Text.Article(name);
+        return $"{article} {name}";
     }
 
     /// <summary>"a stick", "some straw" for one; "three sticks", "some straw" for more.</summary>
@@ -93,7 +97,8 @@ public sealed class ItemService(GameSession game)
 
     private bool IsPlain(Entity item) =>
         !item.Flag(Props.Lit) && !item.Flag(Props.Worn) && !item.Flag(Props.Wielded) && !item.Flag(Props.Proper)
-        && !Contents(item).Any() && item.Property(Props.Fuel) is null && item.Property(Props.Uses) is null;
+        && !Contents(item).Any() && item.Property(Props.Fuel) is null && item.Property(Props.Uses) is null
+        && ConditionWord(item) is null;
 
     /// <summary>"the brass lamp", "Aldric".</summary>
     public string Definite(Entity entity) => entity.Flag(Props.Proper) ? entity.Name : $"the {entity.Name}";
@@ -160,10 +165,35 @@ public sealed class ItemService(GameSession game)
     public Entity Spawn(Id template, Cause cause, EntityId location = default, BlockPos? position = null)
     {
         var definition = game.Content.Get<ItemDefinition>(template);
+        if (definition.Unique && game.World.Entities.FirstOrDefault(e => e.Template == template) is { } existing)
+        {
+            // A unique thing exists once. Asking for it again gets the one there is.
+            return existing;
+        }
+
         var item = game.Ledger.Spawn(EntityKind.Item, definition.Name, location, cause, template);
         if (position is { } p)
         {
             game.Ledger.SetPosition(item.Id, p, cause);
+        }
+
+        foreach (var (name, value) in definition.Stats)
+        {
+            var stat = Id.Qualify(name, "base");
+            if (!game.Stats.Catalogue.Contains(stat))
+            {
+                continue;
+            }
+
+            var spread = definition.Vary.GetValueOrDefault(name);
+            var made = spread > 0
+                ? game.Stats.Catalogue[stat].Clamp(Math.Round(value + Variation.Offset(game.Seed, item.Id.Value, name, spread)))
+                : value;
+            game.Ledger.SetBase(item.Id, stat, made, cause);
+            if (stat == CoreStats.Durability)
+            {
+                game.Ledger.SetProperty(item.Id, Props.NewDurability, made.ToString(System.Globalization.CultureInfo.InvariantCulture), cause);
+            }
         }
 
         foreach (var (behaviour, parameters) in definition.Behaviours)
@@ -189,6 +219,128 @@ public sealed class ItemService(GameSession game)
     /// <summary>"a lamp, some bread and a rope".</summary>
     public string List(IEnumerable<Entity> items) => Text.List(Describe(items));
 
+    /// <summary>True for items that wear out: they have a durability when new.</summary>
+    public bool Wears(Entity item) => NewDurability(item) > 0;
+
+    private static double NewDurability(Entity item) =>
+        double.TryParse(item.Property(Props.NewDurability), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : 0;
+
+    /// <summary>Current durability against new, from 1 (as made) to 0 (broken). Items that don't wear are always 1.</summary>
+    public double Condition(Entity item)
+    {
+        var made = NewDurability(item);
+        return made <= 0 ? 1 : Math.Clamp(game.Stats.Value(item.Id, CoreStats.Durability) / made, 0, 1);
+    }
+
+    public bool IsBroken(Entity item) => Wears(item) && Condition(item) <= 0;
+
+    /// <summary>A word for a worn item ("worn", "ragged", "broken"), or null while it is in good order.</summary>
+    public string? ConditionWord(Entity item) => Condition(item) switch
+    {
+        >= 0.75 => null,
+        >= 0.5 => "worn",
+        >= 0.25 => "battered",
+        > 0 => "nearly broken",
+        _ => "broken",
+    };
+
+    /// <summary>A sentence about an item's condition for examining it, or null while it is in good order.</summary>
+    public string? ConditionSentence(Entity item) => Condition(item) switch
+    {
+        >= 0.75 => null,
+        >= 0.5 => "It shows signs of wear.",
+        >= 0.25 => "It is battered and won't last for ever.",
+        > 0 => "It is nearly broken.",
+        _ => "It is broken.",
+    };
+
+    /// <summary>How well a worn item still performs: full at good condition, half when nearly broken.</summary>
+    public double Performance(Entity item) => 0.5 + (0.5 * Math.Min(1, Condition(item) / 0.75));
+
+    /// <summary>Wears an item down through use. Returns true if this use broke it.</summary>
+    public bool Wear(Entity item, double amount, Cause cause)
+    {
+        if (!Wears(item) || IsBroken(item) || amount <= 0)
+        {
+            return false;
+        }
+
+        var hardness = game.Stats.Value(item.Id, Id.Of("base", "hardness"));
+        var actual = Math.Min(game.Stats.Value(item.Id, CoreStats.Durability), amount / (1 + (hardness / 50)));
+        game.Ledger.Adjust(item.Id, CoreStats.Durability, -actual, cause);
+        return IsBroken(item);
+    }
+
+    /// <summary>Restores durability, never past new. Returns how much was restored.</summary>
+    public double Repair(Entity item, double amount, Cause cause)
+    {
+        var missing = NewDurability(item) - game.Stats.Value(item.Id, CoreStats.Durability);
+        var restored = Math.Min(missing, amount);
+        if (restored > 0)
+        {
+            game.Ledger.Adjust(item.Id, CoreStats.Durability, restored, cause);
+        }
+
+        return Math.Max(0, restored);
+    }
+
+    /// <summary>
+    /// Rolls a named effect range for an item in a user's hands: the range, plus or times the user's skill
+    /// and attribute bonus, plus any item stat it names, scaled by the item's condition. Null if the item
+    /// has no such effect.
+    /// </summary>
+    public double? Effect(Entity item, Entity user, string name)
+    {
+        if (Definition(item)?.Effects.GetValueOrDefault(name) is not { } effect)
+        {
+            return null;
+        }
+
+        var roll = effect.Min + (game.Random.NextDouble() * Math.Max(0, effect.Max - effect.Min));
+        if (!effect.Stat.IsEmpty && game.Stats.Catalogue.Contains(effect.Stat))
+        {
+            roll += game.Stats.Value(item.Id, effect.Stat) / 10;
+        }
+
+        var improvement = (effect.Skill.IsEmpty ? 0 : game.Skills.Level(user.Id, effect.Skill) / 10.0)
+            + (effect.Attribute.IsEmpty || !game.Stats.Catalogue.Contains(effect.Attribute) ? 0 : Math.Max(0, game.Stats.Bonus(user.Id, effect.Attribute)));
+        roll = effect.Mode == EffectMode.Multiply
+            ? roll * (1 + (improvement * (effect.Per ?? 0.1)))
+            : roll + (improvement * (effect.Per ?? 1));
+        return roll * Performance(item);
+    }
+
+}
+
+/// <summary>
+/// Per-instance variation from the seed, the thing's id and the stat, so no two bears or knives are
+/// identical but the same game always makes the same ones, without disturbing the game's dice.
+/// </summary>
+public static class Variation
+{
+    /// <summary>A whole-number offset in [-spread, +spread].</summary>
+    public static double Offset(int seed, long entity, string stat, double spread)
+    {
+        var hash = 2166136261u;
+        void Mix(uint value)
+        {
+            for (var i = 0; i < 4; i++)
+            {
+                hash = (hash ^ ((value >> (i * 8)) & 0xff)) * 16777619u;
+            }
+        }
+
+        Mix((uint)seed);
+        Mix((uint)entity);
+        Mix((uint)(entity >> 32));
+        foreach (var ch in stat)
+        {
+            Mix(ch);
+        }
+
+        var unit = (hash % 10001) / 10000.0;
+        return Math.Round(((unit * 2) - 1) * spread);
+    }
 }
 
 /// <summary>Small helpers for writing English.</summary>

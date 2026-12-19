@@ -70,6 +70,53 @@ public sealed record ItemDefinition : IDefinition
     /// <summary>Behaviour handler name to its parameters, e.g. <c>container: { capacity: 10 }</c>.</summary>
     public IReadOnlyDictionary<string, Dictionary<string, string>> Behaviours { get; init; } =
         new Dictionary<string, Dictionary<string, string>>();
+
+    /// <summary>Item stats (durability, sharpness, hardness, insulation...) on the common stat pipeline.</summary>
+    public IReadOnlyDictionary<string, double> Stats { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>Per-instance variation: stat to how far each one made may differ either way.</summary>
+    public IReadOnlyDictionary<string, double> Vary { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>Exists once in the world, tracked by identity; never made by recipes or spawned twice.</summary>
+    public bool Unique { get; init; }
+
+    /// <summary>Effect ranges by name (<c>damage</c>, <c>warmth</c>), improved by the user's skill or attribute.</summary>
+    public IReadOnlyDictionary<string, EffectDefinition> Effects { get; init; } = new Dictionary<string, EffectDefinition>();
+}
+
+/// <summary>How a skill or attribute improves an effect: added to the roll, or multiplying it.</summary>
+public enum EffectMode
+{
+    Add,
+    Multiply,
+}
+
+/// <summary>
+/// An effect range, like a weapon's damage of 2 to 8. A roll in the range is then added to or multiplied
+/// by the user's skill and attribute, and scaled by the item's condition.
+/// </summary>
+public sealed record EffectDefinition
+{
+    public double Min { get; init; }
+
+    public double Max { get; init; }
+
+    /// <summary>The skill that improves it (<c>melee</c>), if any.</summary>
+    public Id Skill { get; init; }
+
+    /// <summary>The attribute that improves it (<c>strength</c>), if any.</summary>
+    public Id Attribute { get; init; }
+
+    public EffectMode Mode { get; init; } = EffectMode.Add;
+
+    /// <summary>
+    /// Per ten skill levels and per point of attribute bonus: the amount added (default 1), or the
+    /// fraction multiplied in (default 0.1).
+    /// </summary>
+    public double? Per { get; init; }
+
+    /// <summary>An item stat that adds to the roll, such as <c>sharpness</c>.</summary>
+    public Id Stat { get; init; }
 }
 
 /// <summary>What a verb expects after it.</summary>

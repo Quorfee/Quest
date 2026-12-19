@@ -66,8 +66,10 @@ items:
     adjectives: [woollen, wool, grey]
     description: A heavy grey cloak that smells of sheep and woodsmoke.
     weight: 1.5
+    stats: { durability: 300, insulation: 15 }
     behaviours:
       wearable: { slot: shoulders, warmth: 15 }
+      repairable: { needs: straw, restores: 80 }
 
   # Tools and weapons
   - id: knife
@@ -76,17 +78,27 @@ items:
     adjectives: [small, iron]
     description: A small iron knife with a horn handle.
     weight: 0.3
+    stats: { durability: 200, sharpness: 30, hardness: 20 }
+    vary: { durability: 20, sharpness: 5 }
+    effects:
+      damage: { min: 1, max: 4, stat: sharpness, attribute: strength }
     behaviours:
       tool: { kinds: knife }
       weapon: { damage: 1d4, style: thrust }
+      repairable: { needs: stone, restores: 80 }
   - id: axe
     abstract: true
     nouns: [axe]
     adjectives: [iron]
     weight: 1.2
+    stats: { durability: 300, sharpness: 25, hardness: 25 }
+    vary: { durability: 30, sharpness: 5 }
+    effects:
+      damage: { min: 1, max: 6, stat: sharpness, attribute: strength }
     behaviours:
       tool: { kinds: axe }
       weapon: { damage: 1d6, style: slash }
+      repairable: { needs: stone, restores: 100 }
   - id: hand-axe
     like: axe
     name: hand axe
@@ -99,7 +111,10 @@ items:
     adjectives: [iron]
     description: An iron pick, its point worn bright.
     weight: 2.5
+    stats: { durability: 400, hardness: 40 }
+    vary: { durability: 40 }
     behaviours:
+      repairable: { needs: plank, restores: 150 }
       tool: { kinds: pick }
       weapon: { damage: 1d6, style: thrust }
   - id: shovel
@@ -108,7 +123,10 @@ items:
     adjectives: [wooden]
     description: A wooden spade shod with iron.
     weight: 2
+    stats: { durability: 250, hardness: 20 }
+    vary: { durability: 25 }
     behaviours:
+      repairable: { needs: plank, restores: 100 }
       tool: { kinds: shovel }
       weapon: { damage: 1d4, style: blunt }
   - id: club
@@ -116,6 +134,7 @@ items:
     nouns: [club, cudgel]
     adjectives: [heavy, oak]
     weight: 1.5
+    stats: { durability: 150, hardness: 30 }
     behaviours:
       weapon: { damage: 1d6, style: blunt }
 

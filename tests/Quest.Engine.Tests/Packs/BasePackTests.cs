@@ -15,10 +15,12 @@ public class BasePackTests
         Assert.All(CoreStats.All, id => Assert.True(Content.Stats.ContainsKey(id), $"base pack lacks {id}"));
 
     [Fact]
-    public void Defines_all_thirty_stats_from_the_plan_in_five_groups()
+    public void Defines_the_being_stats_from_the_plan_in_five_groups_plus_item_stats()
     {
-        Assert.Equal(28, Content.Stats.Count);
-        Assert.Equal(5, Content.Stats.Values.Select(s => s.Group).Distinct().Count());
+        var beings = Content.Stats.Values.Where(s => s.Group != StatGroup.Item).ToList();
+        Assert.Equal(28, beings.Count);
+        Assert.Equal(5, beings.Select(s => s.Group).Distinct().Count());
+        Assert.Equal(4, Content.Stats.Values.Count(s => s.Group == StatGroup.Item && s.Kind == StatKind.Quality));
         Assert.Equal(4, Content.Stats.Values.Count(s => s.Kind == StatKind.Relationship));
     }
 
