@@ -351,6 +351,13 @@ internal sealed class WorldVerbs : IEngineModule
                 continue;
             }
 
+            // Some things only grow in their season ('seasons: summer autumn').
+            if (parameters.GetValueOrDefault("seasons") is { } seasons && game.Content.Calendars.Count > 0
+                && !seasons.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Contains(game.Calendar.DateOf(game.Clock.Now).Season.Name))
+            {
+                continue;
+            }
+
             var key = Id.Of("base", $"gathered-{item.Id.Namespace}-{item.Id.Name}");
             var record = placeEntity.Property(key)?.Split('/');
             var taken = record is [var d, var n] && d == day ? int.Parse(n, CultureInfo.InvariantCulture) : 0;

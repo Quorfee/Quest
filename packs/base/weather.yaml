@@ -4,6 +4,7 @@ weather:
   - id: clear
     name: clear skies
     outdoor: The sky is clear and wide, rinsed clean.
+    temperature: 1
     indoor: Bright light falls through the gaps.
     arrives: The last of the cloud drifts off and the sky clears.
     next: { clear: 6, fair: 3, mist: 1 }
@@ -27,6 +28,7 @@ weather:
     sight: 0.7
     wet: true
     chill: 2
+    frozen: sleet
     next: { drizzle: 5, overcast: 3, rain: 2, mist: 1 }
   - id: rain
     name: rain
@@ -37,6 +39,7 @@ weather:
     sight: 0.6
     wet: true
     chill: 4
+    frozen: snow
     next: { rain: 4, drizzle: 3, storm: 1 }
   - id: storm
     name: storm
@@ -47,6 +50,8 @@ weather:
     sight: 0.4
     wet: true
     chill: 8
+    temperature: -2
+    frozen: blizzard
     next: { storm: 2, rain: 4 }
   - id: mist
     name: mist
@@ -63,3 +68,32 @@ weather:
     light: 0.7
     chill: 2
     next: { fog: 2, mist: 4 }
+
+  # What rain, drizzle and storms become at or below freezing. They follow their unfrozen state.
+  - id: sleet
+    name: sleet
+    outdoor: Sleet slants down, half rain and half ice, stinging your face.
+    indoor: Sleet hisses against the walls.
+    arrives: The drizzle thickens into stinging sleet.
+    light: 0.7
+    sight: 0.6
+    wet: true
+    chill: 5
+  - id: snow
+    name: snow
+    outdoor: Snow falls thick and silent, softening every edge.
+    indoor: The world outside has gone quiet under falling snow.
+    arrives: The first flakes drift down, and then the snow comes in earnest.
+    light: 0.8
+    sight: 0.5
+    wet: true
+    chill: 6
+  - id: blizzard
+    name: blizzard
+    outdoor: A blizzard howls across the land, a white wall of driven snow.
+    indoor: The wind screams outside and snow hisses through every crack.
+    arrives: The wind rises and the snow turns to a blinding blizzard.
+    light: 0.4
+    sight: 0.15
+    wet: true
+    chill: 12

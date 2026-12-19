@@ -1,0 +1,26 @@
+# A compressed year, so the land changes while you watch: eight 7-day months and four 14-day seasons.
+# Each season holds its temperature and day length at its middle and changes day by day towards the next.
+# Stories choose where game day 1 falls with the 'calendar-start' setting (a day of the year).
+calendars:
+  - id: calendar
+    era: of the Settlement
+    first-year: 412
+    months:
+      - { name: Thawmonth }
+      - { name: Seedmonth }
+      - { name: Haymonth }
+      - { name: Sunmonth }
+      - { name: Sicklemonth }
+      - { name: Leaffall }
+      - { name: Frostmonth }
+      - { name: Darkmonth }
+    seasons:
+      - { name: spring, start: 1, temperature: 8, sunrise: 6, sunset: 19 }
+      - { name: summer, start: 15, temperature: 20, sunrise: 4.5, sunset: 21.5 }
+      - { name: autumn, start: 29, temperature: 9, sunrise: 6.5, sunset: 18 }
+      - { name: winter, start: 43, temperature: -1, sunrise: 8.5, sunset: 15.5 }
+    festivals:
+      - { name: the Thaw Fair, day: 1, text: "It is the Thaw Fair, the first day of the year." }
+      - { name: Midsummer, day: 22, text: "It is Midsummer, the longest day." }
+      - { name: Harvest Home, day: 35, text: "It is Harvest Home, when the last sheaf comes in." }
+      - { name: Midwinter, day: 50, text: "It is Midwinter, the longest night." }
