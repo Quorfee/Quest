@@ -2,6 +2,7 @@
 items:
   # Light
   - id: lamp
+    value: 30
     name: brass lamp
     nouns: [lamp, lantern]
     adjectives: [brass, oil]
@@ -10,6 +11,7 @@ items:
     behaviours:
       light-source: { radius: 6, fuel: 600 }
   - id: torch
+    value: 2
     name: torch
     adjectives: [pitch]
     description: A stick bound with pitch-soaked straw.
@@ -17,6 +19,7 @@ items:
     behaviours:
       light-source: { radius: 4, fuel: 60 }
   - id: tinderbox
+    value: 8
     name: tinderbox
     nouns: [tinderbox, tinder, flint and steel]
     description: A small tin with flint, steel and a twist of dry tinder.
@@ -33,6 +36,8 @@ items:
     behaviours:
       edible: { hunger: -10 }
   - id: bread
+    value: 3
+    sources: [farmland]
     like: food
     name: loaf of bread
     plural: loaves of bread
@@ -43,6 +48,8 @@ items:
     behaviours:
       edible: { hunger: -30 }
   - id: apple
+    value: 1
+    sources: [farmland]
     like: food
     name: apple
     adjectives: [red, green]
@@ -51,6 +58,7 @@ items:
       edible: { hunger: -10, thirst: -5 }
       gatherable: { tags: orchard, count: 2, per-day: 6, seasons: summer autumn }
   - id: flask
+    value: 10
     name: water flask
     nouns: [flask, water, bottle]
     adjectives: [leather]
@@ -61,6 +69,8 @@ items:
 
   # Clothing
   - id: cloak
+    value: 40
+    sources: [town, city]
     name: woollen cloak
     nouns: [cloak]
     adjectives: [woollen, wool, grey]
@@ -73,6 +83,7 @@ items:
 
   # Tools and weapons
   - id: knife
+    value: 15
     name: knife
     plural: knives
     adjectives: [small, iron]
@@ -100,12 +111,14 @@ items:
       weapon: { damage: 1d6, style: slash }
       repairable: { needs: stone, restores: 100 }
   - id: hand-axe
+    value: 25
     like: axe
     name: hand axe
     +nouns: [hatchet]
     +adjectives: [hand]
     description: A short-handled axe, good for kindling and better for felling.
   - id: pick
+    value: 35
     name: pick
     nouns: [pick, pickaxe, mattock]
     adjectives: [iron]
@@ -118,6 +131,7 @@ items:
       tool: { kinds: pick, tier: 2 }
       weapon: { damage: 1d6, style: thrust }
   - id: shovel
+    value: 25
     name: shovel
     nouns: [shovel, spade]
     adjectives: [wooden]
@@ -130,6 +144,7 @@ items:
       tool: { kinds: shovel, tier: 2 }
       weapon: { damage: 1d4, style: blunt }
   - id: club
+    value: 4
     name: club
     nouns: [club, cudgel]
     adjectives: [heavy, oak]
@@ -158,6 +173,7 @@ items:
 
   # Containers
   - id: sack
+    value: 4
     name: sack
     nouns: [sack, bag]
     adjectives: [hessian]
@@ -180,15 +196,16 @@ items:
   - { id: gravel, name: gravel, weight: 2, article: some, behaviours: { block: { material: gravel } } }
   - { id: snow, name: snow, nouns: [snow, snowball], weight: 1, article: some, behaviours: { block: { material: snow } } }
   - { id: clay, name: clay, weight: 2, article: some, behaviours: { block: { material: clay } } }
-  - { id: log, name: log, nouns: [log, logs, wood, timber], weight: 4, behaviours: { block: { material: wood } } }
-  - { id: plank, name: plank, nouns: [plank, planks, board], weight: 1, behaviours: { block: { material: planks } } }
-  - { id: straw, name: straw, nouns: [straw, thatch], weight: 0.2, article: some, behaviours: { block: { material: thatch }, gatherable: { tags: fields farm, count: 2, per-day: 8 } } }
+  - { id: log, value: 2, sources: [forest], name: log, nouns: [log, logs, wood, timber], weight: 4, behaviours: { block: { material: wood } } }
+  - { id: plank, value: 1, sources: [forest], name: plank, nouns: [plank, planks, board], weight: 1, behaviours: { block: { material: planks } } }
+  - { id: straw, value: 1, sources: [farmland], name: straw, nouns: [straw, thatch], weight: 0.2, article: some, behaviours: { block: { material: thatch }, gatherable: { tags: fields farm, count: 2, per-day: 8 } } }
   - { id: stick, name: stick, nouns: [stick, sticks, twig, twigs], weight: 0.1, behaviours: { gatherable: { near: leaves wood, count: 3, per-day: 9, total: 18, regrow-days: 14 } } }
   - { id: flint, name: flint, nouns: [flint, flints], adjectives: [sharp], weight: 0.2, behaviours: { gatherable: { near: gravel stone, count: 1, per-day: 3 } } }
-  - { id: rope, name: rope, nouns: [rope, coil], weight: 1 }
+  - { id: rope, value: 6, sources: [harbour, rivermouth], name: rope, nouns: [rope, coil], weight: 1 }
 
   # Crafted tools: tier 1 is stone and flint, tier 2 bronze and iron, tier 3 steel.
   - id: flint-knife
+    value: 3
     like: knife
     name: flint knife
     +adjectives: [flint]
@@ -200,6 +217,7 @@ items:
       tool: { kinds: knife, tier: 1 }
       repairable: { needs: flint, restores: 40 }
   - id: stone-axe
+    value: 8
     like: axe
     name: stone axe
     +adjectives: [stone]
@@ -211,6 +229,7 @@ items:
       tool: { kinds: axe, tier: 1 }
       repairable: { needs: rope, restores: 60 }
   - id: hammer
+    value: 20
     name: smith's hammer
     nouns: [hammer]
     adjectives: [smith's, iron]
@@ -222,9 +241,9 @@ items:
       weapon: { damage: 1d6, style: blunt }
 
   # Smithing materials
-  - { id: iron-ore, name: lump of iron ore, plural: lumps of iron ore, nouns: [ore, lump], adjectives: [iron, rusty], weight: 3 }
-  - { id: charcoal, name: charcoal, nouns: [charcoal, coal], weight: 0.5, article: some }
-  - { id: iron-bar, name: iron bar, nouns: [bar, ingot], adjectives: [iron], weight: 2 }
+  - { id: iron-ore, value: 4, sources: [mine, mountains, hills], name: lump of iron ore, plural: lumps of iron ore, nouns: [ore, lump], adjectives: [iron, rusty], weight: 3 }
+  - { id: charcoal, value: 2, sources: [forest], name: charcoal, nouns: [charcoal, coal], weight: 0.5, article: some }
+  - { id: iron-bar, value: 12, sources: [mine], name: iron bar, nouns: [bar, ingot], adjectives: [iron], weight: 2 }
 
   # Workstations: fixtures you craft at. 'workstation' names the station kinds recipes ask for.
   - id: workbench

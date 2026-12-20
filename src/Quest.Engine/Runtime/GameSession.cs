@@ -112,6 +112,7 @@ public sealed class GameSession
         Gossip = new Gossip(this);
         Talk = new TalkMenu(this);
         Ai = new AiDialogue(this);
+        Market = new Market(this);
         Scope = new ScopeBuilder(this);
         Light = new LightModel(this);
         Weather = new WeatherService(this);
@@ -129,6 +130,7 @@ public sealed class GameSession
         Lexicon.Learn(content.Transport.Values.SelectMany(t => t.Nouns.Concat(t.Name.Split(' '))));
         Lexicon.Learn(content.Recipes.Values.Select(r => r.Id.Name));
         Lexicon.Learn(FeatureWords);
+        Lexicon.Learn(Market.CreditWords);
 
         Player = SetUp();
         Rename();
@@ -240,6 +242,9 @@ public sealed class GameSession
 
     /// <summary>The optional AI dialogue plug-in; off unless a front end gives it a provider.</summary>
     public AiDialogue Ai { get; }
+
+    /// <summary>Shops, prices and debts.</summary>
+    public Market Market { get; }
 
     public ScopeBuilder Scope { get; }
 

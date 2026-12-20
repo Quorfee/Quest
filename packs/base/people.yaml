@@ -14,6 +14,8 @@ occupations:
     doing: [mending a hurdle, carrying a pail of milk, sharpening a sickle, looking at the sky and frowning]
     skills: { farming: 3, herding: 1 }
     stats: { stamina: 1 }
+    sells: { bread: 2, apple: 4, straw: 4 }
+    buys: [shovel]
     knowledge:
       - { topic: crops, keywords: [crops, harvest, field, fields, farm, farming], says: "Barley and oats, mostly. The ground's thin but it gives if you're patient with it." }
   - id: herder
@@ -28,6 +30,8 @@ occupations:
     doing: [wiping down the tables, stirring a pot over the fire, rolling a barrel across the floor]
     skills: { cooking: 3, trading: 2 }
     serves: { drink: 2, food: 4 }   # coppers across the counter
+    sells: { bread: 3, apple: 3, torch: 2 }
+    buys: [food]
     # The inn keeps late hours.
     schedule:
       - { hours: 23-6, at: home, sleep: true }
@@ -40,6 +44,8 @@ occupations:
     doing: [hammering a bent hinge straight, working the bellows, quenching something that hisses]
     skills: { smithing: 4, crafting: 2 }
     stats: { strength: 2 }
+    sells: { knife: 2, hand-axe: 2, pick: 1, shovel: 1, hammer: 1, iron-bar: 2 }
+    buys: [iron-ore, charcoal, club]   # and anything they sell themselves
     knowledge:
       - { topic: smithing, keywords: [smithing, smith, forge, anvil, iron], says: "Ore and charcoal in the forge for a bar; bar on the anvil, and the hammer does the rest." }
   - id: miller
@@ -47,6 +53,8 @@ occupations:
     works: indoors
     doing: [shouldering a sack of flour, peering at the millstones]
     skills: { farming: 1, trading: 2 }
+    sells: { bread: 4 }
+    buys: [straw]
     knowledge:
       - { topic: mill, keywords: [mill, flour, grain, wheel], says: "Bring me grain and I'll give you flour, less my share. That's milling." }
   - id: fisher
@@ -64,6 +72,8 @@ occupations:
     name: carter
     doing: [checking a cart wheel, feeding a patient horse, loading sacks onto a cart]
     skills: { trading: 2, herding: 1 }
+    sells: { rope: 2 }
+    buys: [log, plank]
     knowledge:
       - { topic: roads, keywords: [road, roads, cart, travel, journey], says: "I know every rut between here and the next town. Most of them know me." }
   - id: weaver
@@ -72,6 +82,7 @@ occupations:
     doing: [working a loom, carding wool, holding cloth up to the light]
     skills: { crafting: 3, trading: 1 }
     stats: { dexterity: 1 }
+    sells: { cloak: 2, sack: 2 }
     knowledge:
       - { topic: cloth, keywords: [cloth, wool, weaving, loom, cloak], says: "Good wool, tight weave. A cloak like that keeps the rain off a whole winter." }
   - id: labourer
@@ -84,6 +95,8 @@ occupations:
     works: indoors
     doing: [counting coins into a box, haggling with a customer, writing in a ledger]
     skills: { trading: 4, persuasion: 2, lore: 1 }
+    sells: { rope: 3, sack: 3, torch: 4, tinderbox: 2, flask: 2, lamp: 1, cloak: 1 }
+    buys: [any]
     knowledge:
       - { topic: trade, keywords: [trade, buy, sell, goods, prices, market], says: "Buy where it's plenty, sell where it's scarce. Everything else is talk." }
   - id: priest

@@ -454,3 +454,32 @@ The model is given only the NPC's facts, history, knowledge, news, bonds, mood a
 its reply is checked: no promises or gifts, nothing too long, and no names it wasn't given. Packs
 need do nothing. If the reply breaks a rule, or the endpoint is slow or offline, the templates
 answer instead, and without the plug-in `say` finds the nearest topic, as `ask` does.
+
+## Shops, prices and credit
+
+An occupation can sell and buy. `sells` maps items to how many the shopkeeper keeps in stock;
+stock comes back each morning. `buys` lists items or groups they'll take off you (`any` for a
+merchant who buys everything); they also buy back whatever they sell. Items name a `value` in
+coppers and, optionally, the `sources` where they're plentiful (biomes such as `forest`, or a
+settlement's kind or reason such as `town`, `harbour`, `mine`).
+
+```yaml
+occupations:
+  - id: smith
+    sells: { knife: 2, hand-axe: 2, iron-bar: 2 }
+    buys: [iron-ore, charcoal]
+
+items:
+  - { id: rope, value: 6, sources: [harbour, rivermouth], ... }
+```
+
+The asking price starts at the value and is cheaper where an item is plentiful (×0.7) and
+dearer elsewhere (×1.3). The last of the stock costs up to 40% more. Goodwill brings it down:
+a shopkeeper who likes you, your record of trade with them (the pairwise Trade stat) and your
+trading skill. They pay about half value for what you sell.
+
+Players type `wares` (also a chip when a shopkeeper is present), `buy the rope (from Ida)`,
+`sell the knife (to the smith)` and `buy bread on credit`. Credit needs the shopkeeper's regard
+at 25 or more, and stops at 60 coppers owed. Debts are the pairwise Owed stat, so they show up as
+rumours. `repay Ida` pays back what the purse allows. Clearing a debt raises their regard and
+ends the rumour.

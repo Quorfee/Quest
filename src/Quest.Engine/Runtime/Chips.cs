@@ -167,6 +167,7 @@ public sealed class Chips(GameSession game)
     {
         "continue" => game.Player.Property(Verbs.MovementVerbs.Journey) is not null,
         "fares" => game.Player.Position is { } p && game.Overland.SettlementAt(p) is { } here && game.Transport.From(here).Count > 0,
+        "wares" => game.CurrentPlace is { } shop && game.BeingsIn(shop).Any(b => b.Kind == EntityKind.Npc && !b.Flag(Props.Dead) && !b.Flag(PeopleService.Asleep) && game.Market.IsShop(b)),
         _ => true,
     };
 
