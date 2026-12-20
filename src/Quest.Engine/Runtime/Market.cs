@@ -185,8 +185,7 @@ public sealed class Market(GameSession game)
         }
 
         var cause = c.Cause($"you sell {game.Items.Indefinite(item)} to {buyer.Name}");
-        c.Ledger.SetFlag(item.Id, Props.Worn, false, cause);
-        c.Ledger.SetFlag(item.Id, Props.Wielded, false, cause);
+        game.Equipment.TakeOff(c.Actor, item, cause);
         c.Ledger.Move(item.Id, buyer.Id, cause);
         game.Purse.Give(c.Actor, offer, cause);
         Traded(c, buyer, cause);

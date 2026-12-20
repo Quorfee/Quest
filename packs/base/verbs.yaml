@@ -26,6 +26,10 @@ verbs:
   - { id: drink, words: [drink, sip, quaff, swig], takes: required, for: [drinkable] }
   - { id: wear, words: [wear, put on, don], takes: required, for: [wearable] }
   - { id: remove, words: [remove, take off, doff], takes: required, for: [worn] }
+  - { id: wield, words: [wield, equip, ready, draw, brandish, take up], takes: required, usage: "wield the sword", for: [weapon] }
+  - { id: sheathe, words: [sheathe, sheath, put away, unwield, lower], takes: optional, usage: "sheathe (whatever is in your hand)" }
+  - { id: equipment, words: [equipment, gear, kit, armour, armor, worn], takes: none, meta: true }
+  - { id: enchant, words: [enchant, imbue, bind], takes: required, usage: "enchant the knife with the garnet", for: [carried], with: with, with-for: [essence] }
   - { id: light, words: [light, ignite, kindle, switch on], takes: required, usage: "light the lamp", for: [unlit] }
   - { id: extinguish, words: [extinguish, put out, douse, snuff, blow out], takes: required, for: [lit] }
   - { id: dig, words: [dig, tunnel, excavate, mine, burrow], takes: direction, usage: "dig north (or dig down)" }

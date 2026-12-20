@@ -41,3 +41,5 @@ stats:
   - { id: sharpness, name: Sharpness, group: item, kind: quality, min: 0, max: 100 }
   - { id: hardness, name: Hardness, group: item, kind: quality, min: 0, max: 100 }
   - { id: insulation, name: Insulation, group: item, kind: quality, min: 0, max: 100 }
+  # How much of a blow a thing turns: worn armour by condition, or a creature's own hide. 100 would turn all.
+  - { id: armour, name: Armour, group: item, kind: quality, min: 0, max: 100 }

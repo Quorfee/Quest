@@ -20,7 +20,7 @@ public class BasePackTests
         var beings = Content.Stats.Values.Where(s => s.Group != StatGroup.Item).ToList();
         Assert.Equal(29, beings.Count);
         Assert.Equal(5, beings.Select(s => s.Group).Distinct().Count());
-        Assert.Equal(4, Content.Stats.Values.Count(s => s.Group == StatGroup.Item && s.Kind == StatKind.Quality));
+        Assert.Equal(5, Content.Stats.Values.Count(s => s.Group == StatGroup.Item && s.Kind == StatKind.Quality));
         Assert.Equal(5, Content.Stats.Values.Count(s => s.Kind == StatKind.Relationship));
     }
 

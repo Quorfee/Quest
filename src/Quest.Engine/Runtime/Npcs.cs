@@ -433,6 +433,23 @@ public sealed partial class PeopleService
 /// <summary>Dice in tabletop notation: 1d6, 2d4+1.</summary>
 public static class Dice
 {
+    /// <summary>The average roll: 1d6 is 3.5, 2d4+1 is 6.</summary>
+    public static double Average(string notation)
+    {
+        var text = notation.Trim().ToLowerInvariant();
+        var bonus = 0;
+        var plus = text.IndexOfAny(['+', '-']);
+        if (plus > 0)
+        {
+            bonus = int.Parse(text[plus..], CultureInfo.InvariantCulture);
+            text = text[..plus];
+        }
+
+        var parts = text.Split('d');
+        var count = parts[0].Length == 0 ? 1 : int.Parse(parts[0], CultureInfo.InvariantCulture);
+        return bonus + (count * (int.Parse(parts[1], CultureInfo.InvariantCulture) + 1) / 2.0);
+    }
+
     public static int Roll(string notation, Random random)
     {
         var text = notation.Trim().ToLowerInvariant();

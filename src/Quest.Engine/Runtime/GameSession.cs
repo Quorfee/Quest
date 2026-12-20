@@ -118,6 +118,7 @@ public sealed class GameSession
         Resolver = new ReferenceResolver(new ParserContext());
         Items = new ItemService(this);
         Doors = new DoorService(this);
+        Equipment = new Equipment(this);
         People = new PeopleService(this);
         Conversation = new Conversation(this);
         Gossip = new Gossip(this);
@@ -251,6 +252,9 @@ public sealed class GameSession
     public ItemService Items { get; }
 
     public DoorService Doors { get; }
+
+    /// <summary>What people wear and wield, armour, and what worn things give their wearer.</summary>
+    public Equipment Equipment { get; }
 
     public PeopleService People { get; }
 

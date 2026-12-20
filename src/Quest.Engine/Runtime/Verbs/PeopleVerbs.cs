@@ -145,8 +145,7 @@ internal sealed class PeopleVerbs : IEngineModule
         }
         else
         {
-            weapon = game.Items.AllCarried(c.Actor).FirstOrDefault(i => i.Flag(Props.Wielded) && game.Items.Has(i, "weapon"))
-                ?? game.Items.AllCarried(c.Actor).Where(i => game.Items.Has(i, "weapon")).OrderByDescending(i => i.Id.Value).FirstOrDefault();
+            weapon = game.Equipment.Weapon(c.Actor);
         }
 
         if (!defender.Flag(Props.Hostile))

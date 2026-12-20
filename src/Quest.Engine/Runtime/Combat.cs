@@ -102,8 +102,18 @@ internal sealed class DiceRollCombat : ICombatHandler
             damage *= 2;
         }
 
-        game.Ledger.Adjust(defender.Id, CoreStats.Health, -damage, cause);
+        var (through, broke) = game.Equipment.Absorb(defender, damage, cause);
+        game.Ledger.Adjust(defender.Id, CoreStats.Health, -through, cause);
         context.Say(Hit(game, attacker, defender, weapon, roll == 20));
+        if (through < damage && defender.Kind == EntityKind.Player)
+        {
+            context.Say(through * 3 <= damage ? "Your armour takes most of it." : "Your armour takes some of it.");
+        }
+
+        if (broke is not null && (defender.Kind == EntityKind.Player || player))
+        {
+            context.Say($"{Text.Capitalise(game.Items.Definite(broke))}{(defender.Kind == EntityKind.Player ? string.Empty : $" of {game.Items.Definite(defender)}")} gives way under the blow!");
+        }
         if (weapon is not null && game.Items.Wear(weapon, 1, cause) && player)
         {
             context.Say($"{Text.Capitalise(game.Items.Definite(weapon))} breaks!");

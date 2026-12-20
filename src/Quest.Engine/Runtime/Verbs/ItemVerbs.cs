@@ -143,8 +143,7 @@ internal sealed class ItemVerbs : IEngineModule
     internal static void PutDown(ActionContext c, Entity entity)
     {
         var cause = c.Cause($"you put down {c.Game.Items.Definite(entity)}");
-        c.Ledger.SetFlag(entity.Id, Props.Worn, false, cause);
-        c.Ledger.SetFlag(entity.Id, Props.Wielded, false, cause);
+        c.Game.Equipment.TakeOff(c.Actor, entity, cause);
         c.Ledger.Move(entity.Id, EntityId.None, cause);
         c.Ledger.SetPosition(entity.Id, c.Actor.Position, cause);
     }
@@ -209,7 +208,7 @@ internal sealed class ItemVerbs : IEngineModule
             }
 
             var cause = c.Cause($"you put {items.Definite(entity)} in {items.Definite(container)}");
-            c.Ledger.SetFlag(entity.Id, Props.Worn, false, cause);
+            c.Game.Equipment.TakeOff(c.Actor, entity, cause);
             c.Ledger.SetPosition(entity.Id, null, cause);
             c.Ledger.Move(entity.Id, container.Id, cause);
             c.Say(prefix + "Done.");
@@ -242,7 +241,7 @@ internal sealed class ItemVerbs : IEngineModule
         }
 
         var cause = c.Cause($"you give {items.Definite(entity)} to {npc.Name}");
-        c.Ledger.SetFlag(entity.Id, Props.Worn, false, cause);
+        c.Game.Equipment.TakeOff(c.Actor, entity, cause);
         c.Ledger.Move(entity.Id, npc.Id, cause);
         c.Ledger.Adjust(npc.Id, new StatKey(CoreStats.Obligation, c.Actor.Id), 1, cause);
         c.Ledger.SetFact(new FactKey(Id.Of("base", "gave"), c.Actor.Id, npc.Id), entity.Template.ToString(), cause);

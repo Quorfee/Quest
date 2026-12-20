@@ -281,3 +281,160 @@ items:
     portable: false
     behaviours:
       workstation: { kinds: fire }
+
+  # Arms. 'hands: 2' weapons need both hands, so no shield. Metal is mended with smithing.
+  - id: sword
+    value: 60
+    sources: [town, city]
+    name: iron sword
+    nouns: [sword, blade]
+    adjectives: [iron, long]
+    description: A plain iron sword with a leather-wrapped grip, well balanced.
+    weight: 1.5
+    stats: { durability: 400, sharpness: 35, hardness: 30 }
+    vary: { durability: 40, sharpness: 4 }
+    effects:
+      damage: { min: 2, max: 8, stat: sharpness, attribute: strength, skill: melee }
+    behaviours:
+      weapon: { damage: 1d8, style: slash }
+      repairable: { needs: iron-bar, restores: 200, skill: smithing }
+  - id: spear
+    value: 20
+    sources: [town, village]
+    name: spear
+    nouns: [spear, pike]
+    adjectives: [ash, long]
+    description: An ash shaft as long as a man, tipped with a leaf of iron.
+    weight: 2
+    stats: { durability: 250, sharpness: 30, hardness: 20 }
+    vary: { durability: 25, sharpness: 3 }
+    effects:
+      damage: { min: 2, max: 8, stat: sharpness, attribute: strength, skill: melee }
+    behaviours:
+      weapon: { damage: 1d8, style: thrust, hands: 2 }
+      repairable: { needs: plank, restores: 120 }
+  - id: mace
+    value: 45
+    sources: [town, city]
+    name: iron mace
+    nouns: [mace]
+    adjectives: [iron, flanged]
+    description: A flanged iron head on a stout haft. It does not care what armour you wear.
+    weight: 2.5
+    stats: { durability: 500, hardness: 45 }
+    behaviours:
+      weapon: { damage: 1d8, style: blunt }
+      repairable: { needs: iron-bar, restores: 200, skill: smithing }
+
+  # Armour: 'armour' is how much of a blow it turns (worn pieces add up, to at most 80%).
+  - id: leather
+    value: 3
+    sources: [town, village, farmland]
+    name: piece of leather
+    plural: pieces of leather
+    nouns: [leather, hide]
+    adjectives: [tanned]
+    weight: 0.5
+  - id: leather-cap
+    value: 12
+    sources: [town, village]
+    name: leather cap
+    nouns: [cap, helmet]
+    adjectives: [leather, boiled]
+    description: A cap of boiled leather, hard as wood and shaped to the skull.
+    weight: 0.5
+    stats: { durability: 150, armour: 5, insulation: 3 }
+    behaviours:
+      wearable: { slot: head }
+      repairable: { needs: leather, restores: 80 }
+  - id: iron-helm
+    value: 40
+    sources: [town, city]
+    name: iron helm
+    nouns: [helm, helmet]
+    adjectives: [iron, nasal]
+    description: A round iron helm with a nasal guard. It rings when tapped.
+    weight: 2
+    stats: { durability: 400, armour: 10, hardness: 40 }
+    behaviours:
+      wearable: { slot: head }
+      repairable: { needs: iron-bar, restores: 200, skill: smithing }
+  - id: jerkin
+    value: 30
+    sources: [town, village]
+    name: leather jerkin
+    nouns: [jerkin, jacket, armour]
+    adjectives: [leather, studded]
+    description: A thick leather jerkin, studded at the shoulders, stiff with wear.
+    weight: 3
+    stats: { durability: 250, armour: 12, insulation: 6 }
+    behaviours:
+      wearable: { slot: body }
+      repairable: { needs: leather, restores: 100 }
+  - id: mail-shirt
+    value: 150
+    sources: [city]
+    name: mail shirt
+    nouns: [mail, hauberk, shirt, armour]
+    adjectives: [iron, ring, chain]
+    description: A shirt of riveted iron rings to the knee. It hangs heavy and chimes as you move.
+    weight: 10
+    stats: { durability: 600, armour: 28, hardness: 35 }
+    behaviours:
+      wearable: { slot: body }
+      repairable: { needs: iron-bar, restores: 250, skill: smithing }
+  - id: gloves
+    value: 8
+    sources: [town, village]
+    name: pair of leather gloves
+    plural: pairs of leather gloves
+    nouns: [gloves, gauntlets, pair]
+    adjectives: [leather]
+    weight: 0.3
+    stats: { durability: 120, armour: 3, insulation: 3 }
+    behaviours:
+      wearable: { slot: hands }
+      repairable: { needs: leather, restores: 60 }
+  - id: boots
+    value: 15
+    sources: [town, village]
+    name: pair of boots
+    plural: pairs of boots
+    nouns: [boots, pair]
+    adjectives: [leather, riding]
+    weight: 1.2
+    stats: { durability: 200, armour: 4, insulation: 5 }
+    behaviours:
+      wearable: { slot: feet }
+      repairable: { needs: leather, restores: 80 }
+  - id: shield
+    value: 25
+    sources: [town, village]
+    name: round shield
+    nouns: [shield, buckler]
+    adjectives: [round, wooden, painted]
+    description: A round shield of limewood boards, rimmed with rawhide, its paint chipped by old blows.
+    weight: 4
+    stats: { durability: 250, armour: 14 }
+    behaviours:
+      wearable: { slot: off-hand }
+      repairable: { needs: plank, restores: 100 }
+
+  # Essences: stones with a virtue that enchanting binds into a made thing. 'stat' strengthens one the
+  # thing already has; 'wearer' gives whoever wears or wields it a stat; 'word' is what it becomes.
+  - { id: garnet, value: 45, sources: [city, mountains], name: garnet, nouns: [garnet, stone, gem], adjectives: [red, blood-red], description: A blood-red stone that seems to hold a spark of edge in it., weight: 0.05, behaviours: { essence: { stat: sharpness, amount: 10, word: keen } } }
+  - { id: jet, value: 45, sources: [city, coast], name: piece of jet, plural: pieces of jet, nouns: [jet, stone, gem], adjectives: [black, glossy], description: Glossy black jet, warm to the touch and strangely heavy for its size., weight: 0.05, behaviours: { essence: { stat: armour, amount: 6, word: warded } } }
+  - { id: amber, value: 35, sources: [city, coast], name: lump of amber, plural: lumps of amber, nouns: [amber, lump, stone, gem], adjectives: [golden, honey-coloured], description: A lump of honey-coloured amber with a gnat caught inside it, warm as a hearth., weight: 0.05, behaviours: { essence: { stat: insulation, amount: 10, word: warm } } }
+  - { id: moonstone, value: 60, sources: [city], name: moonstone, nouns: [moonstone, stone, gem], adjectives: [pale, milky], description: A milky stone that shifts as you turn it, quick as a fish., weight: 0.05, behaviours: { essence: { wearer: agility, wearer-amount: 1, word: fleet } } }
+  - { id: bloodstone, value: 60, sources: [city, hills], name: bloodstone, nouns: [bloodstone, stone, gem], adjectives: [green, speckled], description: A dark green stone flecked with red, heavy with stubborn strength., weight: 0.05, behaviours: { essence: { wearer: strength, wearer-amount: 1, word: mighty } } }
+  - id: ring
+    value: 20
+    sources: [town, city]
+    name: copper ring
+    nouns: [ring, band]
+    adjectives: [copper, plain]
+    description: A plain copper band, the kind people have enchanted.
+    weight: 0.02
+    stats: { durability: 300 }
+    behaviours:
+      wearable: { slot: finger }
