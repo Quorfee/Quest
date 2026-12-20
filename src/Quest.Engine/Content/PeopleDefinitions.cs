@@ -165,6 +165,9 @@ public sealed record NpcDefinition : IDefinition
     /// <summary>What they think of places, people and the player (<c>player</c>), by id, -100 to 100.</summary>
     public IReadOnlyDictionary<string, double> Opinions { get; init; } = new Dictionary<string, double>();
 
+    /// <summary>Their family and friends among the other authored NPCs, by id: spouse, sibling, parent, child, friend, rival, enemy.</summary>
+    public IReadOnlyDictionary<string, string> Bonds { get; init; } = new Dictionary<string, string>();
+
     /// <summary>A world event their history is tied to, rather than one picked for them.</summary>
     public Id Event { get; init; }
 }

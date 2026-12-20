@@ -281,6 +281,8 @@ public sealed partial class PeopleService
             }
         }
 
+        Mingle(cause);
+
         foreach (var npc in left.Where(n => n.Property(ActivityProp) == "shelter@home").ToList())
         {
             output.Notice($"{npc.Name} pulls up a collar and hurries off to get out of the {Game.Weather.At(npc.Position!.Value).Name}.");

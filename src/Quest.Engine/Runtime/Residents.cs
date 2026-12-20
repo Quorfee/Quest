@@ -121,6 +121,7 @@ public sealed partial class PeopleService
             }
         }
 
+        Cluster(made, settlement.Name, cause);
         return made;
     }
 

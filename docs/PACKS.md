@@ -377,3 +377,21 @@ species:
 ```
 
 Asleep NPCs can't be talked to, and the player sees people come and go.
+
+## Relationships and social clusters
+
+People are bound to each other: households become spouses, siblings, parents and children, and
+neighbours with things in common (leanings, trade, culture) become friends, while those at odds
+become rivals or enemies. Authored NPCs can name their own bonds:
+
+```yaml
+npcs:
+  - id: oswy
+    bonds: { brannagh: sibling }   # spouse, sibling, parent, child, friend, rival, enemy
+```
+
+Bonds are facts both ways, and how warmly one person feels about another is the pairwise `regard`
+stat. Regard grows (or sours) hour by hour as people share a place, and serving someone their
+meal warms them to you. Attack someone and everyone who cares about them thinks less of you;
+kin who see it turn on you. When a quest role's holder is gone, their kin, then friends, are
+first in line to take it up.
