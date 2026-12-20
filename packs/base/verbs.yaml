@@ -45,6 +45,11 @@ verbs:
   - { id: flee, words: [flee, run away, escape, retreat], takes: optional, usage: "flee (from a fight)" }
   - { id: surrender, words: [surrender, yield, give up, beg for mercy], takes: none }
   - { id: spare, words: [spare, show mercy to, show mercy, let live], takes: optional, usage: "spare the bandit (who has yielded)", for: [person] }
+  - { id: sneak, words: [sneak, creep, crouch, tiptoe, skulk, stop sneaking, stand up, stand tall, walk normally], takes: none, quick: true }
+  - { id: picklock, words: [pick the lock on, pick the lock of, pick lock, lockpick, jimmy], takes: required, usage: "pick the lock on the chest", for: [lockable, door] }
+  - { id: steal, words: [steal, pickpocket, pinch, filch, nick], takes: required, usage: "steal the key from the miller (or pickpocket the miller)", for: [person] }
+  - { id: fine, words: [pay fine, pay the fine, pay my fine, pay bounty, pay the bounty], takes: none, usage: "pay fine (to a guard, when you're wanted)" }
+  - { id: jail, words: [submit, go to jail, turn myself in, hand myself in], takes: none }
   - { id: ask, words: [ask, question, quiz], takes: required, usage: "ask the miller about the cave" }
   - { id: talk, words: [talk to, talk, speak to, speak with, greet, hello, hail], takes: optional, for: [person] }
   - { id: say, words: [say, tell, shout, whisper, reply], takes: topic, usage: "say how's the harvest? (to whoever you're talking to)" }

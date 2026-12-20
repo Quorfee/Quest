@@ -21,6 +21,7 @@ public static class BuiltIns
         new SkillVerbs(),
         new EquipmentVerbs(),
         new CombatVerbs(),
+        new StealthVerbs(),
         new SaveVerbs(),
         new BehavioursModule(),
         new CombatModule(),
@@ -41,6 +42,7 @@ internal sealed class SystemsModule : IEngineModule
         registry.Register<ITurnSystem>(BuiltIns.Base("quests"), new QuestSystem());
         registry.Register<ITurnSystem>(BuiltIns.Base("radiant"), new RadiantSystem());
         registry.Register<ITurnSystem>(BuiltIns.Base("lock-up"), new LockUpSystem());
+        registry.Register<ITurnSystem>(BuiltIns.Base("law"), new LawSystem());
         registry.Register<ITurnSystem>(BuiltIns.Base("npc-life"), new NpcLifeSystem());
         registry.Register<IConditionHandler>(BuiltIns.Base("outdoors"), new OutdoorsCondition());
     }

@@ -75,7 +75,9 @@ internal class DiceRollCombat : ICombatHandler
             context.Say($"{Text.Capitalise(game.Items.Definite(weapon))} is no {StyleNoun[wanted]} weapon, but you make do.");
         }
 
-        var roll = random.Next(1, 21);
+        // A blow from hiding: the target never saw it coming.
+        var unseen = player && game.Stealth.IsSneaking(attacker) && !defender.Flag(Stealth.Aware) && !game.Stealth.Notices(defender, attacker);
+        var roll = unseen ? 20 : random.Next(1, 21);
         var attack = roll + stats.Bonus(attacker.Id, CoreStats.Strength) + (game.Skills.Level(attacker.Id, Melee) / 10) - penalty
             + (int)game.Perks.Bonus(attacker.Id, "melee-hit");
         var defence = 10 + stats.Bonus(defender.Id, CoreStats.Agility) + (game.Skills.Level(defender.Id, Evasion) / 10)
@@ -105,7 +107,13 @@ internal class DiceRollCombat : ICombatHandler
             ? rolled + game.Perks.Bonus(attacker.Id, "unarmed-damage")
             : rolled * (1 + game.Perks.Bonus(attacker.Id, "melee-damage"));
         var damage = Math.Max(1, (int)Math.Round(rolled * DamageScale));
-        if (roll == 20)
+        if (unseen)
+        {
+            damage *= 2 + (int)game.Perks.Bonus(attacker.Id, "sneak-attack");
+            game.Ledger.SetFlag(defender.Id, Stealth.Aware, true, cause);
+            context.Say($"{Text.Capitalise(game.Items.Definite(defender))} never sees you coming.");
+        }
+        else if (roll == 20)
         {
             damage *= 2;
         }
@@ -261,6 +269,12 @@ internal sealed class CombatSystem : ITurnSystem
         foreach (var creature in game.BeingsIn(place).Where(IsActiveFoe).ToList())
         {
             var context = new ActionContext(game, new Parsing.CommandFrame(BuiltIns.Base("hit"), "attack"), creature, output);
+            // A foe that hasn't noticed the sneaking player doesn't strike.
+            if (game.Stealth.IsSneaking(game.Player) && !creature.Flag(Stealth.Aware) && !game.Stealth.Notices(creature, game.Player))
+            {
+                continue;
+            }
+
             if (Morale.ShouldFlee(game, creature))
             {
                 Morale.Flee(game, creature, output, context.Cause($"{creature.Name} runs"));
@@ -308,6 +322,11 @@ internal sealed class CombatSystem : ITurnSystem
         if (game.Stats.Value(target.Id, CoreStats.Health) <= 0)
         {
             var cause = context.Cause($"{target.Name} falls");
+            if (context.Actor == game.Player && target.Kind == EntityKind.Npc && target.Flag(Stealth.Provoked))
+            {
+                game.Stealth.Crime("murder", target, cause);
+            }
+
             Defeat(game, target, context.Output, cause);
             if (context.Actor == game.Player)
             {

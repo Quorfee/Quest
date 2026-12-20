@@ -127,6 +127,7 @@ public sealed class GameSession
         Items = new ItemService(this);
         Doors = new DoorService(this);
         Equipment = new Equipment(this);
+        Stealth = new Stealth(this);
         People = new PeopleService(this);
         Conversation = new Conversation(this);
         Gossip = new Gossip(this);
@@ -263,6 +264,9 @@ public sealed class GameSession
 
     /// <summary>What people wear and wield, armour, and what worn things give their wearer.</summary>
     public Equipment Equipment { get; }
+
+    /// <summary>Sneaking, ownership, crime and the bounty on the player's head.</summary>
+    public Stealth Stealth { get; }
 
     public PeopleService People { get; }
 

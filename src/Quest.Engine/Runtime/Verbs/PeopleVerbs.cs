@@ -160,6 +160,8 @@ internal sealed class PeopleVerbs : IEngineModule
             c.Ledger.SetFlag(defender.Id, Props.Hostile, true, cause);
             if (defender.Kind == EntityKind.Npc)
             {
+                c.Ledger.SetFlag(defender.Id, Stealth.Provoked, true, cause);
+                game.Stealth.Crime("assault", defender, cause, victimSaw: !game.Stealth.IsSneaking(c.Actor) || game.Stealth.Notices(defender, c.Actor));
                 game.Gossip.Deed("attack", defender, cause, defender.Name);
                 foreach (var kin in game.People.Wronged(defender, 40, cause))
                 {

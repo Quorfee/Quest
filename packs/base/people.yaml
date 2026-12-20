@@ -106,8 +106,9 @@ occupations:
     stats: { wisdom: 1, peace: 1 }
   - id: guard
     name: guard
+    enforces: true
     doing: [leaning on a spear, watching the road, stamping their feet against the cold]
-    skills: { melee: 4, evasion: 2 }
+    skills: { melee: 4, evasion: 2, awareness: 4 }
     stats: { strength: 1, stamina: 1 }
     knowledge:
       - { topic: trouble, keywords: [trouble, bandits, danger, law, crime], says: "Keep your nose clean and you'll have no trouble from me. The roads are another matter after dark." }

@@ -171,6 +171,18 @@ items:
     behaviours:
       key: {}
 
+  - id: lockpicks
+    value: 15
+    sources: [town, city]
+    name: set of lockpicks
+    plural: sets of lockpicks
+    nouns: [lockpicks, picks, set]
+    adjectives: [thin, steel]
+    description: A roll of thin steel picks and a tension wrench. Owning them says something about you.
+    weight: 0.1
+    behaviours:
+      tool: { kinds: lockpick }
+
   # Containers
   - id: sack
     value: 4
