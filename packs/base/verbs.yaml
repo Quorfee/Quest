@@ -38,6 +38,7 @@ verbs:
   - { id: hit, words: [hit, attack, strike, stab, impale, whack, smite, slash, punch, kick, kill, fight, thrust, bash, club], takes: required, usage: "hit the wolf with the axe", for: [person, creature], with: with, with-for: [weapon] }
   - { id: ask, words: [ask, question, quiz], takes: required, usage: "ask the miller about the cave" }
   - { id: talk, words: [talk to, talk, speak to, speak with, greet, hello, hail], takes: optional, for: [person] }
+  - { id: say, words: [say, tell, shout, whisper, reply], takes: topic, usage: "say how's the harvest? (to whoever you're talking to)" }
   - { id: compliment, words: [compliment, flatter, praise], takes: required, usage: "compliment the innkeeper", for: [person] }
   - { id: insult, words: [insult, mock, taunt, abuse], takes: required, usage: "insult the guard", for: [person] }
   - { id: goodbye, words: [say goodbye to, say farewell to, goodbye, bye, farewell], takes: optional, for: [person] }

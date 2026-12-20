@@ -130,6 +130,7 @@ public sealed class GameViewModel : INotifyPropertyChanged
                 Story = story,
                 Seed = seed,
                 SaveDirectory = Path.Combine(_dataFolder, "saves", story),
+                AiDialogue = AiDialogueSettings.FromEnvironment(),
             });
         }
         catch (PackLoadException e)

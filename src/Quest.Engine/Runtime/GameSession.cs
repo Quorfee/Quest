@@ -32,6 +32,9 @@ public sealed record GameOptions
 
     /// <summary>The survival preset (peaceful, realistic, brutal...), or null for the story's default.</summary>
     public string? Survival { get; init; }
+
+    /// <summary>The optional AI dialogue plug-in's endpoint, or null for templates only.</summary>
+    public AiDialogueSettings? AiDialogue { get; init; }
 }
 
 /// <summary>
@@ -108,6 +111,7 @@ public sealed class GameSession
         Conversation = new Conversation(this);
         Gossip = new Gossip(this);
         Talk = new TalkMenu(this);
+        Ai = new AiDialogue(this);
         Scope = new ScopeBuilder(this);
         Light = new LightModel(this);
         Weather = new WeatherService(this);
@@ -136,8 +140,17 @@ public sealed class GameSession
         Ledger.Commit();
     }
 
-    public static GameSession Start(GameOptions options) =>
-        new(PackLoader.Load(options.Packs, options.Story), options.Seed, options.SaveDirectory, options.Survival);
+    public static GameSession Start(GameOptions options)
+    {
+        var game = new GameSession(PackLoader.Load(options.Packs, options.Story), options.Seed, options.SaveDirectory, options.Survival);
+        if (options.AiDialogue is { } ai)
+        {
+            game.Ai.Provider = new OpenAiCompatibleProvider(ai);
+            game.Ai.Timeout = ai.Timeout;
+        }
+
+        return game;
+    }
 
     /// <summary>The survival preset in play, chosen at the start and kept in the save.</summary>
     public SurvivalDefinition? Survival =>
@@ -224,6 +237,9 @@ public sealed class GameSession
 
     /// <summary>"Talk to X": the generated menu of things to say.</summary>
     public TalkMenu Talk { get; }
+
+    /// <summary>The optional AI dialogue plug-in; off unless a front end gives it a provider.</summary>
+    public AiDialogue Ai { get; }
 
     public ScopeBuilder Scope { get; }
 
@@ -332,7 +348,7 @@ public sealed class GameSession
 
             if (menu[choice - 1].Command is not { } command)
             {
-                output.Notice("Say what you want: ASK them ABOUT something, or GIVE them something.");
+                output.Notice("Say what you want: SAY something (\"say how's the harvest?\"), ASK them ABOUT something, or GIVE them something.");
                 return output;
             }
 

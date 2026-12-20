@@ -120,8 +120,12 @@ public sealed class Conversation(GameSession game)
             .FirstOrDefault();
     }
 
+    /// <summary>Who the player last spoke to, so "say ..." goes to them.</summary>
+    public EntityId LastPartner { get; internal set; }
+
     public void Ask(ActionContext c, Entity npc, string topic)
     {
+        LastPartner = npc.Id;
         var knowledge = Find(npc, topic);
         string line;
         if (knowledge is null)
@@ -150,6 +154,7 @@ public sealed class Conversation(GameSession game)
 
     public void Greet(ActionContext c, Entity npc)
     {
+        LastPartner = npc.Id;
         var culture = game.People.CultureOf(npc);
         var regard = game.People.RegardFor(npc, c.Actor);
         var met = game.Gossip.Meetings(npc);

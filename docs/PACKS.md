@@ -441,3 +441,16 @@ Packs can reword any line with phrases: `talk-drink`, `talk-food`, `talk-news`, 
 `reply-broke`, `reply-none`, `reply-flatter`, `reply-insult` (or with `-brave`, `-timid` or
 `-sceptical`) for what they answer. The `nod` phrase is what an old guard says, rarely and once a
 game, about the end of their wandering days.
+
+## Optional AI dialogue
+
+Players can switch on richer conversation with any OpenAI-compatible chat endpoint, hosted or
+local (bring your own key or model). In the command line: `quest --ai http://localhost:11434/v1
+--ai-model llama3`, with any key in `QUEST_AI_KEY`; every front end also reads
+`QUEST_AI_ENDPOINT`, `QUEST_AI_MODEL` and `QUEST_AI_KEY`. Keys are never saved in a game.
+
+`say ...` (or "Something else..." on the talk menu) speaks freely to whoever you are talking to.
+The model is given only the NPC's facts, history, knowledge, news, bonds, mood and leanings, and
+its reply is checked: no promises or gifts, nothing too long, and no names it wasn't given. Packs
+need do nothing. If the reply breaks a rule, or the endpoint is slow or offline, the templates
+answer instead, and without the plug-in `say` finds the nearest topic, as `ask` does.

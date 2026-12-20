@@ -76,6 +76,14 @@ try
         Seed = options.Seed,
         SaveDirectory = options.SaveDirectory ?? Launcher.DefaultSaves(story),
         Survival = options.Survival,
+        AiDialogue = options.AiEndpoint is { } endpoint
+            ? new AiDialogueSettings
+            {
+                Endpoint = endpoint,
+                Model = options.AiModel ?? Environment.GetEnvironmentVariable("QUEST_AI_MODEL") ?? "gpt-4o-mini",
+                ApiKey = Environment.GetEnvironmentVariable("QUEST_AI_KEY"),
+            }
+            : AiDialogueSettings.FromEnvironment(),
     });
 }
 catch (PackLoadException e)
