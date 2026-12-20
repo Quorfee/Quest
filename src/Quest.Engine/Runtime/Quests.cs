@@ -65,6 +65,11 @@ internal sealed class QuestSystem : ITurnSystem
             output.Say(text);
         }
 
+        if (stage.Points > 0 && stage.Text is not null)
+        {
+            game.Gossip.Deed("deed", game.Player, cause, string.Empty, quest.Name);
+        }
+
         if (stage.Points > 0)
         {
             game.AddScore(stage.Points, output, cause.Text);

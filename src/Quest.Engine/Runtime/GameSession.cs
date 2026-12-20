@@ -105,6 +105,7 @@ public sealed class GameSession
         Doors = new DoorService(this);
         People = new PeopleService(this);
         Conversation = new Conversation(this);
+        Gossip = new Gossip(this);
         Scope = new ScopeBuilder(this);
         Light = new LightModel(this);
         Weather = new WeatherService(this);
@@ -215,6 +216,9 @@ public sealed class GameSession
     public PeopleService People { get; }
 
     public Conversation Conversation { get; }
+
+    /// <summary>News and rumours: what NPCs have seen the player do, and how it spreads.</summary>
+    public Gossip Gossip { get; }
 
     public ScopeBuilder Scope { get; }
 

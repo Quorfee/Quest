@@ -282,6 +282,7 @@ public sealed partial class PeopleService
         }
 
         Mingle(cause);
+        Game.Gossip.Spread(cause);
 
         foreach (var npc in left.Where(n => n.Property(ActivityProp) == "shelter@home").ToList())
         {

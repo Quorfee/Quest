@@ -395,3 +395,26 @@ stat. Regard grows (or sours) hour by hour as people share a place, and serving 
 meal warms them to you. Attack someone and everyone who cares about them thinks less of you;
 kin who see it turn on you. When a quest role's holder is gone, their kin, then friends, are
 first in line to take it up.
+
+## News, rumours and memory
+
+What NPCs see the player do becomes news they hold, with a source and the day they heard it:
+an attack, a kill, a death, a gift, a quest stage reached, and money the player owes them
+(a creditor's `owed` stat towards the player). News spreads hour by hour between people who share
+a place, more readily from the chatty and between friends, and changes what each listener thinks
+of the player. The further it travels the taller it grows. A pack can reword each kind with
+phrases whose `use` is `rumour-<kind>` (`attack`, `kill`, `death`, `kindness`, `debt`, `deed`):
+the first variant is first-hand, the next is heard once removed, and the last is tall tales.
+`{who}`, `{what}`, `{where}` and `{amount}` are filled in.
+
+```yaml
+phrases:
+  - id: rumour-kill
+    use: rumour-kill
+    variants: ["I saw you finish off {what}.", "You killed {what} out by {where}, I hear.", "They say you killed {what} with your bare hands."]
+```
+
+NPCs remember meeting the player: a second greeting is "Back again?", a fond one "Hello, my
+friend!", a cold one "Ah, you again..." (phrases `greeting-again`, `greeting-warm`,
+`greeting-cold`), and they bring up what they have heard of the player once. "Ask X about the
+news" gets the freshest thing they know.

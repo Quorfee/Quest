@@ -23,6 +23,9 @@ public sealed class Conversation(GameSession game)
     {
         ["opener"] = ["{says}"],
         ["again"] = ["As I said, {says}", "I told you already. {says}", "Like I said: {says}"],
+        ["greeting-again"] = ["Back again?", "Oh, it's you.", "Hello again."],
+        ["greeting-warm"] = ["Hello, my friend!", "There you are! Good to see you.", "Well, if it isn't my favourite traveller."],
+        ["greeting-cold"] = ["Ah, you again...", "What do you want now?", "You've a nerve, showing your face."],
         ["unknown"] = ["I can't tell you anything about {topic}.", "{topic}? No idea, I'm afraid.", "Never heard of it."],
     };
 
@@ -61,6 +64,15 @@ public sealed class Conversation(GameSession game)
             Topic = "self",
             Keywords = ["yourself", "you", "your life", "self", "name", npc.Name.ToLowerInvariant(), "work", "job", title ?? "work"],
             Says = $"I'm {npc.Name}{(title is null ? string.Empty : $", the {title} hereabouts")}.{(history is null ? string.Empty : " " + history)}",
+        });
+
+        // News: the freshest thing they've seen or heard.
+        var news = game.Gossip.Known(npc).FirstOrDefault();
+        knowledge.Add(new KnowledgeDefinition
+        {
+            Topic = "news",
+            Keywords = ["news", "rumour", "rumours", "gossip", "going on", "happening", "new"],
+            Says = news is null ? "Nothing much happens round here." : game.Gossip.Tell(news),
         });
 
         // Their neighbours: the folk living round about, not everyone on the island.
@@ -139,14 +151,29 @@ public sealed class Conversation(GameSession game)
     public void Greet(ActionContext c, Entity npc)
     {
         var culture = game.People.CultureOf(npc);
-        var greeting = culture is null ? "Good day." : Pick(npc, "greeting", culture.Greetings);
+        var regard = game.People.RegardFor(npc, c.Actor);
+        var met = game.Gossip.Meetings(npc);
+        game.Gossip.Met(npc, c.Cause($"you talk to {npc.Name}"));
+        var greeting = regard <= -20 ? Phrase(npc, "greeting-cold")
+            : met == 0 ? (culture is null ? "Good day." : Pick(npc, "greeting", culture.Greetings))
+            : regard >= 30 ? Phrase(npc, "greeting-warm")
+            : Phrase(npc, "greeting-again");
+
+        // They bring up what they've seen or heard of you, once.
+        var told = (npc.Property(ToldProp)?.Split(',') ?? []).ToHashSet();
+        if (game.Gossip.Known(npc).FirstOrDefault(r => r.Subject == c.Actor || r.Args.Count > 0) is { } heard && told.Add($"heard-{heard.Kind}-{heard.Subject.Id.Value}-{heard.Day}"))
+        {
+            greeting += " " + game.Gossip.Tell(heard);
+            c.Ledger.SetProperty(npc.Id, ToldProp, string.Join(',', told.Order(StringComparer.Ordinal)), c.Cause($"{npc.Name} brings it up"));
+        }
         var topics = KnowledgeOf(npc)
-            .Where(k => !k.Topic.StartsWith("person-", StringComparison.Ordinal) && !k.Topic.StartsWith("place-", StringComparison.Ordinal) && k.Topic != "self")
+            .Where(k => !k.Topic.StartsWith("person-", StringComparison.Ordinal) && !k.Topic.StartsWith("place-", StringComparison.Ordinal) && !k.Topic.StartsWith("event-", StringComparison.Ordinal) && k.Topic is not ("self" or "news"))
             .Select(k => k.Keywords.Count > 0 ? k.Keywords[0] : k.Topic)
             .Take(3)
             .ToList();
         var hint = topics.Count == 0 || game.People.Leans(npc, "terse") ? string.Empty : $" Folk ask me about {Text.List(topics)}, mostly.";
-        c.Say($"{npc.Name} says, “{greeting} I'm {npc.Name}.{hint}”");
+        var name = met == 0 ? $" I'm {npc.Name}." : string.Empty;
+        c.Say($"{npc.Name} says, “{greeting}{name}{(met == 0 ? hint : string.Empty)}”");
     }
 
     /// <summary>A short remark in passing about the weather, if they have one, kept separate from real conversation.</summary>
