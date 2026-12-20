@@ -25,6 +25,9 @@ public static class Props
 
     /// <summary>An item's durability when new, so condition can be read against it.</summary>
     public static readonly Id NewDurability = Id.Of("base", "new-durability");
+
+    /// <summary>An item's own weight, when it differs from its template's (crafted from heavier parts).</summary>
+    public static readonly Id Weight = Id.Of("base", "weight");
 }
 
 /// <summary>Items: their definitions, names, weights, behaviours and where they are.</summary>
@@ -146,7 +149,10 @@ public sealed class ItemService(GameSession game)
         IsContainer(item) && (Parameters(item, "container").GetValueOrDefault("openable") != "true" || item.Flag(Props.Open));
 
     public double Weight(Entity item) =>
-        (Definition(item)?.Weight ?? 0) + Contents(item).Sum(Weight);
+        (double.TryParse(item.Property(Props.Weight), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var own)
+            ? own
+            : Definition(item)?.Weight ?? 0)
+        + Contents(item).Sum(Weight);
 
     /// <summary>Kilograms carried, coins included.</summary>
     public double Load(Entity holder) =>
@@ -228,6 +234,39 @@ public sealed class ItemService(GameSession game)
 
     /// <summary>"a lamp, some bread and a rope".</summary>
     public string List(IEnumerable<Entity> items) => Text.List(Describe(items));
+
+    /// <summary>
+    /// Finishes a crafted item: its stats scaled by how well it was made, and its own weight when the
+    /// recipe says it inherits from its ingredients.
+    /// </summary>
+    public void Finish(Entity item, double quality, double? weight, Cause cause)
+    {
+        if (weight is { } w && w > 0)
+        {
+            game.Ledger.SetProperty(item.Id, Props.Weight, Math.Round(w, 3).ToString(System.Globalization.CultureInfo.InvariantCulture), cause);
+        }
+
+        if (Math.Abs(quality - 1) < 0.001 || Definition(item) is not { } definition)
+        {
+            return;
+        }
+
+        foreach (var name in definition.Stats.Keys)
+        {
+            var stat = Id.Qualify(name, "base");
+            if (!game.Stats.Catalogue.Contains(stat))
+            {
+                continue;
+            }
+
+            var made = game.Stats.Catalogue[stat].Clamp(Math.Round(game.Stats.Value(item.Id, stat) * quality));
+            game.Ledger.SetBase(item.Id, stat, made, cause);
+            if (stat == CoreStats.Durability)
+            {
+                game.Ledger.SetProperty(item.Id, Props.NewDurability, made.ToString(System.Globalization.CultureInfo.InvariantCulture), cause);
+            }
+        }
+    }
 
     /// <summary>True for items that wear out: they have a durability when new.</summary>
     public bool Wears(Entity item) => NewDurability(item) > 0;

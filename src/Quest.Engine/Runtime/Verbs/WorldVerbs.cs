@@ -13,7 +13,6 @@ internal sealed class WorldVerbs : IEngineModule
     private static readonly Id Digging = BuiltIns.Base("digging");
     private static readonly Id Building = BuiltIns.Base("building");
     private static readonly Id Woodcraft = BuiltIns.Base("woodcraft");
-    private static readonly Id Crafting = BuiltIns.Base("crafting");
     private static readonly Id Wood = BuiltIns.Base("wood");
     private static readonly Id Leaves = BuiltIns.Base("leaves");
     private static readonly Id Air = MaterialPalette.Air;
@@ -26,32 +25,33 @@ internal sealed class WorldVerbs : IEngineModule
         registry.Register<IVerbHandler>(BuiltIns.Base("gather"), new Verb(Gather));
         registry.Register<IVerbHandler>(BuiltIns.Base("make"), new Verb(Make));
         registry.Register<IVerbHandler>(BuiltIns.Base("repair"), new Verb(Repair));
+        registry.Register<IVerbHandler>(BuiltIns.Base("recipes"), new Verb(Recipes));
     }
 
     /// <summary>A carried item that is a tool of the given kind ("pick", "axe").</summary>
-    internal static Entity? ToolOfKind(ActionContext c, string kind) =>
-        c.Game.Items.AllCarried(c.Actor).FirstOrDefault(i => !c.Game.Items.IsBroken(i) &&
-            c.Game.Items.Parameters(i, "tool").GetValueOrDefault("kinds", string.Empty)
-                .Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Contains(kind));
+    internal static Entity? ToolOfKind(ActionContext c, string kind, int minTier = 0) => Crafting.Tool(c.Game, c.Actor, kind, minTier);
 
     /// <summary>Puts new things in the actor's hands, or at their feet if they can't carry more.</summary>
-    internal static void Receive(ActionContext c, Id template, int count, string why, out int dropped)
+    internal static List<Entity> Receive(ActionContext c, Id template, int count, string why, out int dropped)
     {
         var game = c.Game;
+        var made = new List<Entity>();
         dropped = 0;
         for (var i = 0; i < count; i++)
         {
             var definition = game.Content.Get<ItemDefinition>(template);
             if (game.Items.Load(c.Actor) + definition.Weight > game.Items.CarryLimit(c.Actor))
             {
-                game.Items.Spawn(template, c.Cause(why), position: c.Actor.Position);
+                made.Add(game.Items.Spawn(template, c.Cause(why), position: c.Actor.Position));
                 dropped++;
             }
             else
             {
-                game.Items.Spawn(template, c.Cause(why), c.Actor.Id);
+                made.Add(game.Items.Spawn(template, c.Cause(why), c.Actor.Id));
             }
         }
+
+        return made;
     }
 
     private static void Dig(ActionContext c)
@@ -80,7 +80,13 @@ internal sealed class WorldVerbs : IEngineModule
             return;
         }
 
-        var shovel = (material.Tool is { } kind ? ToolOfKind(c, kind) : null) ?? ToolOfKind(c, "shovel") ?? ToolOfKind(c, "pick");
+        if (material.Tool is { } better && ToolOfKind(c, better, material.ToolTier) is null)
+        {
+            c.Fail($"Your {better} just skids off the {material.Name}. You'd need a better one.");
+            return;
+        }
+
+        var shovel = (material.Tool is { } kind ? ToolOfKind(c, kind, material.ToolTier) : null) ?? ToolOfKind(c, "shovel") ?? ToolOfKind(c, "pick");
         var skill = game.Skills.Level(c.Actor.Id, Digging);
         var minutes = materials.Sum(m => m.Hardness) * 5 * (shovel is null && material.Tool is null ? 2 : 1)
             / (1 + (skill / 50.0)) / (shovel is null ? 1 : game.Items.Performance(shovel));
@@ -345,12 +351,36 @@ internal sealed class WorldVerbs : IEngineModule
             var record = placeEntity.Property(key)?.Split('/');
             var taken = record is [var d, var n] && d == day ? int.Parse(n, CultureInfo.InvariantCulture) : 0;
             var count = Math.Min(perDay - taken, int.Parse(parameters.GetValueOrDefault("count", "2"), CultureInfo.InvariantCulture));
+
+            // Finite yields: a place gives 'total' in all before it is spent, regrowing after 'regrow-days' if set.
+            var totalKey = Id.Of("base", $"spent-{item.Id.Namespace}-{item.Id.Name}");
+            var total = int.TryParse(parameters.GetValueOrDefault("total"), out var t) ? t : 0;
+            var lifetime = 0;
+            if (total > 0)
+            {
+                var spent = placeEntity.Property(totalKey)?.Split('/');
+                lifetime = spent is [var sofar, ..] ? int.Parse(sofar, CultureInfo.InvariantCulture) : 0;
+                if (lifetime >= total && spent is [_, var since]
+                    && int.TryParse(parameters.GetValueOrDefault("regrow-days"), out var regrow)
+                    && game.Clock.Now.Day - int.Parse(since, CultureInfo.InvariantCulture) >= regrow)
+                {
+                    lifetime = 0;
+                }
+
+                count = Math.Min(count, total - lifetime);
+            }
+
             if (count <= 0)
             {
                 continue;
             }
 
             c.Ledger.SetProperty(placeEntity.Id, key, $"{day}/{taken + count}", c.Cause("gathering"));
+            if (total > 0)
+            {
+                lifetime += count;
+                c.Ledger.SetProperty(placeEntity.Id, totalKey, lifetime >= total ? $"{lifetime}/{day}" : $"{lifetime}", c.Cause("gathering"));
+            }
             found.Add((item, count));
         }
 
@@ -442,10 +472,10 @@ internal sealed class WorldVerbs : IEngineModule
             c.Ledger.Despawn(used.Id, cause);
         }
 
-        var level = game.Skills.Level(c.Actor.Id, Crafting);
+        var level = game.Skills.Level(c.Actor.Id, Crafting.Skill);
         var restores = double.TryParse(parameters.GetValueOrDefault("restores"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var r) ? r : 50;
         game.Items.Repair(item, restores * (1 + (level / 50.0)), cause);
-        game.Skills.Practise(c.Actor.Id, Crafting, cause: cause);
+        game.Skills.Practise(c.Actor.Id, Crafting.Skill, cause: cause);
         c.Elapsed = TimeSpan.FromMinutes(15);
         c.Say(game.Items.Condition(item) >= 1
             ? $"You mend {name}. It's as good as new."
@@ -462,7 +492,7 @@ internal sealed class WorldVerbs : IEngineModule
         }
 
         var words = phrase.Items.SelectMany(i => i.Adjectives.Append(i.Head)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var recipes = game.Content.Recipes.Values
+        var recipes = Crafting.Known(game, c.Actor)
             .Where(r => words.Contains(r.Id.Name) || (game.Content.Items.GetValueOrDefault(r.Makes) is { } made
                 && made.Nouns.Append(made.Name.Split(' ')[^1]).Any(words.Contains)))
             .ToList();
@@ -474,8 +504,16 @@ internal sealed class WorldVerbs : IEngineModule
 
         // Prefer a recipe you have everything for.
         var carried = game.Items.AllCarried(c.Actor).ToList();
-        var recipe = recipes.FirstOrDefault(r => Missing(game, r, carried).Count == 0) ?? recipes[0];
-        var missing = Missing(game, recipe, carried);
+        var recipe = recipes.FirstOrDefault(r => Crafting.Missing(game, c.Actor, r, carried).Count == 0) ?? recipes[0];
+        var skill = recipe.Skill.IsEmpty ? Crafting.Skill : recipe.Skill;
+        var level = game.Skills.Level(c.Actor.Id, skill);
+        if (level < recipe.MinSkill)
+        {
+            c.Fail($"That's beyond you for now. You'd need more practice at {game.Content.Skills.GetValueOrDefault(skill)?.Name ?? skill.Name}.");
+            return;
+        }
+
+        var missing = Crafting.Missing(game, c.Actor, recipe, carried);
         if (missing.Count > 0)
         {
             c.Fail($"To make that you'd need {Text.List(missing)}.");
@@ -483,46 +521,61 @@ internal sealed class WorldVerbs : IEngineModule
         }
 
         var cause = c.Cause($"you make {phrase.Text}");
+        var used = new List<Entity>();
         foreach (var (name, count) in recipe.Needs)
         {
             var template = Id.Qualify(name, recipe.Id.Namespace);
-            foreach (var used in carried.Where(i => game.Content.IsA<ItemDefinition>(i.Template, template)).Take(count).ToList())
-            {
-                c.Ledger.Despawn(used.Id, cause);
-            }
+            used.AddRange(carried.Where(i => game.Content.IsA<ItemDefinition>(i.Template, template)).Take(count));
+        }
+
+        // What the ingredients bring to the product, read before they are used up.
+        var weight = used.Sum(game.Items.Weight) * recipe.WeightFactor / recipe.Count;
+        var condition = used.Count == 0 ? 1 : used.Average(game.Items.Condition);
+        foreach (var item in used)
+        {
+            c.Ledger.Despawn(item.Id, cause);
         }
 
         var product = game.Content.Get<ItemDefinition>(recipe.Makes);
-        Receive(c, recipe.Makes, recipe.Count, "something you made", out var dropped);
-        var skill = recipe.Skill.IsEmpty ? Crafting : recipe.Skill;
-        var level = game.Skills.Level(c.Actor.Id, skill);
+        var made = Receive(c, recipe.Makes, recipe.Count, "something you made", out var dropped);
+        var quality = Crafting.Quality(level, recipe.MinSkill) * (recipe.Inherit ? 0.5 + (0.5 * condition) : 1);
+        foreach (var item in made)
+        {
+            game.Items.Finish(item, quality, recipe.Inherit ? weight : null, cause);
+        }
+
+        if (recipe.Tool is { } tool && ToolOfKind(c, tool, recipe.ToolTier) is { } usedTool && game.Items.Wear(usedTool, 1, cause))
+        {
+            c.Say($"{Text.Capitalise(game.Items.Definite(usedTool))} breaks.");
+        }
+
         game.Skills.Practise(c.Actor.Id, skill, cause: cause);
         c.Elapsed = TimeSpan.FromMinutes(Math.Max(1, recipe.Minutes / (1 + (level / 50.0))));
         var what = ItemService.Counted(product, recipe.Count);
-        c.Say(dropped > 0 ? $"You make {what}, and set it down as you can't carry any more." : $"You make {what}.");
+        var how = product.Stats.Count == 0 ? string.Empty
+            : quality switch { >= 1.1 => " It's fine work.", < 0.85 => " It's rough, but it'll do.", _ => string.Empty };
+        c.Say(dropped > 0 ? $"You make {what}, and set it down as you can't carry any more.{how}" : $"You make {what}.{how}");
     }
 
-    private static List<string> Missing(GameSession game, RecipeDefinition recipe, List<Entity> carried)
+    /// <summary>Lists what you know how to make, and whether you could make it here and now.</summary>
+    private static void Recipes(ActionContext c)
     {
-        var missing = new List<string>();
-        foreach (var (name, count) in recipe.Needs)
-        {
-            var template = Id.Qualify(name, recipe.Id.Namespace);
-            var have = carried.Count(i => game.Content.IsA<ItemDefinition>(i.Template, template));
-            if (have < count)
+        var game = c.Game;
+        var carried = game.Items.AllCarried(c.Actor).ToList();
+        var lines = Crafting.Known(game, c.Actor)
+            .Where(r => game.Content.Items.ContainsKey(r.Makes))
+            .OrderBy(r => game.Content.Items[r.Makes].Name, StringComparer.Ordinal)
+            .Select(r =>
             {
-                var item = game.Content.Find<ItemDefinition>(template);
-                var label = item?.Name ?? name;
-                missing.Add(item is null ? $"{count - have} {label}" : ItemService.Counted(item, count - have));
-            }
-        }
-
-        if (recipe.Tool is { } tool && !carried.Any(i => game.Items.Parameters(i, "tool").GetValueOrDefault("kinds", string.Empty).Split(' ', ',').Contains(tool)))
-        {
-            missing.Add($"{Text.Article(tool)} {tool}");
-        }
-
-        return missing;
+                var name = game.Content.Items[r.Makes].Name;
+                var missing = Crafting.Missing(game, c.Actor, r, carried);
+                var level = game.Skills.Level(c.Actor.Id, r.Skill.IsEmpty ? Crafting.Skill : r.Skill);
+                return level < r.MinSkill ? $"{name} (needs more skill)"
+                    : missing.Count == 0 ? $"{name} (ready)"
+                    : $"{name} (needs {Text.List(missing)})";
+            })
+            .ToList();
+        c.Say(lines.Count == 0 ? "You don't know how to make anything yet." : "You know how to make: " + string.Join("; ", lines) + ".");
     }
 
     private static bool Available(GameSession game, Place place, BlockPos standing, IReadOnlyDictionary<string, string> parameters)

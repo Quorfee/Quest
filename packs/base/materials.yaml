@@ -3,7 +3,8 @@ materials:
   - { id: air, name: air, solid: false, diggable: false }
   - { id: water, name: water, solid: false, liquid: true, diggable: false, adjectives: [cold, dark] }
   - { id: bedrock, name: bedrock, diggable: false, adjectives: [black, unyielding] }
-  - { id: stone, name: stone, hardness: 6, tool: pick, yields: stone, adjectives: [grey, rough] }
+  - { id: stone, name: stone, hardness: 6, tool: pick, tool-tier: 1, yields: stone, adjectives: [grey, rough] }
+  - { id: iron-ore, name: iron-stained rock, hardness: 8, tool: pick, tool-tier: 2, yields: iron-ore, adjectives: [rust-streaked] }
   - { id: earth, name: earth, hardness: 2, yields: earth, adjectives: [brown, damp] }
   - { id: grass, name: turf, hardness: 2, yields: earth, adjectives: [green] }
   - { id: sand, name: sand, hardness: 1, yields: sand, adjectives: [pale] }

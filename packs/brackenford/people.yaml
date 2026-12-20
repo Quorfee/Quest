@@ -31,6 +31,7 @@ occupations:
     doing: [hammering a bent hinge straight, working the bellows]
     knowledge:
       - { topic: tools, keywords: [tools, pick, shovel, iron], says: "There's a pick and a spade by the door. Take them if you've a use for them; bring them back after." }
+      - { topic: smithing, keywords: [smithing, smith, forge, anvil, knife, axe, craft], says: "Ore and charcoal in the forge for a bar; bar on the anvil and the hammer does the rest. Draw the edge out thin and quench it quick. You'll get the feel.", sets: base:knows-smithing }
 
 npcs:
   - id: brannagh
