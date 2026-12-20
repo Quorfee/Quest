@@ -68,6 +68,7 @@ npcs:
     pronoun: he
     description: A lean, stooped man, grey with flour from his eyebrows down.
     leanings: { terse: 1, timid: 1 }
+    bonds: { brannagh: sibling }
     knowledge:
       - { topic: wood, keywords: [wood, trees, hollin, axe], says: "Hollin Wood's east of the river. Borrow the axe if you want timber, but stay out of it after dark." }
   - id: tamsin

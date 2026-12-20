@@ -96,10 +96,27 @@ public sealed partial class PeopleService
 
     partial void PopulateCore(Cause cause)
     {
+        var cast = new List<Entity>();
         foreach (var definition in Game.Content.Npcs.Values.OrderBy(n => n.Id))
         {
-            Generate(definition, cause);
+            cast.Add(Generate(definition, cause));
         }
+
+        // The authored cast's own bonds, then the rest of their social web.
+        foreach (var npc in cast)
+        {
+            var definition = DefinitionOf(npc)!;
+            foreach (var (other, bond) in definition.Bonds.OrderBy(b => b.Key, StringComparer.Ordinal))
+            {
+                var id = Id.Qualify(other, definition.Id.Namespace).ToString();
+                if (cast.FirstOrDefault(c => c.Property(NpcDefinitionProp) == id) is { } them && BondBetween(npc, them) is null)
+                {
+                    Bind(npc, them, bond, cause);
+                }
+            }
+        }
+
+        Cluster(cast, "cast", cause);
 
         foreach (var creature in Game.Content.Creatures.Values.OrderBy(c => c.Id))
         {

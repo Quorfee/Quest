@@ -72,7 +72,7 @@ public sealed class Conversation(GameSession game)
             {
                 Topic = $"person-{other.Id.Value}",
                 Keywords = [other.Name.ToLowerInvariant(), .. otherTitle is null ? Array.Empty<string>() : [otherTitle]],
-                Says = $"{other.Name}? {Pronoun(other)} the {otherTitle ?? "neighbour"}{(home is null ? string.Empty : $"; you'll find {Object(other)} at {home.Name}")}.",
+                Says = $"{other.Name}? {Pronoun(other)} {Relation(npc, other, otherTitle)}{(home is null ? string.Empty : $"; you'll find {Object(other)} at {home.Name}")}.",
             });
         }
 
@@ -183,6 +183,17 @@ public sealed class Conversation(GameSession game)
         _lastUsed[chosen] = _uses;
         _lastUsed[$"{npc.Id.Value}|{chosen}"] = _uses;
         return chosen;
+    }
+
+    /// <summary>"my brother, the smith" or "the smith"; rivals and enemies say it through their teeth.</summary>
+    private string Relation(Entity npc, Entity other, string? title)
+    {
+        var job = $"the {title ?? "neighbour"}";
+        return game.People.CallsThem(npc, other) is { } calls
+            ? (game.People.BondBetween(npc, other) is PeopleService.Bonds.Rival or PeopleService.Bonds.Enemy
+                ? $"{job}, and no friend of mine"
+                : $"{calls}, {job}")
+            : job;
     }
 
     /// <summary>Close enough to be neighbours: within a long walk of each other.</summary>

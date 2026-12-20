@@ -93,7 +93,15 @@ internal sealed class PeopleVerbs : IEngineModule
         if (!defender.Flag(Props.Hostile))
         {
             // Unprovoked: they fight back, and the village will remember.
-            c.Ledger.SetFlag(defender.Id, Props.Hostile, true, c.Cause($"you attack {defender.Name}"));
+            var cause = c.Cause($"you attack {defender.Name}");
+            c.Ledger.SetFlag(defender.Id, Props.Hostile, true, cause);
+            if (defender.Kind == EntityKind.Npc)
+            {
+                foreach (var kin in game.People.Wronged(defender, 40, cause))
+                {
+                    c.Say($"{kin.Name} rounds on you: “Get away from {game.People.CallsThem(kin, defender) ?? defender.Name}!”");
+                }
+            }
         }
 
         CombatSystem.Handler(game).Attack(c, c.Actor, defender, weapon);
