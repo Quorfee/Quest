@@ -251,3 +251,27 @@ player can walk back there with `go to`.
 Coins are stats of kind `coin`; each coin's `worth` is its value in the smallest coin, so the
 engine can make change. A story's `purse` setting (`purse: "3 silver, 10 copper"`) is what the
 player starts with, and `ferry-fare` is what a ferryman charges to cross a lake on foot.
+
+## Verbs on touch screens (chips)
+
+The phone app builds commands from chips instead of typing, and every chip is a command the parser
+reads like typed text. Which verbs show for what comes from `verbs.yaml`, so a pack's own verbs get
+chips without any front-end change:
+
+```yaml
+- { id: look, words: [look, l], takes: none, quick: true }        # a chip of its own
+- { id: eat, words: [eat, munch], takes: required, for: [edible] } # offered for edible things
+- { id: unlock, words: [unlock], takes: required, for: [lockable, door], with: with, with-for: [key] }
+```
+
+- `quick: true` puts the verb on the top row (look, inventory, wait). `continue` and `fares` only
+  show when there's a journey to continue or transport where you stand.
+- `for` lists tags. A verb is offered for a thing that has any of them. The tags are `any`, `carried`,
+  `here`, `takeable`, `worn`, `person`, `creature`, `feature`, `lit`, `unlit`, `open`, `shut`, and every
+  item behaviour the thing has (`edible`, `door`, `container`, `weapon`...).
+- `with` and `with-for` ask for a second thing: "unlock the door" then "with the iron key". Only
+  things with a `with-for` tag are offered.
+- The chip is labelled with the verb's first word, so put the plainest word first.
+
+Tapping a person also shows topic tiles: what their pack knowledge covers first, then themselves,
+then the people and places they know.

@@ -14,9 +14,12 @@ dotnet test --solution Quest.slnx
 | --- | --- |
 | `src/Quest.Engine` | The UI-free engine library: world simulation, parser, describer, Quest pack loading |
 | `src/Quest.Cli` | The command-line front end, 1980s style |
+| `src/Quest.App` | What the graphical front ends share: the game view model and the touch layout |
 | `src/Quest.Desktop` | The Avalonia desktop front end |
+| `src/Quest.Android` | The Android app (needs `dotnet workload install android` and an Android SDK; not in the solution) |
 | `tests/Quest.Engine.Tests` | xUnit tests, including transcript tests that play scripted commands |
 | `tests/Quest.Cli.Tests` | Tests for the command-line front end |
+| `tests/Quest.App.Tests` | Tests for the shared front-end model: chips, topic tiles, suspend and resume |
 | `packs/base` | The base pack every story builds on: stats, materials, items, verbs, weather |
 | `packs/brackenford` | The sample story: a village where the road crosses a river |
 
@@ -29,6 +32,15 @@ dotnet run --project src/Quest.Cli
 That plays the only installed story, Brackenford. `--help` lists the options: `--plain` turns off
 colour for screen readers and logs, `--seed` picks another world, and `--script file.txt` plays a
 list of commands. Type HELP in the game for the verbs.
+
+`dotnet run --project src/Quest.Desktop` opens the desktop window. Add `-- --touch` to try the phone
+layout (chips, topic tiles, text size) in a phone-sized window, and resize it to try other screens.
+To build the Android app:
+
+```sh
+dotnet workload install android
+dotnet build src/Quest.Android -c Release -p:AndroidSdkDirectory=<your Android SDK>
+```
 
 ## Transcript tests
 

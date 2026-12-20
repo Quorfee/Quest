@@ -150,6 +150,22 @@ public sealed record VerbDefinition : IDefinition
 
     /// <summary>A hint shown when the player's command is not understood.</summary>
     public string? Usage { get; init; }
+
+    /// <summary>Shown as a chip of its own on touch screens: look, inventory, wait.</summary>
+    public bool Quick { get; init; }
+
+    /// <summary>
+    /// The things it is offered for as a chip, by tag: <c>any</c>, <c>carried</c>, <c>here</c>,
+    /// <c>takeable</c>, <c>worn</c>, <c>person</c>, <c>feature</c>, <c>lit</c>, <c>unlit</c>,
+    /// <c>open</c>, <c>shut</c>, or an item behaviour such as <c>edible</c> or <c>door</c>.
+    /// </summary>
+    public IReadOnlyList<string> For { get; init; } = [];
+
+    /// <summary>The word before a second thing, when it takes one ("with" for unlock, "to" for give).</summary>
+    public string? With { get; init; }
+
+    /// <summary>The tags a second thing must have, as <see cref="For"/>.</summary>
+    public IReadOnlyList<string> WithFor { get; init; } = [];
 }
 
 /// <summary>A named list of words: filler words, articles and the like.</summary>

@@ -1,8 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Quest.Desktop"
+        xmlns:app="clr-namespace:Quest.App;assembly=Quest.App"
         x:Class="Quest.Desktop.MainWindow"
-        x:DataType="local:GameViewModel"
+        x:DataType="app:GameViewModel"
         Title="{Binding Title}" Width="900" Height="680" MinWidth="480" MinHeight="360">
   <Window.Styles>
     <Style Selector="SelectableTextBlock.story">
@@ -61,8 +62,8 @@
     <ScrollViewer x:Name="StoryScroller" Padding="28,16">
       <ItemsControl ItemsSource="{Binding Story}" MaxWidth="760" HorizontalAlignment="Left">
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="local:StoryBlock">
-            <SelectableTextBlock Text="{Binding Text}" Classes="story" local:KindClass.Kind="{Binding Kind}" />
+          <DataTemplate x:DataType="app:StoryBlock">
+            <SelectableTextBlock Text="{Binding Text}" Classes="story" app:KindClass.Kind="{Binding Kind}" />
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>

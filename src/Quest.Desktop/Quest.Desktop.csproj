@@ -12,7 +12,7 @@
     <PackageReference Include="Avalonia.Themes.Fluent" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Quest.Engine\Quest.Engine.csproj" />
+    <ProjectReference Include="..\Quest.App\Quest.App.csproj" />
   </ItemGroup>
   <!-- The packs travel with the program, so it runs from its output folder. -->
   <ItemGroup>

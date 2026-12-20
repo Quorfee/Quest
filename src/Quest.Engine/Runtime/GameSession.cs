@@ -111,6 +111,7 @@ public sealed class GameSession
         Overland = new Overland(this);
         Purse = new Purse(this);
         Transport = new Transport(this);
+        Chips = new Chips(this);
         Describer = new Describer(this);
         Debug = new DebugCommands(this);
         Events.Subscribe<BlocksChanged>(e => _dirty.UnionWith(e.Positions));
@@ -169,6 +170,9 @@ public sealed class GameSession
 
     /// <summary>Carts and coaches between settlements on an island.</summary>
     public Transport Transport { get; }
+
+    /// <summary>Touch-screen chips built from the verbs, exits and things in scope.</summary>
+    public Chips Chips { get; }
 
     /// <summary>
     /// The most chunks to hold in memory before far, unchanged ones are dropped (they regenerate on
@@ -438,6 +442,55 @@ public sealed class GameSession
     }
 
     internal void SetPending(PendingQuestion pending) => _pending = pending;
+
+    /// <summary>Where a suspended game waits: one file per story, apart from the player's own saves.</summary>
+    public string? SuspendPath => SaveDirectory is null ? null : Path.Combine(SaveDirectory, "suspended" + SaveGame.Extension);
+
+    /// <summary>
+    /// Saves the game as it stands because the app is going away (a phone pausing it), whatever the
+    /// pack's save policy: this isn't a save the player can come back to twice, as <see cref="Resume"/>
+    /// deletes it. Returns false when there's nowhere to put it or nothing worth keeping.
+    /// </summary>
+    public bool Suspend()
+    {
+        if (SuspendPath is not { } path || Over)
+        {
+            return false;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        SaveGame.Write(this, path);
+        return true;
+    }
+
+    /// <summary>Picks up a suspended game, if there is one, and deletes it. Null when there was none to resume.</summary>
+    public GameOutput? Resume()
+    {
+        if (SuspendPath is not { } path || !File.Exists(path))
+        {
+            return null;
+        }
+
+        var output = new GameOutput();
+        try
+        {
+            SaveGame.Read(this, path);
+            output.Add(OutputKind.Title, Title);
+            output.Add(OutputKind.Notice, "You pick up where you left off.");
+            Describer.Describe(Player, output, full: true);
+        }
+        catch (SaveGameException)
+        {
+            // A suspended game from an older version, or cut short: start afresh rather than fail.
+            output = null;
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+
+        return output;
+    }
 
     /// <summary>Called once a saved game has replaced the world's state.</summary>
     internal void Restored(EntityId player, bool over)

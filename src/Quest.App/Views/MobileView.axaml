@@ -1,0 +1,150 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Quest.App"
+             xmlns:engine="clr-namespace:Quest.Engine.Runtime;assembly=Quest.Engine"
+             x:Class="Quest.App.Views.MobileView"
+             x:DataType="app:GameViewModel"
+             Background="#12171B">
+  <!--
+    The phone layout. The story fills what's left once the status line, the chips and the input line
+    have their room, and the whole view is padded clear of the system bars and the on-screen keyboard
+    (see MobileView.axaml.cs), so the newest text is never hidden behind either.
+  -->
+  <UserControl.Styles>
+    <Style Selector="SelectableTextBlock.story">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="#E4E4E4" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+      <Setter Property="FontFamily" Value="Georgia, 'Noto Serif', serif" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Title">
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="#E8C468" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Heading">
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="#8FD3E8" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Error">
+      <Setter Property="Foreground" Value="#F08A7E" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Question">
+      <Setter Property="Foreground" Value="#E8C468" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Notice">
+      <Setter Property="FontStyle" Value="Italic" />
+      <Setter Property="Foreground" Value="#A8A8A8" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Score">
+      <Setter Property="Foreground" Value="#9BD68A" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Command">
+      <Setter Property="FontFamily" Value="'Roboto Mono', 'Droid Sans Mono', monospace" />
+      <Setter Property="Foreground" Value="#C8C8C8" />
+    </Style>
+    <!-- Chips: at least 44 pixels tall, a comfortable target for a thumb. -->
+    <Style Selector="Button.chip">
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="Padding" Value="14,6" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="Background" Value="#24313A" />
+      <Setter Property="Foreground" Value="#E4E4E4" />
+    </Style>
+    <Style Selector="Button.chip.Direction">
+      <Setter Property="Background" Value="#1E3A33" />
+    </Style>
+    <Style Selector="Button.chip.Thing">
+      <Setter Property="Background" Value="#3A3122" />
+    </Style>
+    <Style Selector="Button.chip.Topic">
+      <Setter Property="Background" Value="#2E2640" />
+    </Style>
+    <Style Selector="Button.tool">
+      <Setter Property="MinWidth" Value="44" />
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="Margin" Value="6,0,0,0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid x:Name="Root" RowDefinitions="Auto,*,Auto,Auto">
+    <!-- Status, with the text size controls at hand. -->
+    <Border Grid.Row="0" Background="#1F2A33" Padding="12,4">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBlock Text="{Binding Status}" FontSize="13" Foreground="#D0D8DE" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="tool" Content="A−" Click="OnSmaller" AutomationProperties.Name="Smaller text" />
+        <Button Grid.Column="2" Classes="tool" Content="A+" Click="OnBigger" AutomationProperties.Name="Larger text" />
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" x:Name="StoryScroller" Padding="16,12">
+      <ItemsControl ItemsSource="{Binding Story}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="app:StoryBlock">
+            <SelectableTextBlock Text="{Binding Text}" Classes="story" app:KindClass.Kind="{Binding Kind}"
+                                 FontSize="{Binding $parent[UserControl].((app:GameViewModel)DataContext).TextSize}"
+                                 LineHeight="{Binding $parent[UserControl].((app:GameViewModel)DataContext).LineHeight}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <!-- Chips build commands without typing. A thing opens its verbs; a person also gets topic tiles. -->
+    <Border Grid.Row="2" Background="#171E23" Padding="10,8,4,2">
+      <StackPanel>
+        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding CanGoBack}" Margin="0,0,0,6">
+          <Button Classes="chip" Content="‹ Back" Click="OnBack" AutomationProperties.Name="Back" />
+          <TextBlock Grid.Column="1" Text="{Binding ChipHeading}" Foreground="#E8C468" FontWeight="Bold" VerticalAlignment="Center" Margin="6,0,0,6" />
+        </Grid>
+        <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <ItemsControl ItemsSource="{Binding Chips}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="engine:Chip">
+                  <Button Classes="chip" Content="{Binding Label}" app:KindClass.Kind="{Binding Kind}" Click="OnChip" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Ask about" IsVisible="{Binding HasTopics}" Foreground="#A8A8A8" Margin="0,4,0,6" />
+            <ItemsControl ItemsSource="{Binding Topics}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="engine:Chip">
+                  <Button Classes="chip Topic" Content="{Binding Label}" Click="OnChip" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+
+    <!-- Typing still works for everything; the arrows recall earlier commands. -->
+    <Border Grid.Row="3" Background="#161C21" Padding="10,8">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+        <TextBox x:Name="CommandBox"
+                 Text="{Binding Input}"
+                 FontFamily="'Roboto Mono', 'Droid Sans Mono', monospace"
+                 FontSize="16"
+                 MinHeight="44"
+                 AcceptsReturn="False"
+                 PlaceholderText="What now?"
+                 AutomationProperties.Name="Command" />
+        <Button Grid.Column="1" Classes="tool" Content="↑" Click="OnEarlier" AutomationProperties.Name="Earlier command" />
+        <Button Grid.Column="2" Classes="tool" Content="↓" Click="OnLater" AutomationProperties.Name="Later command" />
+        <Button Grid.Column="3" Classes="tool" Content="Go" Click="OnSend" AutomationProperties.Name="Send" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>
