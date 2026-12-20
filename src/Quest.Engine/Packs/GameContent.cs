@@ -81,6 +81,10 @@ public sealed class GameContent
 
     public IReadOnlyDictionary<Id, ResidentsDefinition> Residents => Of<ResidentsDefinition>();
 
+    public IReadOnlyDictionary<Id, FaithDefinition> Faiths => Of<FaithDefinition>();
+
+    public IReadOnlyDictionary<Id, FactionDefinition> Factions => Of<FactionDefinition>();
+
     public IReadOnlyDictionary<Id, PhraseDefinition> Phrases => Of<PhraseDefinition>();
 
     public IReadOnlyDictionary<Id, QuestDefinition> Quests => Of<QuestDefinition>();

@@ -483,3 +483,48 @@ Players type `wares` (also a chip when a shopkeeper is present), `buy the rope (
 at 25 or more, and stops at 60 coppers owed. Debts are the pairwise Owed stat, so they show up as
 rumours. `repay Ida` pays back what the purse allows. Clearing a debt raises their regard and
 ends the rumour.
+
+## Factions, faiths and reputation
+
+Packs define `faiths` and `factions`. Cultures say how their people divide between them, with
+relative weights (`none` for folk who keep out of it). A faction can claim every member of an
+occupation (guards to the crown), and a faction that keeps a faith brings most of its people to it.
+An authored NPC can name its own `faction` and `faith`.
+
+```yaml
+faiths:
+  - id: tide
+    name: the Tide
+    god: Morrach, who keeps the drowned
+    holy: [harbour, rivermouth]      # place ids, or a settlement's kind or reason
+    blessing: { thirst: -20 }        # once a day when you pray at a shrine or holy site
+    forbids: [insult]                # rumour kinds the faithful hold against you
+
+factions:
+  - id: crown
+    name: the Crown's Wardens
+    member: warden
+    faith: sky
+    occupations: [base:guard]
+    allies: [guild]
+    rivals: [clans]
+    standing: 0                      # how it meets a newcomer
+
+cultures:
+  - id: dunfolk
+    faiths: { hearth: 4, sky: 2, none: 1 }
+    factions: { clans: 2, guild: 1, none: 6 }
+```
+
+Each faction and faith keeps a standing with the player, from -100 to 100 (its Respect towards
+you). Half a faction's standing, and a third of a faith's, is added to how warmly each member
+treats you, so it changes greetings, prices and credit. Standing moves when a member sees what you
+do. Attack, kill, insult or help one of them and their faction hears of it. Their allies move half
+as far the same way, and their rivals half as far the other way. A deed nobody sees changes
+nothing. A faith loses patience with you when its followers see you do what it `forbids`.
+
+`pray` works at a shrine: a place tagged `shrine:<faith>`, a priest's own house, or a faith's holy
+site. Once a day it gives the faith's blessing and raises your standing with it. Meters are topped
+up for good, and attributes are lifted for a day. `reputation` lists where you stand. With the
+`shrine` save policy, these same shrines are where you can save. Members talk about their own
+faction, its allies and its rivals, and about their faith.

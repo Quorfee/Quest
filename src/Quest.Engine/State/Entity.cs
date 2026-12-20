@@ -12,6 +12,9 @@ public enum EntityKind
     Creature,
     Item,
     Place,
+
+    /// <summary>A faction or faith, so pairwise stats (standing) can refer to it.</summary>
+    Group,
 }
 
 /// <summary>

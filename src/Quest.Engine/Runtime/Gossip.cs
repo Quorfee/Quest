@@ -71,10 +71,13 @@ public sealed class Gossip(GameSession game)
             witnesses = witnesses.Append(subject);
         }
 
-        foreach (var witness in witnesses.Distinct().ToList())
+        var seen = witnesses.Distinct().ToList();
+        foreach (var witness in seen)
         {
             Learn(witness, kind, subject, 0, witness.Id, args, cause);
         }
+
+        game.Factions.Witnessed(kind, subject, seen, cause);
     }
 
     /// <summary>Someone comes to know some news, and thinks of the player accordingly.</summary>

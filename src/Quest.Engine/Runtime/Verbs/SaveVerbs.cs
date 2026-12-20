@@ -11,7 +11,7 @@ internal sealed class SaveVerbs : IEngineModule
         registry.Register<IVerbHandler>(BuiltIns.Base("restore"), new Verb(Restore));
         registry.Register<ISavePolicy>(BuiltIns.Base("on-demand"), new OnDemandSaves());
         registry.Register<ISavePolicy>(BuiltIns.Base("sleep"), new PlaceTagSaves(["bed", "inn"], "You can only save where you can sleep: a bed or an inn."));
-        registry.Register<ISavePolicy>(BuiltIns.Base("shrine"), new PlaceTagSaves(["shrine"], "You can only save at a shrine."));
+        registry.Register<ISavePolicy>(BuiltIns.Base("shrine"), new ShrineSaves());
     }
 
     /// <summary>Where a named save lives. Names are reduced to letters, digits and hyphens.</summary>
@@ -90,4 +90,11 @@ internal sealed class PlaceTagSaves(string[] tags, string refusal) : ISavePolicy
 {
     public string? WhyNot(GameSession game) =>
         game.CurrentPlace?.Area?.Tags.Any(tags.Contains) == true ? null : refusal;
+}
+
+/// <summary>Save only at a shrine: a place tagged shrine, a faith's shrine or holy site, or a priest's house.</summary>
+internal sealed class ShrineSaves : ISavePolicy
+{
+    public string? WhyNot(GameSession game) =>
+        game.CurrentPlace?.Area?.Tags.Contains("shrine") == true || game.Factions.ShrineHere() is not null ? null : "You can only save at a shrine.";
 }

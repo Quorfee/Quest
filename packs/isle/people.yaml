@@ -14,6 +14,8 @@ cultures:
       - Lost a {relative} to a fever as a child, and has looked after others ever since.
     pastimes: [fishing, woodcraft, lore, cooking]
     regard: 5
+    faiths: { hearth: 4, green: 2, sky: 2, deep: 1, none: 1 }
+    factions: { clans: 2, guild: 1, circle: 1, none: 6 }
   - id: skerrifolk
     name: Skerrifolk
     name-starts: [har, sig, ulf, as, thor, ey, ingr, keld, bryn, sol]
@@ -27,6 +29,8 @@ cultures:
     pastimes: [fishing, melee, woodcraft]
     stats: { stamina: 1, compassion: -1 }
     regard: -5
+    faiths: { tide: 5, sky: 1, none: 1 }
+    factions: { reavers: 2, guild: 1, none: 5 }
 
 events:
   - id: great-storm

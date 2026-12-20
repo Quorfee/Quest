@@ -48,6 +48,8 @@ verbs:
   - { id: repay, words: [repay, settle up with, settle up, settle, pay back, pay off], takes: optional, usage: "repay the innkeeper", for: [person] }
   - { id: give, words: [give, offer, hand, pay], takes: required, usage: "give the bread to the miller", for: [carried], with: to, with-for: [person] }
   - { id: score, words: [score], takes: none, meta: true }
+  - { id: reputation, words: [reputation, standing, rep, factions], takes: none, meta: true }
+  - { id: pray, words: [pray, worship, kneel], takes: optional, usage: "pray (at a shrine)" }
   - { id: save, words: [save], takes: topic, meta: true, usage: "save (or save my-name)" }
   - { id: restore, words: [restore, load], takes: topic, meta: true, usage: "restore (or restore my-name)" }
   - { id: undo, words: [undo, oops], takes: none, meta: true }
