@@ -29,6 +29,10 @@ internal sealed record CliOptions
 
     public bool Help { get; init; }
 
+    public string? AiEndpoint { get; init; }
+
+    public string? AiModel { get; init; }
+
     public const string Usage = """
         quest [options]
 
@@ -41,6 +45,8 @@ internal sealed record CliOptions
           --width <columns>  wrap text at this width (default: the terminal's)
           --script <file>    play the commands in a file, echoing each, then stop
           --debug            allow slash commands such as /dump, /goto and /undo
+          --ai <url>         optional AI dialogue: an OpenAI-compatible endpoint (key in QUEST_AI_KEY)
+          --ai-model <name>  the model to ask (default: QUEST_AI_MODEL, else gpt-4o-mini)
           --island-map       print the story's island for the seed as a character map, then stop
           --list             list installed stories
           --help             show this help
@@ -76,6 +82,8 @@ internal sealed record CliOptions
                     "--script" => options with { Script = Value() },
                     "--debug" => options with { Debug = true },
                     "--island-map" => options with { IslandMap = true },
+                    "--ai" => options with { AiEndpoint = Value() },
+                    "--ai-model" => options with { AiModel = Value() },
                     "--list" => options with { ListStories = true },
                     "--help" or "-h" or "-?" => options with { Help = true },
                     _ => throw new FormatException($"Unknown option {args[i]}."),

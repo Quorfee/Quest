@@ -11,6 +11,7 @@ internal sealed class PeopleVerbs : IEngineModule
         registry.Register<IVerbHandler>(BuiltIns.Base("ask"), new Verb(Ask));
         registry.Register<IVerbHandler>(BuiltIns.Base("talk"), new Verb(Talk));
         registry.Register<IVerbHandler>(BuiltIns.Base("hit"), new Verb(Hit));
+        registry.Register<IVerbHandler>(BuiltIns.Base("say"), new Verb(Say));
         registry.Register<IVerbHandler>(BuiltIns.Base("compliment"), new Verb(c => { if (Person(c, "Compliment whom?") is { } npc) c.Game.Talk.Flatter(c, npc); }));
         registry.Register<IVerbHandler>(BuiltIns.Base("insult"), new Verb(c => { if (Person(c, "Insult whom?") is { } npc) c.Game.Talk.Insult(c, npc); }));
         registry.Register<IVerbHandler>(BuiltIns.Base("goodbye"), new Verb(c => { if (Person(c, "Say goodbye to whom?") is { } npc) c.Game.Talk.Farewell(c, npc); }));
@@ -37,6 +38,52 @@ internal sealed class PeopleVerbs : IEngineModule
         }
 
         c.Game.Conversation.Ask(c, npc, c.Frame.Topic);
+    }
+
+    /// <summary>
+    /// Free speech: to the AI plug-in if it is on, else through the parser's topics, so typed
+    /// speech always gets an answer from what the NPC knows.
+    /// </summary>
+    private static void Say(ActionContext c)
+    {
+        var game = c.Game;
+        var said = c.Frame.Topic?.Trim().Trim('"', '\'', '“', '”').Trim();
+        if (string.IsNullOrEmpty(said))
+        {
+            c.Fail("What do you want to say?");
+            return;
+        }
+
+        var present = game.CurrentPlace is { } place
+            ? game.BeingsIn(place).Where(b => b.Kind == EntityKind.Npc && !b.Flag(Props.Dead)).ToList()
+            : [];
+        var npc = present.FirstOrDefault(p => p.Id == game.Conversation.LastPartner) ?? (present.Count == 1 ? present[0] : null);
+        if (npc is null)
+        {
+            c.Fail(present.Count == 0 ? "You talk to yourself for a while. Nobody answers." : "Talk to someone first, then say it.");
+            return;
+        }
+
+        if (npc.Flag(PeopleService.Asleep))
+        {
+            c.Fail($"{npc.Name} is fast asleep.");
+            return;
+        }
+
+        if (game.Ai.Reply(npc, said) is { } reply)
+        {
+            game.Conversation.LastPartner = npc.Id;
+            c.Say($"{npc.Name} says, “{reply}”");
+            return;
+        }
+
+        if (TalkMenu.IntentOf(said) is { } intent)
+        {
+            game.Talk.Serve(c, npc, intent);
+            return;
+        }
+
+        game.Conversation.Ask(c, npc, said);
     }
 
     private static void Talk(ActionContext c)
