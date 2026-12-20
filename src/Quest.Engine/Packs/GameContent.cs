@@ -83,6 +83,8 @@ public sealed class GameContent
 
     public IReadOnlyDictionary<Id, FaithDefinition> Faiths => Of<FaithDefinition>();
 
+    public IReadOnlyDictionary<Id, RadiantDefinition> Radiant => Of<RadiantDefinition>();
+
     public IReadOnlyDictionary<Id, FactionDefinition> Factions => Of<FactionDefinition>();
 
     public IReadOnlyDictionary<Id, PhraseDefinition> Phrases => Of<PhraseDefinition>();

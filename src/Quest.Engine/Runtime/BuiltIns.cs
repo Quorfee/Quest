@@ -36,6 +36,7 @@ internal sealed class SystemsModule : IEngineModule
         registry.Register<ITurnSystem>(BuiltIns.Base("light-fuel"), new LightFuelSystem());
         registry.Register<ITurnSystem>(BuiltIns.Base("needs"), new NeedsSystem());
         registry.Register<ITurnSystem>(BuiltIns.Base("quests"), new QuestSystem());
+        registry.Register<ITurnSystem>(BuiltIns.Base("radiant"), new RadiantSystem());
         registry.Register<ITurnSystem>(BuiltIns.Base("lock-up"), new LockUpSystem());
         registry.Register<ITurnSystem>(BuiltIns.Base("npc-life"), new NpcLifeSystem());
         registry.Register<IConditionHandler>(BuiltIns.Base("outdoors"), new OutdoorsCondition());

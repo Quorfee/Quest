@@ -505,6 +505,32 @@ public static partial class PackLoader
             }
         }
 
+        foreach (var radiant in content.Radiant.Values)
+        {
+            var owner = $"Radiant quest '{radiant.Id}'";
+            if (radiant.Kind is not ("fetch" or "hunt"))
+            {
+                errors.Add($"{owner} has kind '{radiant.Kind}'. Known: fetch, hunt.");
+            }
+
+            foreach (var giver in radiant.Givers)
+            {
+                Check<OccupationDefinition>(Id.Qualify(giver, radiant.Id.Namespace), owner);
+            }
+
+            foreach (var want in radiant.Wants.Where(w => w != "trade"))
+            {
+                if (radiant.Kind == "hunt")
+                {
+                    Check<CreatureDefinition>(Id.Qualify(want, radiant.Id.Namespace), owner);
+                }
+                else
+                {
+                    Check<ItemDefinition>(Id.Qualify(want, radiant.Id.Namespace), owner, groupAllowed: true);
+                }
+            }
+        }
+
         foreach (var faction in content.Factions.Values)
         {
             var owner = $"Faction '{faction.Id}'";

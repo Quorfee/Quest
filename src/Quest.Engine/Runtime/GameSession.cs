@@ -111,6 +111,7 @@ public sealed class GameSession
         Conversation = new Conversation(this);
         Gossip = new Gossip(this);
         Factions = new Factions(this);
+        Radiant = new Radiant(this);
         Talk = new TalkMenu(this);
         Ai = new AiDialogue(this);
         Market = new Market(this);
@@ -241,6 +242,8 @@ public sealed class GameSession
     public Gossip Gossip { get; }
 
     public Factions Factions { get; }
+
+    public Radiant Radiant { get; }
 
     /// <summary>"Talk to X": the generated menu of things to say.</summary>
     public TalkMenu Talk { get; }
