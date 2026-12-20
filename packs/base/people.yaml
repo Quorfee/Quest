@@ -6,6 +6,7 @@ species:
     lifespan: 70
     adult: 16
     skills: { persuasion: 1 }
+    haunts: [home, work, inn]
 
 occupations:
   - id: farmer
@@ -23,8 +24,13 @@ occupations:
       - { topic: sheep, keywords: [sheep, flock, cattle, herd, wool], says: "Sheep on the high ground in summer, down in the folds come winter. They know the way better than I do." }
   - id: innkeeper
     name: innkeeper
+    works: indoors
     doing: [wiping down the tables, stirring a pot over the fire, rolling a barrel across the floor]
     skills: { cooking: 3, trading: 2 }
+    # The inn keeps late hours.
+    schedule:
+      - { hours: 23-6, at: home, sleep: true }
+      - { hours: 6-23, at: work }
     knowledge:
       - { topic: ale, keywords: [ale, beer, drink], says: "The ale's brewed here, and better than you'll get down the road." }
       - { topic: rooms, keywords: [room, bed, sleep, lodging], says: "There's a bed if you've the coin and don't mind the snoring through the wall." }
@@ -37,12 +43,18 @@ occupations:
       - { topic: smithing, keywords: [smithing, smith, forge, anvil, iron], says: "Ore and charcoal in the forge for a bar; bar on the anvil, and the hammer does the rest." }
   - id: miller
     name: miller
+    works: indoors
     doing: [shouldering a sack of flour, peering at the millstones]
     skills: { farming: 1, trading: 2 }
     knowledge:
       - { topic: mill, keywords: [mill, flour, grain, wheel], says: "Bring me grain and I'll give you flour, less my share. That's milling." }
   - id: fisher
     name: fisher
+    # Out with the dawn tide, in by the afternoon.
+    schedule:
+      - { hours: 20-4, at: home, sleep: true }
+      - { hours: 4-14, at: work }
+      - { hours: 14-20, at: leisure }
     doing: [mending a net, gutting fish on a board, coiling a wet line]
     skills: { fishing: 4, woodcraft: 1 }
     knowledge:
@@ -55,6 +67,7 @@ occupations:
       - { topic: roads, keywords: [road, roads, cart, travel, journey], says: "I know every rut between here and the next town. Most of them know me." }
   - id: weaver
     name: weaver
+    works: indoors
     doing: [working a loom, carding wool, holding cloth up to the light]
     skills: { crafting: 3, trading: 1 }
     stats: { dexterity: 1 }
@@ -67,6 +80,7 @@ occupations:
     stats: { strength: 1 }
   - id: merchant
     name: merchant
+    works: indoors
     doing: [counting coins into a box, haggling with a customer, writing in a ledger]
     skills: { trading: 4, persuasion: 2, lore: 1 }
     knowledge:

@@ -485,6 +485,7 @@ public static partial class PackLoader
             Check<CultureDefinition>(npc.Culture, owner);
             Check<OccupationDefinition>(npc.Occupation, owner);
             Check<PlaceDefinition>(npc.Place, owner);
+            Check<PlaceDefinition>(npc.Home, owner);
             Check<WorldEventDefinition>(npc.Event, owner);
             foreach (var item in npc.Items)
             {

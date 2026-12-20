@@ -17,6 +17,9 @@ cultures:
 occupations:
   - id: innkeeper
     name: innkeeper
+    schedule:
+      - { hours: 23-6, at: home, sleep: true }
+      - { hours: 6-23, at: work }
     doing: [wiping down the tables, stirring a pot over the fire]
     knowledge:
       - { topic: ale, keywords: [ale, beer, drink], says: "The ale's brewed here. Two coppers a cup, and worth three." }
@@ -40,6 +43,7 @@ npcs:
     culture: wendfolk
     occupation: innkeeper
     place: taproom
+    home: back-room
     pronoun: she
     description: A broad, red-faced woman with flour on her sleeves and a sharp eye for coin.
     leanings: { chatty: 1, generous: 1 }

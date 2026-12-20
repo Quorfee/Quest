@@ -345,3 +345,35 @@ creatures:
 
 Once a place's creatures are gone, more come after a few days. Creatures with `places:` are still
 put exactly where the author says.
+
+## Daily lives: schedules, homes and needs
+
+NPCs keep hours. An occupation's `schedule` says where they are through the day; without one they
+keep the ordinary working day (asleep 21-6, breakfast at home, work 7-18, then leisure).
+
+```yaml
+occupations:
+  - id: fisher
+    works: outdoors           # or indoors: where generated folk work (by their door, or at home)
+    schedule:
+      - { hours: 20-4, at: home, sleep: true }    # hours can run past midnight
+      - { hours: 4-14, at: work }
+      - { hours: 14-20, at: leisure }             # the inn if they're sociable, else home
+```
+
+Places are `home`, `work`, `inn` and `leisure`. An authored NPC works at their `place` and lives
+at their `home:` (the same place if left out); generated townsfolk live in their house. The inn
+is the place tagged `inn`, or on an island the innkeeper's house.
+
+Core needs (hunger, thirst, rest, warmth, safety and company) come before the schedule: hungry
+folk go to eat, the timid hide from danger, people caught outdoors in heavy weather go home, and
+the lonely head for the inn. A species can weigh needs and limit where it goes:
+
+```yaml
+species:
+  - id: human
+    needs: { company: 1.2 }       # 0 means a need never moves them
+    haunts: [home, work, inn]
+```
+
+Asleep NPCs can't be talked to, and the player sees people come and go.

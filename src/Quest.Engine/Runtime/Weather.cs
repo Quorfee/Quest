@@ -180,7 +180,7 @@ internal sealed class WeatherSystem : ITurnSystem
     }
 }
 
-/// <summary>People caught out in heavy weather head for the nearest roof.</summary>
+/// <summary>People with no home of their own caught out in heavy weather head for the nearest roof (those with homes go home; see <see cref="PeopleService.Decide"/>).</summary>
 internal sealed class ShelterSystem : ITurnSystem
 {
     public void AfterAction(GameSession game, GameOutput output, TimeSpan elapsed)
@@ -191,7 +191,7 @@ internal sealed class ShelterSystem : ITurnSystem
         }
 
         var here = game.CurrentPlace;
-        foreach (var npc in game.World.Entities.Where(e => e.Kind == EntityKind.Npc && !e.Flag(Props.Dead) && !e.Flag(Props.Hostile) && e.Position is not null).ToList())
+        foreach (var npc in game.World.Entities.Where(e => e.Kind == EntityKind.Npc && !e.Flag(Props.Dead) && !e.Flag(Props.Hostile) && e.Position is not null && e.Property(PeopleService.HomeProp) is null).ToList())
         {
             var position = npc.Position!.Value;
             var weather = game.Weather.At(position);
