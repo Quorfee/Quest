@@ -73,8 +73,10 @@ internal sealed class DiceRollCombat : ICombatHandler
         }
 
         var roll = random.Next(1, 21);
-        var attack = roll + stats.Bonus(attacker.Id, CoreStats.Strength) + (game.Skills.Level(attacker.Id, Melee) / 10) - penalty;
-        var defence = 10 + stats.Bonus(defender.Id, CoreStats.Agility) + (game.Skills.Level(defender.Id, Evasion) / 10);
+        var attack = roll + stats.Bonus(attacker.Id, CoreStats.Strength) + (game.Skills.Level(attacker.Id, Melee) / 10) - penalty
+            + (int)game.Perks.Bonus(attacker.Id, "melee-hit");
+        var defence = 10 + stats.Bonus(defender.Id, CoreStats.Agility) + (game.Skills.Level(defender.Id, Evasion) / 10)
+            + (int)game.Perks.Bonus(defender.Id, "evasion");
         var cause = new Cause($"{attacker.Name} attacks {defender.Name}", context.Frame.Verb, attacker.Id);
         game.Skills.Practise(attacker.Id, Melee, cause: cause);
         var hit = roll == 20 || (roll != 1 && attack >= defence);
@@ -91,6 +93,9 @@ internal sealed class DiceRollCombat : ICombatHandler
         var rolled = weapon is not null && game.Items.Effect(weapon, attacker, "damage") is { } effect
             ? effect
             : (Dice.Roll(dice, random) + Math.Max(0, stats.Bonus(attacker.Id, CoreStats.Strength))) * (weapon is null ? 1 : game.Items.Performance(weapon));
+        rolled = weapon is null
+            ? rolled + game.Perks.Bonus(attacker.Id, "unarmed-damage")
+            : rolled * (1 + game.Perks.Bonus(attacker.Id, "melee-damage"));
         var damage = Math.Max(1, (int)Math.Round(rolled * DamageScale));
         if (roll == 20)
         {

@@ -399,11 +399,33 @@ public static partial class PackLoader
             }
         }
 
+        var perks = new Dictionary<Id, Id>();
         foreach (var skill in content.Skills.Values)
         {
             foreach (var stat in skill.GoverningStats)
             {
                 Check<Stats.StatDefinition>(stat, $"Skill '{skill.Id}'");
+            }
+
+            foreach (var perk in skill.Perks)
+            {
+                if (!perks.TryAdd(perk.Id, skill.Id))
+                {
+                    errors.Add($"Perk '{perk.Id}' in skill '{skill.Id}' is already a perk of skill '{perks[perk.Id]}'.");
+                }
+
+                foreach (var stat in perk.Stats.Keys.Concat(perk.Needs.Keys))
+                {
+                    Check<Stats.StatDefinition>(Id.Qualify(stat, "base"), $"Perk '{perk.Id}'");
+                }
+            }
+        }
+
+        foreach (var perk in content.Skills.Values.SelectMany(s => s.Perks))
+        {
+            foreach (var required in perk.Requires.Where(r => !perks.ContainsKey(r)))
+            {
+                errors.Add($"Perk '{perk.Id}' requires perk '{required}', which no loaded skill has.");
             }
         }
 

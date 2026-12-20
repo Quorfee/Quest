@@ -153,10 +153,14 @@ You swing at the grey wolf and miss.
 
 The grey wolf lunges at you, but you twist away.
 
+[Your evasion has improved to 1.]
+
 > hit wolf with pick
 You swing at the grey wolf and miss.
 
 The wolf lunges and rakes you with its claws.
+
+[Your close combat has improved to 1.]
 
 > hit wolf with pick
 You swing at the grey wolf and miss.

@@ -361,7 +361,8 @@ internal sealed class WorldVerbs : IEngineModule
             var key = Id.Of("base", $"gathered-{item.Id.Namespace}-{item.Id.Name}");
             var record = placeEntity.Property(key)?.Split('/');
             var taken = record is [var d, var n] && d == day ? int.Parse(n, CultureInfo.InvariantCulture) : 0;
-            var count = Math.Min(perDay - taken, int.Parse(parameters.GetValueOrDefault("count", "2"), CultureInfo.InvariantCulture));
+            var count = Math.Min(perDay - taken, int.Parse(parameters.GetValueOrDefault("count", "2"), CultureInfo.InvariantCulture)
+                + (int)game.Perks.Bonus(c.Actor.Id, "gather-yield"));
 
             // Finite yields: a place gives 'total' in all before it is spent, regrowing after 'regrow-days' if set.
             var totalKey = Id.Of("base", $"spent-{item.Id.Namespace}-{item.Id.Name}");

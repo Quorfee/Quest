@@ -132,6 +132,27 @@ Every made item's stats reflect the crafter's skill above the recipe's minimum (
 to 1.2 for a master). With `inherit: true` the product also weighs what its parts did (times
 `weight-factor`) and worn parts make a weaker product. `recipes` lists what the player knows.
 
+## Skills, trees and perks
+
+Skills grow by use, as before: each use adds experience, faster with higher governing stats, and stops at a cap the same stats set (40 + 3 per point, so an average 10 caps at 70). Each skill names the `tree` it belongs to, which is how SKILLS groups them (the base pack has warrior, thief, mage, crafter, wilds and social), and may list `perks`:
+
+```yaml
+skills:
+  - id: sneaking
+    name: sneaking
+    tree: thief
+    governing-stats: [agility, focus]
+    perks:
+      - { id: soft-step, name: soft step, level: 5, description: You move more quietly., bonuses: { sneak: 2 } }
+      - { id: shadow, name: shadow, level: 15, requires: [soft-step], needs: { agility: 12 }, bonuses: { sneak-dark: 3 } }
+```
+
+- `level` is the level in this skill that opens the perk; `requires` lists perks (from any skill) that must be held first; `needs` sets lowest attribute values.
+- `stats` change for good when the perk is taken, as ledger entries.
+- `bonuses` are named numbers the engine's systems add up across every perk held. The base engine reads `melee-hit`, `melee-damage` (a fraction), `unarmed-damage`, `evasion`, `trade-price` (a fraction off) and `gather-yield`; later systems add their own (sneaking, lockpicking, armour, spells), each listed in its section below. A bonus nobody reads does nothing, so packs can add their own for future handlers.
+
+The player earns one perk to choose for every five levels gained in any skill, and is told when one is waiting. PERKS lists those within reach and those coming next; LEARN SOFT STEP takes one (and UNDO gives it back). Everyone else simply has the perks their levels reach, so a seasoned poacher sneaks like one without anyone choosing for them.
+
 ## Survival presets
 
 `survival:` entries set how fast hunger, thirst and fatigue grow, how much the cold bites, how much
