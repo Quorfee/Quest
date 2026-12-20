@@ -9,6 +9,8 @@ materials:
   - { id: grass, name: turf, hardness: 2, yields: earth, adjectives: [green] }
   - { id: sand, name: sand, hardness: 1, yields: sand, adjectives: [pale] }
   - { id: gravel, name: gravel, hardness: 2, yields: gravel, adjectives: [loose] }
+  - { id: heather, name: heather, hardness: 2, yields: earth, adjectives: [purple, wiry] }
+  - { id: snow, name: snow, hardness: 1, yields: snow, adjectives: [white, crisp] }
   - { id: clay, name: clay, hardness: 3, yields: clay, adjectives: [sticky, red] }
   - { id: wood, name: timber, hardness: 4, tool: axe, yields: log, adjectives: [weathered] }
   - { id: leaves, name: leaves, hardness: 0.5, transparent: true, yields: stick, adjectives: [green, rustling] }

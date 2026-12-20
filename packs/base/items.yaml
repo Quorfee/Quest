@@ -178,6 +178,7 @@ items:
   - { id: earth, name: earth, nouns: [earth, soil, dirt], weight: 2, article: some, behaviours: { block: { material: earth } } }
   - { id: sand, name: sand, weight: 2, article: some, behaviours: { block: { material: sand } } }
   - { id: gravel, name: gravel, weight: 2, article: some, behaviours: { block: { material: gravel } } }
+  - { id: snow, name: snow, nouns: [snow, snowball], weight: 1, article: some, behaviours: { block: { material: snow } } }
   - { id: clay, name: clay, weight: 2, article: some, behaviours: { block: { material: clay } } }
   - { id: log, name: log, nouns: [log, logs, wood, timber], weight: 4, behaviours: { block: { material: wood } } }
   - { id: plank, name: plank, nouns: [plank, planks, board], weight: 1, behaviours: { block: { material: planks } } }

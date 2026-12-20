@@ -158,3 +158,37 @@ Weather fronts arrive at the western edge and cross the land at `front-speed` bl
 at or below freezing (`frozen: snow`). Temperature falls with height by `lapse` degrees a block
 (default 0.0195, about three times real). Gatherables can grow only in some seasons
 (`seasons: summer autumn`).
+
+## Islands
+
+An `islands:` entry describes a generated island (plan decision 11). A story chooses one with the
+`island` setting; without one the base pack's `base:island` is used. Generation is staged on a
+coarse plan of `size` × `size` cells, each `cell` blocks across:
+
+1. **Shape**: a ragged coastline and heightmap, with only the largest landmass kept.
+2. **Climate**: weather comes off the western sea, so the west is wet and hills cast rain shadows;
+   the north and high ground are colder.
+3. **Hydrology**: every hollow fills to its spill point (lakes), and water drains downhill to a lake
+   or the sea. Cells draining more than `river-threshold` show as rivers; above `ford-limit` a
+   river is too deep to ford.
+4. **Settlements**: `cities`, `towns`, `villages` and `hamlets` go where people would settle: fords,
+   bridges, confluences, river mouths, sheltered bays, mines and good farmland. Names come from the
+   `name-starts`, `name-middles` and `name-ends` syllables and say something about the place
+   (a ford town ends in -ford, a harbour in -mouth or -hithe).
+5. **Roads**: least-cost paths that prefer easy ground, join every settlement, and cross water only
+   at a ford, a bridge or a ferry.
+6. **Set pieces**: each `set-pieces` rule puts an authored place where the geography suits it.
+
+```yaml
+islands:
+  - id: base:island
+    mode: extend          # change the base island's numbers from your own pack
+    cities: 3
+    set-pieces:
+      - { place: old-watchtower, biomes: [hills, mountains], high: true, remote: 5 }
+      - { place: ford-shrine, near: river }            # river, coast, road, lake or settlement
+```
+
+Blocks are made from the plan a chunk at a time, on demand, and every chunk depends only on the
+plan and the seed. To see an island without playing, run
+`dotnet run --project src/Quest.Cli -- --island-map --seed 7`.
