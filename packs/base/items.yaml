@@ -49,7 +49,7 @@ items:
     weight: 0.2
     behaviours:
       edible: { hunger: -10, thirst: -5 }
-      gatherable: { tags: orchard, count: 2, per-day: 6 }
+      gatherable: { tags: orchard, count: 2, per-day: 6, seasons: summer autumn }
   - id: flask
     name: water flask
     nouns: [flask, water, bottle]

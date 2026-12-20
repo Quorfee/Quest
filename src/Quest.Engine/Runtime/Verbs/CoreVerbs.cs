@@ -220,7 +220,25 @@ internal sealed class CoreVerbs : IEngineModule
             _ => "evening",
         };
         var minute = now.Minute / 15 * 15;
-        c.Say($"It is {phase} on day {now.Day}, a little after {now.Hour:00}:{minute:00}.");
+        var game = c.Game;
+        if (game.Content.Calendars.Count == 0)
+        {
+            c.Say($"It is {phase} on day {now.Day}, a little after {now.Hour:00}:{minute:00}.");
+            return;
+        }
+
+        var date = game.Calendar.DateOf(now);
+        var era = game.Calendar.Definition.Era is { } e ? $" {e}" : string.Empty;
+        var lines = new List<string> { $"It is {phase} on {date.Spoken}, in {date.SeasonPhrase}, year {date.Year}{era}: a little after {now.Hour:00}:{minute:00}." };
+        lines.AddRange(game.Calendar.FestivalsOn(now).Select(f => f.Text ?? $"Today is {f.Name}."));
+
+        // What's coming: the weather at the western edge reaches here in a few hours.
+        if (c.Actor.Position is { } here && game.Weather.HoursBehindFront(here) > 0 && game.Weather.Front.Id != game.Weather.Current.Id)
+        {
+            lines.Add(game.Weather.Front.Wet ? "Dark cloud is massing in the west." : "The sky looks brighter to the west.");
+        }
+
+        c.Say(string.Join(' ', lines));
     }
 
     private static void Status(ActionContext c)

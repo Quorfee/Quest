@@ -11,6 +11,7 @@ settings:
   region: brackenford:vale
   start: brackenford:road
   start-time: "day 1, 09:00"
+  calendar-start: 36
   weather: base:overcast
   intro: >
     You come down the west road with the morning, boots damp from the long grass, and the smell of

@@ -39,6 +39,9 @@ public sealed record PlaceDefinition : IDefinition
     /// <summary>Items placed here at the start.</summary>
     public IReadOnlyList<Id> Items { get; init; } = [];
 
+    /// <summary>A line added to the description in each season, by season name ("winter: The stream is iced at the edges.").</summary>
+    public IReadOnlyDictionary<string, string> Seasons { get; init; } = new Dictionary<string, string>();
+
     /// <summary>Things that can be gathered here, item id (bare names in this pack) to how many.</summary>
     public IReadOnlyDictionary<string, int> Resources { get; init; } = new Dictionary<string, int>();
 
@@ -199,6 +202,12 @@ public sealed record WeatherDefinition : IDefinition
     /// <summary>Wet weather soaks you if you stay out in it.</summary>
     public bool Wet { get; init; }
 
+    /// <summary>Degrees this weather adds to (or takes from) the day's temperature.</summary>
+    public double Temperature { get; init; }
+
+    /// <summary>What it becomes at or below freezing: rain falls as snow, drizzle as sleet.</summary>
+    public Id Frozen { get; init; }
+
     /// <summary>Warmth lost per hour outdoors, before clothing.</summary>
     public double Chill { get; init; }
 
@@ -237,4 +246,66 @@ public sealed record SurvivalDefinition : IDefinition
 
     /// <summary>Health regained per hour of sleep while no need is at its worst.</summary>
     public double Healing { get; init; } = 4;
+}
+
+/// <summary>
+/// The story's calendar: a compressed year of named months and seasons, each season with its typical
+/// temperature and day length, plus festivals. The default is a 56-day year of eight 7-day months and
+/// four 14-day seasons, fast enough to watch the land change.
+/// </summary>
+public sealed record CalendarDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    public IReadOnlyList<MonthDefinition> Months { get; init; } = [];
+
+    /// <summary>Seasons in order through the year; each starts on its <c>start</c> day of the year.</summary>
+    public IReadOnlyList<SeasonDefinition> Seasons { get; init; } = [];
+
+    public IReadOnlyList<FestivalDefinition> Festivals { get; init; } = [];
+
+    /// <summary>The day of the year that game day 1 falls on (stories set this with the <c>calendar-start</c> setting).</summary>
+    public int Start { get; init; } = 1;
+
+    /// <summary>The year game day 1 falls in.</summary>
+    public int FirstYear { get; init; } = 1;
+
+    /// <summary>What the years are counted from ("of the Settlement").</summary>
+    public string? Era { get; init; }
+}
+
+public sealed record MonthDefinition
+{
+    public required string Name { get; init; }
+
+    public int Days { get; init; } = 7;
+}
+
+public sealed record SeasonDefinition
+{
+    public required string Name { get; init; }
+
+    /// <summary>Day of the year it begins, from 1.</summary>
+    public int Start { get; init; } = 1;
+
+    /// <summary>Typical midday temperature at sea level in the middle of the season, in °C.</summary>
+    public double Temperature { get; init; } = 10;
+
+    /// <summary>Sunrise and sunset hours in the middle of the season.</summary>
+    public double Sunrise { get; init; } = 6;
+
+    public double Sunset { get; init; } = 19;
+
+    /// <summary>A line for the season outdoors ("Frost silvers the grass.").</summary>
+    public string? Outdoor { get; init; }
+}
+
+public sealed record FestivalDefinition
+{
+    public required string Name { get; init; }
+
+    /// <summary>Day of the year.</summary>
+    public int Day { get; init; }
+
+    public string? Text { get; init; }
 }

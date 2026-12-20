@@ -30,6 +30,7 @@ internal sealed class SystemsModule : IEngineModule
     public void Register(HandlerRegistry registry)
     {
         registry.Register<ITurnSystem>(BuiltIns.Base("weather"), new WeatherSystem());
+        registry.Register<ITurnSystem>(BuiltIns.Base("shelter"), new ShelterSystem());
         registry.Register<ITurnSystem>(BuiltIns.Base("light-fuel"), new LightFuelSystem());
         registry.Register<ITurnSystem>(BuiltIns.Base("needs"), new NeedsSystem());
         registry.Register<ITurnSystem>(BuiltIns.Base("quests"), new QuestSystem());

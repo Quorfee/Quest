@@ -1,4 +1,5 @@
 using System.Globalization;
+using Calendar = Quest.Engine.Time.Calendar;
 using Quest.Engine.Content;
 using Quest.Engine.Core;
 using Quest.Engine.Ledger;
@@ -70,9 +71,15 @@ public sealed class GameSession
         }
 
         Events = new EventBus();
+        var calendar = content.Setting("calendar") is { } cal ? content.Calendars.GetValueOrDefault(Id.Qualify(cal, "base")) : content.Calendars.Values.FirstOrDefault();
+        Calendar = new Calendar(calendar ?? Calendar.Default, int.TryParse(content.Setting("calendar-start"), out var first) ? first : null);
+        var seasonal = calendar is not null;
         var daylight = new DaylightSettings(
             Number("sunrise", 6),
-            Number("sunset", 19));
+            Number("sunset", 19))
+        {
+            Seasonal = seasonal ? t => (Calendar.Sunrise(t), Calendar.Sunset(t)) : null,
+        };
         Clock = new GameClock(Events, ParseStartTime(content.Setting("start-time")), daylight);
 
         var region = (content.Setting("region") is { } r ? content.Get<RegionDefinition>(Id.Parse(r)) : content.Regions.Values.FirstOrDefault())
@@ -138,6 +145,9 @@ public sealed class GameSession
     public EventBus Events { get; }
 
     public GameClock Clock { get; }
+
+    /// <summary>The story's calendar: dates, seasons, day length and the year's temperatures.</summary>
+    public Calendar Calendar { get; }
 
     public RegionGenerator Region { get; }
 

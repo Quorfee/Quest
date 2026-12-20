@@ -59,18 +59,27 @@ public enum DayPhase
     Evening,
 }
 
-/// <summary>When the sun rises and sets. A pack can change these for its latitude.</summary>
+/// <summary>
+/// When the sun rises and sets. A pack can change these for its latitude; with a calendar they follow
+/// the seasons, so winter days are short and summer evenings long.
+/// </summary>
 public sealed record DaylightSettings(double Sunrise = 6.0, double Sunset = 19.0, double TwilightHours = 1.0)
 {
+    /// <summary>Sunrise and sunset for a given time of year, overriding the fixed hours.</summary>
+    public Func<GameTime, (double Sunrise, double Sunset)>? Seasonal { get; init; }
+
+    public (double Sunrise, double Sunset) SunAt(GameTime time) => Seasonal?.Invoke(time) ?? (Sunrise, Sunset);
+
     public DayPhase PhaseAt(GameTime time)
     {
         var h = time.HourOfDay;
-        if (h < Sunrise - TwilightHours || h >= Sunset + TwilightHours + 3)
+        var (rise, set) = SunAt(time);
+        if (h < rise - TwilightHours || h >= set + TwilightHours + 3)
         {
             return DayPhase.Night;
         }
 
-        if (h < Sunrise + TwilightHours)
+        if (h < rise + TwilightHours)
         {
             return DayPhase.Dawn;
         }
@@ -80,20 +89,21 @@ public sealed record DaylightSettings(double Sunrise = 6.0, double Sunset = 19.0
             return DayPhase.Morning;
         }
 
-        if (h < Sunset - TwilightHours)
+        if (h < set - TwilightHours)
         {
             return DayPhase.Afternoon;
         }
 
-        return h < Sunset + TwilightHours ? DayPhase.Dusk : DayPhase.Evening;
+        return h < set + TwilightHours ? DayPhase.Dusk : DayPhase.Evening;
     }
 
     /// <summary>Outdoor daylight from 0 (dark) to 1 (full day), ramping through twilight.</summary>
     public double DaylightAt(GameTime time)
     {
         var h = time.HourOfDay;
-        var rise = Math.Clamp((h - (Sunrise - TwilightHours)) / (2 * TwilightHours), 0, 1);
-        var set = Math.Clamp(((Sunset + TwilightHours) - h) / (2 * TwilightHours), 0, 1);
-        return Math.Min(rise, set);
+        var (rise, set) = SunAt(time);
+        var up = Math.Clamp((h - (rise - TwilightHours)) / (2 * TwilightHours), 0, 1);
+        var down = Math.Clamp(((set + TwilightHours) - h) / (2 * TwilightHours), 0, 1);
+        return Math.Min(up, down);
     }
 }

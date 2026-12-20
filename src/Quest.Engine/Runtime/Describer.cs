@@ -190,6 +190,18 @@ public sealed class Describer(GameSession game)
 
     private string Atmosphere(Place place)
     {
+        var atmosphere = Weathered(place);
+        if (game.Content.Calendars.Count > 0 && place.Area is { } area
+            && game.Content.Places.GetValueOrDefault(area.Id)?.Seasons.GetValueOrDefault(game.Calendar.DateOf(game.Clock.Now).Season.Name) is { } seasonal)
+        {
+            atmosphere = $"{seasonal} {atmosphere}".Trim();
+        }
+
+        return atmosphere;
+    }
+
+    private string Weathered(Place place)
+    {
         var weather = game.Weather.Current;
         if (place.Kind == PlaceKind.Outdoor)
         {

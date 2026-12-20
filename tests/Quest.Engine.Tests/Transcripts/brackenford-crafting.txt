@@ -45,7 +45,7 @@ You make your way by Brackenford to Hollin Wood, about 26 minutes on foot.
 
 Hollin Wood
 
-Oak and holly crowd together, and the light comes down green. The bracken is waist-high and the paths are made by deer. To the north, north-east and east the land gives out into trackless wild. A lid of grey cloud sits low over everything.
+Oak and holly crowd together, and the light comes down green. The bracken is waist-high and the paths are made by deer. To the north, north-east and east the land gives out into trackless wild. Fallen leaves lie deep and russet between the trunks. A lid of grey cloud sits low over everything.
 
 Exits: south-east to Brackenford and south, south-west, west and north-west to open country.
 
@@ -99,7 +99,7 @@ log: Dropped.
 You are carrying a hand axe, two sticks, some straw, a torch and four planks.
 
 > time
-It is afternoon on day 1, a little after 13:00.
+It is afternoon on the 1st of Leaffall, in mid-autumn, year 412 of the Settlement: a little after 13:00.
 
 > undo
 [Previous turn undone.]

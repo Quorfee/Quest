@@ -140,3 +140,21 @@ going without hurts (`harm` per hour for each need at its worst) and the health 
 setting picks a story's default and players can choose another (`quest --survival brutal`). Sleeping
 (`sleep`) clears fatigue fastest in a place tagged `bed` or `inn`, and heals while no need is at its
 worst. Shelter warms you, and a fire (a place tagged `fire`, a forge, a campfire) warms you faster.
+
+## Calendar, seasons and weather
+
+`calendars:` define the months, seasons (each with a midpoint temperature, sunrise and sunset) and
+festivals of a compressed year; values change day by day between season midpoints. The base pack's
+year is 56 days: eight 7-day months and four 14-day seasons. A story sets `calendar-start` (the day of
+the year that game day 1 falls on). Places can add a line per season:
+
+```yaml
+seasons:
+  winter: Only the holly keeps its green; frost furs every bare branch.
+```
+
+Weather fronts arrive at the western edge and cross the land at `front-speed` blocks an hour
+(default 200). Each weather state can shift the temperature (`temperature: -2`) and name what it becomes
+at or below freezing (`frozen: snow`). Temperature falls with height by `lapse` degrees a block
+(default 0.0195, about three times real). Gatherables can grow only in some seasons
+(`seasons: summer autumn`).
