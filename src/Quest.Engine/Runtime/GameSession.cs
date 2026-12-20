@@ -35,6 +35,9 @@ public sealed record GameOptions
 
     /// <summary>The optional AI dialogue plug-in's endpoint, or null for templates only.</summary>
     public AiDialogueSettings? AiDialogue { get; init; }
+
+    /// <summary>Play the story's world as a sandbox, without its main quest.</summary>
+    public bool NoMainQuest { get; init; }
 }
 
 /// <summary>
@@ -50,6 +53,9 @@ public sealed class GameSession
     public static readonly Id TurnsFact = Id.Of("base", "turns");
     public static readonly Id SurvivalFact = Id.Of("base", "survival");
 
+    /// <summary>Set when the game was started without the main quest; kept in the save.</summary>
+    public static readonly Id NoMainQuestFact = Id.Of("base", "no-main-quest");
+
     private readonly HashSet<BlockPos> _dirty = [];
     private readonly Dictionary<string, (int Version, IReadOnlyList<Feature> Features)> _features = new(StringComparer.Ordinal);
     private readonly Dictionary<string, HashSet<string>> _baselineFeatures = new(StringComparer.Ordinal);
@@ -60,11 +66,13 @@ public sealed class GameSession
     private IReadOnlyList<TalkOption>? _menu;
     private string? _lastLine;
     private readonly string? _survivalChoice;
+    private readonly bool _noMainQuest;
 
-    public GameSession(GameContent content, int seed = 1, string? saveDirectory = null, string? survival = null)
+    public GameSession(GameContent content, int seed = 1, string? saveDirectory = null, string? survival = null, bool noMainQuest = false)
     {
         Content = content;
         _survivalChoice = survival;
+        _noMainQuest = noMainQuest;
         Seed = seed;
         SaveDirectory = saveDirectory;
         Random = new Random(seed);
@@ -148,7 +156,7 @@ public sealed class GameSession
 
     public static GameSession Start(GameOptions options)
     {
-        var game = new GameSession(PackLoader.Load(options.Packs, options.Story), options.Seed, options.SaveDirectory, options.Survival);
+        var game = new GameSession(PackLoader.Load(options.Packs, options.Story), options.Seed, options.SaveDirectory, options.Survival, options.NoMainQuest);
         if (options.AiDialogue is { } ai)
         {
             game.Ai.Provider = new OpenAiCompatibleProvider(ai);
@@ -157,6 +165,9 @@ public sealed class GameSession
 
         return game;
     }
+
+    /// <summary>Whether the story's quests are in play; false in a sandbox game started without them.</summary>
+    public bool MainQuest => !World.HasFact(new FactKey(NoMainQuestFact, EntityId.None));
 
     /// <summary>The survival preset in play, chosen at the start and kept in the save.</summary>
     public SurvivalDefinition? Survival =>
@@ -311,6 +322,11 @@ public sealed class GameSession
         var output = new GameOutput();
         output.Add(OutputKind.Title, Title);
         output.Add(OutputKind.Prose, Content.Setting("intro") ?? string.Empty);
+        if (!MainQuest && Content.Quests.Count > 0)
+        {
+            output.Add(OutputKind.Notice, "(You're playing without the main quest: the world is yours to wander.)");
+        }
+
         Describer.Describe(Player, output, full: true);
         MarkVisited();
         QuestSystem.Advance(this, output);
@@ -817,6 +833,10 @@ public sealed class GameSession
         }
 
         Ledger.SetFact(new FactKey(SurvivalFact, EntityId.None), preset.ToString(), cause);
+        if (_noMainQuest)
+        {
+            Ledger.SetFact(new FactKey(NoMainQuestFact, EntityId.None), "true", cause);
+        }
 
         foreach (var definition in Content.Places.Values.OrderBy(p => p.Id))
         {

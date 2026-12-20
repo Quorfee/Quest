@@ -8,6 +8,8 @@ depends:
   base: ">=1.0.0"
 settings:
   title: The Open Isle
+  # The bundled sandbox: what plays when no story is chosen.
+  sandbox: "true"
   island: base:island
   start-time: "day 1, 08:00"
   calendar-start: 14

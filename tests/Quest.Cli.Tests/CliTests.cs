@@ -95,4 +95,12 @@ public class LauncherTests
         Assert.Contains(stories, s => s.Id == "brackenford");
         Assert.DoesNotContain(stories, s => s.Id == "base");
     }
+
+    [Fact]
+    public void With_several_stories_and_none_named_the_bundled_sandbox_plays()
+    {
+        var packs = Engine.Packs.DirectoryPackSource.FindAll(Launcher.FindPacks()!);
+
+        Assert.Equal("isle", Launcher.DefaultStory(packs));
+    }
 }

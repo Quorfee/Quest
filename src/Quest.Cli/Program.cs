@@ -34,7 +34,7 @@ if (options.ListStories)
     return 0;
 }
 
-var story = options.Story ?? (stories.Count == 1 ? stories[0].Id : null);
+var story = options.Story ?? Launcher.DefaultStory(packs);
 if (story is null)
 {
     Console.Error.WriteLine($"Choose a story with --story: {string.Join(", ", stories.Select(s => s.Id))}.");
@@ -76,6 +76,7 @@ try
         Seed = options.Seed,
         SaveDirectory = options.SaveDirectory ?? Launcher.DefaultSaves(story),
         Survival = options.Survival,
+        NoMainQuest = options.NoQuest,
         AiDialogue = options.AiEndpoint is { } endpoint
             ? new AiDialogueSettings
             {

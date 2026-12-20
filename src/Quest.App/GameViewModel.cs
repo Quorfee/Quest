@@ -101,7 +101,7 @@ public sealed class GameViewModel : INotifyPropertyChanged
     /// or are looked for next to the program; saves and settings go under <paramref name="dataFolder"/>, or
     /// the user's local app data. A suspended game is picked up where it was left. Debug mode allows slash commands.
     /// </summary>
-    public void Start(string? story = null, int seed = 1, bool debug = false, string? packsFolder = null, string? dataFolder = null)
+    public void Start(string? story = null, int seed = 1, bool debug = false, string? packsFolder = null, string? dataFolder = null, bool noMainQuest = false)
     {
         _dataFolder = dataFolder ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
@@ -115,7 +115,9 @@ public sealed class GameViewModel : INotifyPropertyChanged
         }
 
         var packs = DirectoryPackSource.FindAll(packsFolder);
-        story ??= packs.Select(PackLoader.ReadManifest).FirstOrDefault(m => m?.Settings.ContainsKey("title") == true)?.Id;
+        // The only story installed, else the bundled sandbox, else the first story.
+        var stories = packs.Select(PackLoader.ReadManifest).Where(m => m?.Settings.ContainsKey("title") == true).Select(m => m!).OrderBy(m => m.Id, StringComparer.Ordinal).ToList();
+        story ??= (stories.Count == 1 ? stories[0] : stories.FirstOrDefault(m => m.Settings.GetValueOrDefault("sandbox") == "true") ?? stories.FirstOrDefault())?.Id;
         if (story is null)
         {
             Show("No story is installed.", "Error");
@@ -131,6 +133,7 @@ public sealed class GameViewModel : INotifyPropertyChanged
                 Seed = seed,
                 SaveDirectory = Path.Combine(_dataFolder, "saves", story),
                 AiDialogue = AiDialogueSettings.FromEnvironment(),
+                NoMainQuest = noMainQuest,
             });
         }
         catch (PackLoadException e)

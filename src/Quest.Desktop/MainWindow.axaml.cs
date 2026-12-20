@@ -21,7 +21,8 @@ public sealed partial class MainWindow : Window
         _model.Story.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(() => StoryScroller.ScrollToEnd(), DispatcherPriority.Background);
         Opened += (_, _) =>
         {
-            _model.Start(debug: Environment.GetCommandLineArgs().Contains("--debug", StringComparer.Ordinal));
+            var args = Environment.GetCommandLineArgs();
+            _model.Start(debug: args.Contains("--debug", StringComparer.Ordinal), noMainQuest: args.Contains("--no-quest", StringComparer.Ordinal));
             CommandBox.Focus();
         };
     }
