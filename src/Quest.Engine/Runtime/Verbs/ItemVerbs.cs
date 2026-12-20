@@ -248,6 +248,7 @@ internal sealed class ItemVerbs : IEngineModule
         c.Ledger.SetFact(new FactKey(Id.Of("base", "gave"), c.Actor.Id, npc.Id), entity.Template.ToString(), cause);
         c.Game.Gossip.Deed("kindness", npc, cause, npc.Name, items.Indefinite(entity));
         c.Say($"{npc.Name} takes {items.Definite(entity)}{(c.Game.People.Leans(npc, "generous") ? " with a warm smile" : string.Empty)}.");
+        c.Game.Radiant.Gave(c, npc, entity);
     }
 }
 

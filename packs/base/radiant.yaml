@@ -1,0 +1,42 @@
+# Radiant quests: errands that grow from people's everyday trouble. Slots are filled from the live
+# world: {giver}, {item} or {creature}, {count} ("three lumps of iron ore") and {reward}.
+# wants: "trade" means whatever the giver's own occupation buys. See docs/PACKS.md.
+radiant:
+  - id: short-of-supplies
+    kind: fetch
+    givers: [smith, innkeeper, miller, carter]
+    wants: [trade]
+    count: 2-3
+    reward: 1.5
+    ask: "Now you mention it, I'm short of {item}. Bring me {count} and I'll give you {reward} for your trouble."
+    journal: "Bring {count} to {giver}."
+    thanks: "Just what I needed. Here's {reward}, as promised."
+  - id: something-to-eat
+    kind: fetch
+    givers: [labourer, fisher, weaver, herder]
+    wants: [bread, apple]
+    count: 1-2
+    reward: 2
+    chance: 0.4
+    ask: "I've been at it since dawn and not had a bite. Fetch me {count}, would you? There's {reward} in it."
+    journal: "Bring {count} to {giver}, who's hungry."
+    thanks: "Oh, that's better. Here: {reward}. You're a good sort."
+  - id: pest-at-the-stock
+    kind: hunt
+    givers: [farmer, herder]
+    wants: [fox, crow, badger]
+    count: 1-2
+    reward: 1
+    ask: "There's been {count} at my stock, bold as brass. Deal with them and there's {reward} for you."
+    journal: "Deal with {count} troubling {giver}'s stock."
+    thanks: "That's a weight off. Here's {reward}, and thank you."
+  - id: meat-for-the-pot
+    kind: hunt
+    givers: [innkeeper]
+    wants: [rabbit, hare]
+    count: 2
+    reward: 1.5
+    chance: 0.4
+    ask: "The pot's thin this week. Bring down {count} and I'll pay you {reward}."
+    journal: "Hunt {count} for {giver}'s pot."
+    thanks: "That'll make a fine stew. {reward}, as agreed."

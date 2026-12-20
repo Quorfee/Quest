@@ -456,3 +456,42 @@ public sealed record FactionDefinition : IDefinition
     /// <summary>How it regards a newcomer, -100 to 100.</summary>
     public double Standing { get; init; }
 }
+
+/// <summary>
+/// A radiant quest template: an errand that grows from someone's ordinary problems. The slots
+/// ({giver}, {item}, {count}, {reward}) are filled from the live world when they ask.
+/// </summary>
+public sealed record RadiantDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    /// <summary>fetch (bring them things) or hunt (deal with a creature).</summary>
+    public string Kind { get; init; } = "fetch";
+
+    /// <summary>Occupations who might ask, by id; anyone if left out.</summary>
+    public IReadOnlyList<string> Givers { get; init; } = [];
+
+    /// <summary>
+    /// What they want: item ids or groups (fetch), creature ids (hunt), or "trade" for whatever the
+    /// giver's occupation buys.
+    /// </summary>
+    public IReadOnlyList<string> Wants { get; init; } = [];
+
+    /// <summary>How many, as a range ("2-4").</summary>
+    public string Count { get; init; } = "1";
+
+    /// <summary>The reward as a multiple of the goods' value (fetch) or the creature's toughness (hunt).</summary>
+    public double Reward { get; init; } = 1.5;
+
+    /// <summary>How they put it.</summary>
+    public required string Ask { get; init; }
+
+    /// <summary>The journal line while it's open.</summary>
+    public string? Journal { get; init; }
+
+    /// <summary>What they say when it's done.</summary>
+    public string Thanks { get; init; } = "That's grand. Here's {reward}, as promised.";
+
+    /// <summary>How likely they are to have it on any given day, 0 to 1.</summary>
+    public double Chance { get; init; } = 0.6;
+}

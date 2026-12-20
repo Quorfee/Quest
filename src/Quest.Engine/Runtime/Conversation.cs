@@ -17,6 +17,9 @@ public sealed class Conversation(GameSession game)
 {
     internal static readonly Id ToldProp = Id.Of("base", "told");
     private readonly Dictionary<string, int> _lastUsed = new(StringComparer.Ordinal);
+    /// <summary>The topic for asking if there's anything you can do for them.</summary>
+    internal const string ErrandTopic = "job-errand";
+
     private int _uses;
 
     private static readonly Dictionary<string, string[]> Defaults = new(StringComparer.Ordinal)
@@ -92,6 +95,17 @@ public sealed class Conversation(GameSession game)
             });
         }
 
+        // Errands: whether there's anything you can do for them.
+        if (game.Content.Radiant.Count > 0)
+        {
+            knowledge.Add(new KnowledgeDefinition
+            {
+                Topic = ErrandTopic,
+                Keywords = ["errand", "errands", "jobs", "a job", "anything i can do", "favour", "chores"],
+                Says = "Kind of you to ask.",
+            });
+        }
+
         // News: the freshest thing they've seen or heard.
         var news = game.Gossip.Known(npc).FirstOrDefault();
         knowledge.Add(new KnowledgeDefinition
@@ -153,6 +167,12 @@ public sealed class Conversation(GameSession game)
     {
         LastPartner = npc.Id;
         var knowledge = Find(npc, topic);
+        if (knowledge?.Topic == ErrandTopic)
+        {
+            game.Radiant.Ask(c, npc);
+            return;
+        }
+
         string line;
         if (knowledge is null)
         {
@@ -198,7 +218,7 @@ public sealed class Conversation(GameSession game)
             c.Ledger.SetProperty(npc.Id, ToldProp, string.Join(',', told.Order(StringComparer.Ordinal)), c.Cause($"{npc.Name} brings it up"));
         }
         var topics = KnowledgeOf(npc)
-            .Where(k => !k.Topic.StartsWith("person-", StringComparison.Ordinal) && !k.Topic.StartsWith("place-", StringComparison.Ordinal) && !k.Topic.StartsWith("event-", StringComparison.Ordinal) && !k.Topic.StartsWith("faction-", StringComparison.Ordinal) && !k.Topic.StartsWith("faith-", StringComparison.Ordinal) && k.Topic is not ("self" or "news"))
+            .Where(k => !k.Topic.StartsWith("person-", StringComparison.Ordinal) && !k.Topic.StartsWith("place-", StringComparison.Ordinal) && !k.Topic.StartsWith("event-", StringComparison.Ordinal) && !k.Topic.StartsWith("faction-", StringComparison.Ordinal) && !k.Topic.StartsWith("faith-", StringComparison.Ordinal) && k.Topic != ErrandTopic && k.Topic is not ("self" or "news"))
             .Select(k => k.Keywords.Count > 0 ? k.Keywords[0] : k.Topic)
             .Take(3)
             .ToList();

@@ -177,6 +177,7 @@ internal sealed class CombatSystem : ITurnSystem
             {
                 var where = game.PlaceOf(target)?.Name ?? "the wilds";
                 game.Gossip.Deed(target.Kind == EntityKind.Npc ? "death" : "kill", target, cause, target.Kind == EntityKind.Npc ? target.Name : game.Items.Indefinite(target), game.Items.Definite(target), where);
+                game.Radiant.Killed(target, context.Output, cause);
             }
         }
     }

@@ -48,6 +48,8 @@ public sealed class TalkMenu(GameSession game)
         ["talk-flatter"] = ["You keep the finest {place} I've seen.", "Folk speak well of you, you know."],
         ["talk-insult"] = ["You look like a goblin that's eaten a wasps' nest.", "Do you always look this sour, or is it just for me?"],
         ["talk-farewell"] = ["Goodbye.", "I'll be on my way."],
+        ["talk-errand"] = ["Is there anything I can do for you?", "You look like you could use a hand."],
+        ["talk-errand-again"] = ["About that errand...", "About what you asked of me..."],
         ["reply-flatter"] = ["Ha! Go on with you.", "Well, that's kind of you to say."],
         ["reply-flatter-sceptical"] = ["Save your breath. What do you want?", "Flattery buys nothing here."],
         ["reply-insult"] = ["Charming. Get out of my sight.", "Say that again and see what happens."],
@@ -86,6 +88,12 @@ public sealed class TalkMenu(GameSession game)
                      .Take(2))
         {
             options.Add(new(Line(npc, "talk-topic").Replace("{topic}", Article(topic.Keywords[0]), StringComparison.Ordinal), "knowledge", Sentiment.Neutral, $"ask {name} about {topic.Keywords[0]}"));
+        }
+
+        // An errand they'd give you, or one you're doing for them.
+        if (game.Radiant.OfferFor(npc) is not null)
+        {
+            options.Add(new(Line(npc, game.Radiant.JobFrom(npc) is null ? "talk-errand" : "talk-errand-again"), "errand", Sentiment.Polite, $"ask {name} about errands"));
         }
 
         var place = game.People.OccupationOf(npc)?.Name switch

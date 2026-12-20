@@ -578,3 +578,32 @@ next stage anyway.
 
 The **journal** (`journal`) shows each quest you've started with the `journal` line of the latest
 stage that has one. Finished quests come last.
+
+## Radiant quests: errands from local trouble
+
+`radiant` templates are errands that grow from people's everyday problems. When the player asks
+someone if there's anything they can do (`ask Ida about errands`, or the talk menu's "Is there
+anything I can do for you?"), the first template that fits the person's occupation, and passes
+its daily `chance`, fills its slots from the live world.
+
+```yaml
+radiant:
+  - id: short-of-supplies
+    kind: fetch                      # fetch: bring them things; hunt: deal with a creature
+    givers: [smith, innkeeper]       # occupations who ask; anyone if left out
+    wants: [trade]                   # item ids or groups, creature ids, or "trade" (what the giver buys)
+    count: 2-3
+    reward: 1.5                      # times the goods' value, or the creature's toughness
+    chance: 0.6                      # how likely they have it on a given day
+    ask: "I'm short of {item}. Bring me {count} and I'll give you {reward}."
+    journal: "Bring {count} to {giver}."
+    thanks: "Just what I needed. Here's {reward}."
+```
+
+Slots: `{giver}`, `{item}` or `{creature}`, `{count}` ("three lumps of iron ore") and `{reward}`.
+Rewards are balanced from the goods: value × count × `reward` for a fetch, and
+(health + strength) ÷ 2 × count × `reward` for a hunt, with a small minimum. A fetch is done when
+the last item is handed over. A hunt is paid when you're back in the same place as the giver.
+Finishing an errand pays the reward, raises the giver's regard and their faction's standing, and
+gets talked about. Each person sets you at most one errand a day. Open errands show in the
+journal and are saved with the game.
