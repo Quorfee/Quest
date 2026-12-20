@@ -103,6 +103,9 @@ public sealed record OccupationDefinition : IDefinition
     /// <summary>Their day, hour by hour; the engine's ordinary working day if left out.</summary>
     public IReadOnlyList<ScheduleBlock> Schedule { get; init; } = [];
 
+    /// <summary>What they sell across the counter (drink, food) to its price in the smallest coin.</summary>
+    public IReadOnlyDictionary<string, int> Serves { get; init; } = new Dictionary<string, int>();
+
     /// <summary>Where the work is done when it isn't an authored place: outdoors (by their door) or indoors (at home).</summary>
     public string Works { get; init; } = "outdoors";
 }

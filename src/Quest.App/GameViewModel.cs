@@ -167,7 +167,7 @@ public sealed class GameViewModel : INotifyPropertyChanged
 
         if (chip.Kind == ChipKind.Thing && chip.Key is { } key)
         {
-            ShowChips(chip.Label, _game.Chips.VerbsFor(key), _game.Chips.Topics(key));
+            ShowChips(chip.Label, _game.Chips.VerbsFor(key), _game.Chips.Talk(key).Concat(_game.Chips.Topics(key)));
             return true;
         }
 

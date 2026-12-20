@@ -95,7 +95,7 @@ public class GossipTests
         Assert.Contains("I'm Brannagh", first, StringComparison.Ordinal);
         Assert.DoesNotContain("I'm Brannagh", second, StringComparison.Ordinal);
         Assert.Equal(3, game.Gossip.Meetings(brannagh));
-        Assert.Contains(cold, ColdGreetings.Select(g => $"Brannagh says, “{g}”"));
+        Assert.Contains(cold.Split('\n')[0], ColdGreetings.Select(g => $"Brannagh says, “{g}”"));
     }
 
     [Fact]

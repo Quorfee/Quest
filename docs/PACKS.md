@@ -418,3 +418,26 @@ NPCs remember meeting the player: a second greeting is "Back again?", a fond one
 friend!", a cold one "Ah, you again..." (phrases `greeting-again`, `greeting-warm`,
 `greeting-cold`), and they bring up what they have heard of the player once. "Ask X about the
 news" gets the freshest thing they know.
+
+## Talking: the menu of intents
+
+"Talk to X" greets you, then offers a numbered menu; type the number or ask in your own words.
+The options come from your needs (thirsty, hungry), what they sell, the news, what they are known
+for, a compliment, an insult, goodbye and something else. Every option is an ordinary command
+(`ask brannagh about a drink`, `compliment brannagh`, `insult brannagh`, `say goodbye to brannagh`),
+and the same options are the touch-screen tiles. Each comes across with a sentiment that writes
+the NPC's regard for you.
+
+An occupation's `serves` is what it sells across the counter, in the smallest coin:
+
+```yaml
+occupations:
+  - id: innkeeper
+    serves: { drink: 2, food: 4 }
+```
+
+Packs can reword any line with phrases: `talk-drink`, `talk-food`, `talk-news`, `talk-topic`,
+`talk-flatter`, `talk-insult` and `talk-farewell` for what you say, and `reply-served`,
+`reply-broke`, `reply-none`, `reply-flatter`, `reply-insult` (or with `-brave`, `-timid` or
+`-sceptical`) for what they answer. The `nod` phrase is what an old guard says, rarely and once a
+game, about the end of their wandering days.

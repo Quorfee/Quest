@@ -83,7 +83,7 @@ public sealed class ChipTests : IDisposable
 
         var commands = game.Chips.Actions().Select(c => c.Command)
             .Concat(game.Chips.Things().SelectMany(t => game.Chips.VerbsFor(t.Key!)).SelectMany(v => v.Then.Select(c => c.Command).Append(v.Command)))
-            .Concat(game.Chips.Things().SelectMany(t => game.Chips.Topics(t.Key!)).Select(c => c.Command))
+            .Concat(game.Chips.Things().SelectMany(t => game.Chips.Topics(t.Key!).Concat(game.Chips.Talk(t.Key!))).Select(c => c.Command))
             .Distinct()
             .ToList();
 

@@ -173,7 +173,30 @@ public sealed class Conversation(GameSession game)
             .ToList();
         var hint = topics.Count == 0 || game.People.Leans(npc, "terse") ? string.Empty : $" Folk ask me about {Text.List(topics)}, mostly.";
         var name = met == 0 ? $" I'm {npc.Name}." : string.Empty;
-        c.Say($"{npc.Name} says, “{greeting}{name}{(met == 0 ? hint : string.Empty)}”");
+        var nod = Nod(npc, c) is { } line ? " " + line : string.Empty;
+
+        c.Say($"{npc.Name} says, “{greeting}{name}{(met == 0 ? hint : string.Empty)}{nod}”");
+    }
+
+    internal static readonly Id NodFact = Id.Of("base", "nod");
+
+    /// <summary>The legendary nod: an old guard, rarely and once a game, says what ended their wandering.</summary>
+    private string? Nod(Entity npc, ActionContext c)
+    {
+        var nodKey = new FactKey(NodFact, EntityId.None);
+        if (game.World.HasFact(nodKey) || game.People.OccupationOf(npc)?.Id.Name != "guard" || game.People.AgeOf(npc) < 45)
+        {
+            return null;
+        }
+
+        var lines = game.Content.Phrases.Values.Where(p => p.Use == "nod").SelectMany(p => p.Variants).ToList();
+        if (lines.Count == 0 || PeopleService.Seeded(game.Seed, $"nod:{npc.Id.Value}:{game.Turns}").NextDouble() >= 0.15)
+        {
+            return null;
+        }
+
+        c.Ledger.SetFact(nodKey, npc.Id.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), c.Cause($"{npc.Name} remembers"));
+        return lines[0];
     }
 
     /// <summary>A short remark in passing about the weather, if they have one, kept separate from real conversation.</summary>

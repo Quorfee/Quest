@@ -78,6 +78,6 @@ residents:
     where: [town, city]
     species: { base:human: 1 }
     cultures: { dunfolk: 3, skerrifolk: 1 }
-    fixed: { base:innkeeper: 2, base:smith: 1, base:merchant: 2, base:priest: 1, base:carter: 1 }
+    fixed: { base:innkeeper: 2, base:smith: 1, base:merchant: 2, base:priest: 1, base:carter: 1, base:guard: 2 }
     others: { base:labourer: 3, base:weaver: 2, base:farmer: 2, base:miller: 1, base:fisher: 1 }
     household: 1-3

@@ -55,6 +55,17 @@ You can see a brass lamp and a loaf of bread here. Brannagh the innkeeper is her
 > talk
 Brannagh says, “Well met. I'm Brannagh. Folk ask me about brooch, cave and ale, mostly.”
 
+1. “Can I have a drink?”
+2. “Can I buy some food?”
+3. “Tell me what's been going on.”
+4. “What can you tell me about the brooch?”
+5. “What can you tell me about the cave?”
+6. “You keep the finest inn I've seen.”
+7. “You look like a goblin that's eaten a wasps' nest.”
+8. “Goodbye.”
+9. Something else...
+(Choose a number, or ask them about something.)
+
 > ask brannagh about the brooch
 Brannagh says, “Of course! My grandmother's silver brooch. A crow took it off the windowsill and carried it up to Crow Hill. There's a cave on the south face where the creatures den. Bring it back and you'll eat free all winter. Take the lamp from the shelf; it's black as pitch in there.”
 

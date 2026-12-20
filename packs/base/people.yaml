@@ -27,6 +27,7 @@ occupations:
     works: indoors
     doing: [wiping down the tables, stirring a pot over the fire, rolling a barrel across the floor]
     skills: { cooking: 3, trading: 2 }
+    serves: { drink: 2, food: 4 }   # coppers across the counter
     # The inn keeps late hours.
     schedule:
       - { hours: 23-6, at: home, sleep: true }
@@ -90,3 +91,10 @@ occupations:
     doing: [sweeping the shrine step, murmuring over a candle, reading from an old book]
     skills: { lore: 3, persuasion: 2 }
     stats: { wisdom: 1, peace: 1 }
+  - id: guard
+    name: guard
+    doing: [leaning on a spear, watching the road, stamping their feet against the cold]
+    skills: { melee: 4, evasion: 2 }
+    stats: { strength: 1, stamina: 1 }
+    knowledge:
+      - { topic: trouble, keywords: [trouble, bandits, danger, law, crime], says: "Keep your nose clean and you'll have no trouble from me. The roads are another matter after dark." }
