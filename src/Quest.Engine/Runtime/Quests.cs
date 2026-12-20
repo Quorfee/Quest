@@ -27,6 +27,11 @@ internal sealed partial class QuestSystem : ITurnSystem
 
     internal static void Advance(GameSession game, GameOutput output)
     {
+        if (!game.MainQuest)
+        {
+            return;
+        }
+
         foreach (var quest in game.Content.Quests.Values.OrderBy(q => q.Id))
         {
             Recast(game, output, quest);
@@ -312,7 +317,7 @@ internal sealed partial class QuestSystem : ITurnSystem
     {
         var open = new List<string>();
         var done = new List<string>();
-        foreach (var quest in game.Content.Quests.Values.OrderBy(q => q.Id))
+        foreach (var quest in game.Content.Quests.Values.Where(_ => game.MainQuest).OrderBy(q => q.Id))
         {
             if (StageOf(game, quest) is not { } current || IndexOf(quest, current) is var index && index < 0)
             {

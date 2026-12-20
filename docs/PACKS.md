@@ -607,3 +607,17 @@ the last item is handed over. A hunt is paid when you're back in the same place 
 Finishing an errand pays the reward, raises the giver's regard and their faction's standing, and
 gets talked about. Each person sets you at most one errand a day. Open errands show in the
 journal and are saved with the game.
+
+## Playing without a story
+
+The game plays out of the box. The bundled packs are ordinary packs: `base` holds materials,
+everyday items, crafting trees, wildlife by habitat, the human species, occupations, shops and
+errands. `isle` ("The Open Isle") adds a whole generated island, with cultures, residents for each
+kind of settlement, faiths and factions. It has no main quest. A story pack marks itself as the
+bundled sandbox with `sandbox: "true"` in its settings. When several stories are installed and
+none is named, that's the one that plays.
+
+Any story's world can also be played as a sandbox, without its main quest. In the command line use
+`quest --story brackenford --no-quest`, and on the desktop use `--no-quest`. Front ends pass
+`NoMainQuest` in `GameOptions`. The choice is kept in the save. Radiant errands, trade, factions
+and everything else still work.

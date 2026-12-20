@@ -31,6 +31,23 @@ internal static class Launcher
             .Select(m => (m!.Id, m.Settings["title"]))
             .OrderBy(s => s.Id, StringComparer.Ordinal)];
 
+    /// <summary>The story to play when none is named: the only one installed, else the bundled sandbox.</summary>
+    public static string? DefaultStory(IReadOnlyList<IPackSource> packs)
+    {
+        var stories = Stories(packs);
+        if (stories.Count == 1)
+        {
+            return stories[0].Id;
+        }
+
+        return packs
+            .Select(p => PackLoader.ReadManifest(p))
+            .Where(m => m is not null && m.Settings.ContainsKey("title") && m.Settings.TryGetValue("sandbox", out var sandbox) && sandbox == "true")
+            .Select(m => m!.Id)
+            .Order(StringComparer.Ordinal)
+            .FirstOrDefault();
+    }
+
     public static string DefaultSaves(string story) =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "Quest", "saves", story);
 

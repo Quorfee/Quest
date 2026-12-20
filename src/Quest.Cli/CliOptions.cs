@@ -27,6 +27,8 @@ internal sealed record CliOptions
 
     public bool IslandMap { get; init; }
 
+    public bool NoQuest { get; init; }
+
     public bool Help { get; init; }
 
     public string? AiEndpoint { get; init; }
@@ -36,7 +38,8 @@ internal sealed record CliOptions
     public const string Usage = """
         quest [options]
 
-          --story <id>       the story pack to play (default: the only story installed)
+          --story <id>       the story pack to play (default: the only story, else the bundled sandbox)
+          --no-quest         play the story's world as a sandbox, without its main quest
           --packs <folder>   where packs are installed (default: next to the program)
           --seed <number>    world seed (default: 1)
           --saves <folder>   where saved games go
@@ -81,6 +84,7 @@ internal sealed record CliOptions
                     "--width" => options with { Width = int.Parse(Value(), CultureInfo.InvariantCulture) },
                     "--script" => options with { Script = Value() },
                     "--debug" => options with { Debug = true },
+                    "--no-quest" => options with { NoQuest = true },
                     "--island-map" => options with { IslandMap = true },
                     "--ai" => options with { AiEndpoint = Value() },
                     "--ai-model" => options with { AiModel = Value() },
