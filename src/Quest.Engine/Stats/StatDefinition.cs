@@ -84,6 +84,9 @@ public static class CoreStats
     public static readonly Id Durability = Id.Of("base", "durability");
     public static readonly Id Obligation = Id.Of("base", "obligation");
 
+    /// <summary>Money owed, in the smallest coin: a creditor's Owed towards a debtor is what the debtor owes them.</summary>
+    public static readonly Id Owed = Id.Of("base", "owed");
+
     /// <summary>Every id above, so a loader can check the base pack defines them.</summary>
     public static IReadOnlyList<Id> All { get; } =
     [

@@ -97,6 +97,7 @@ internal sealed class PeopleVerbs : IEngineModule
             c.Ledger.SetFlag(defender.Id, Props.Hostile, true, cause);
             if (defender.Kind == EntityKind.Npc)
             {
+                game.Gossip.Deed("attack", defender, cause, defender.Name);
                 foreach (var kin in game.People.Wronged(defender, 40, cause))
                 {
                     c.Say($"{kin.Name} rounds on you: “Get away from {game.People.CallsThem(kin, defender) ?? defender.Name}!”");

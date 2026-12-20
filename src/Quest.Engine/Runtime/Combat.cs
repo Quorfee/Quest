@@ -171,7 +171,13 @@ internal sealed class CombatSystem : ITurnSystem
 
         if (game.Stats.Value(target.Id, CoreStats.Health) <= 0)
         {
-            Defeat(game, target, context.Output, context.Cause($"{target.Name} falls"));
+            var cause = context.Cause($"{target.Name} falls");
+            Defeat(game, target, context.Output, cause);
+            if (context.Actor == game.Player)
+            {
+                var where = game.PlaceOf(target)?.Name ?? "the wilds";
+                game.Gossip.Deed(target.Kind == EntityKind.Npc ? "death" : "kill", target, cause, target.Kind == EntityKind.Npc ? target.Name : game.Items.Indefinite(target), game.Items.Definite(target), where);
+            }
         }
     }
 
