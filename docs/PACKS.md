@@ -225,3 +225,29 @@ travel-events:
 
 A stopped journey can be taken up again with `continue`. Off the road, fog or darkness can get you
 lost: you lose an hour or two and find your bearings somewhere off the way.
+
+## Paid transport and money
+
+A `transport:` entry is a service between settlements on an island. Routes follow the roads.
+
+```yaml
+transport:
+  - id: coach
+    name: the stage coach
+    nouns: [coach, stagecoach]
+    serves: [town, city]          # settlement kinds it stops at
+    next-stop-only: false         # true: only to the next stop along each road, like a carrier
+    fare: 1.5                     # coppers for each plan cell of road
+    pace: 0.45                    # share of walking time the ride takes
+    departs: [9]                  # hours it leaves
+    passengers: [a wool merchant, a priest on his rounds]
+    rumours: ["The garrison at {town} has been doubled."]   # {town} becomes known to the player
+```
+
+Players use `fares` (or `timetable`) to see what leaves and `ride the cart to Penford` (or
+`catch the coach to Ashwick`) to go. Every settlement passed on the way becomes known, so the
+player can walk back there with `go to`.
+
+Coins are stats of kind `coin`; each coin's `worth` is its value in the smallest coin, so the
+engine can make change. A story's `purse` setting (`purse: "3 silver, 10 copper"`) is what the
+player starts with, and `ferry-fare` is what a ferryman charges to cross a lake on foot.

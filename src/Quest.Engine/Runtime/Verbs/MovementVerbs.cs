@@ -24,6 +24,65 @@ internal sealed class MovementVerbs : IEngineModule
         registry.Register<IVerbHandler>(BuiltIns.Base("enter"), new Verb(Enter));
         registry.Register<IVerbHandler>(BuiltIns.Base("leave"), new Verb(Leave));
         registry.Register<IVerbHandler>(BuiltIns.Base("continue"), new Verb(Continue));
+        registry.Register<IVerbHandler>(BuiltIns.Base("ride"), new Verb(Ride));
+        registry.Register<IVerbHandler>(BuiltIns.Base("fares"), new Verb(Fares));
+    }
+
+    /// <summary>"ride the cart to Penford", "catch the coach to Ashwick".</summary>
+    private static void Ride(ActionContext c)
+    {
+        var game = c.Game;
+        if (c.Actor.Position is not { } at || game.Overland.SettlementAt(at) is not { } here)
+        {
+            c.Fail("Carts and coaches only stop in towns and villages.");
+            return;
+        }
+
+        var rides = game.Transport.From(here);
+        if (rides.Count == 0)
+        {
+            c.Fail($"Nothing stops in {here.Name} to carry passengers.");
+            return;
+        }
+
+        var named = game.Transport.Named(c.Frame.Text);
+        if (named.Count > 0 && !rides.Any(r => named.Contains(r.Service)))
+        {
+            c.Fail($"{Text.Capitalise(named[0].Name)} doesn't stop in {here.Name}.");
+            return;
+        }
+
+        var to = game.Overland.Named(c.Frame.Text.Replace(here.Name, string.Empty, StringComparison.OrdinalIgnoreCase));
+        if (to is null)
+        {
+            c.Fail($"Where to? {string.Join(' ', game.Transport.Timetable(here))}");
+            return;
+        }
+
+        var options = rides.Where(r => r.To == to && (named.Count == 0 || named.Contains(r.Service))).OrderBy(r => r.Wait).ThenBy(r => r.Fare).ToList();
+        if (options.Count == 0)
+        {
+            c.Fail(named.Count > 0
+                ? $"{Text.Capitalise(named[0].Name)} doesn't go to {to.Name} from here."
+                : $"Nothing goes from here to {to.Name}. You'll have to walk.");
+            return;
+        }
+
+        game.Transport.Take(c, options[0]);
+    }
+
+    /// <summary>"fares", "timetable": what leaves from here, when, and for how much.</summary>
+    private static void Fares(ActionContext c)
+    {
+        var game = c.Game;
+        if (c.Actor.Position is not { } at || game.Overland.SettlementAt(at) is not { } here)
+        {
+            c.Fail("There's no timetable out here.");
+            return;
+        }
+
+        var lines = game.Transport.Timetable(here).ToList();
+        c.Say(lines.Count == 0 ? $"Nothing stops in {here.Name} to carry passengers." : string.Join(' ', lines));
     }
 
     /// <summary>"continue": takes up a journey that was interrupted.</summary>

@@ -1,0 +1,31 @@
+# Paid travel between settlements on an island. Fares are in coppers for each plan cell of road;
+# pace is the share of walking time the ride takes. A carrier goes only to the next stop along each
+# road; a coach goes to anywhere it serves.
+transport:
+  - id: cart
+    name: the carrier's cart
+    nouns: [cart, carrier, carrier's cart, wagon]
+    serves: [hamlet, village, town, city]
+    next-stop-only: true
+    fare: 0.5
+    pace: 0.8
+    departs: [7, 12, 16]
+    passengers: [a farmer's wife with a basket of eggs, a tinker, a lad off to be apprenticed, an old soldier]
+    rumours:
+      - "My sister married a man from {town}. Good folk, but they'll talk your ear off."
+      - "They say the ale in {town} is the best this side of the hills."
+      - "Don't go near {town} after dark, is all I'll say."
+      - "There's a fair at {town} come the next festival. Worth the walk."
+  - id: coach
+    name: the stage coach
+    nouns: [coach, stage coach, stagecoach, stage]
+    serves: [town, city]
+    fare: 1.5
+    pace: 0.45
+    departs: [9]
+    passengers: [a wool merchant, a lawyer's clerk, a priest on his rounds, a lady's maid]
+    rumours:
+      - "Prices in {town} have gone through the roof since the harvest."
+      - "The garrison at {town} has been doubled. Nobody will say why."
+      - "I've family in {town}. You could do worse than settle there."
+      - "The road past {town} is bad this time of year. Mind the ruts."

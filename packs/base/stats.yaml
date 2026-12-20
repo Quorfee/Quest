@@ -25,10 +25,10 @@ stats:
   - { id: health, name: Health, group: temporal, kind: meter, default: 100, min: 0, max: 100 }
   - { id: warmth, name: Warmth, group: temporal, kind: meter, default: 100, min: 0, max: 100 }
   # Fiscal: coins you carry, with weight in kilograms
-  - { id: platinum, name: Platinum, group: fiscal, kind: coin, min: 0, weight-each: 0.01 }
-  - { id: gold, name: Gold, group: fiscal, kind: coin, min: 0, weight-each: 0.01 }
-  - { id: silver, name: Silver, group: fiscal, kind: coin, min: 0, weight-each: 0.01 }
-  - { id: copper, name: Copper, group: fiscal, kind: coin, min: 0, weight-each: 0.01 }
+  - { id: platinum, name: Platinum, group: fiscal, kind: coin, min: 0, weight-each: 0.01, worth: 1000 }
+  - { id: gold, name: Gold, group: fiscal, kind: coin, min: 0, weight-each: 0.01, worth: 100 }
+  - { id: silver, name: Silver, group: fiscal, kind: coin, min: 0, weight-each: 0.01, worth: 10 }
+  - { id: copper, name: Copper, group: fiscal, kind: coin, min: 0, weight-each: 0.01, worth: 1 }
   # Fiscal: held between two specific people
   - { id: obligation, name: Obligation, group: fiscal, kind: relationship, min: -100, max: 100 }
   - { id: respect, name: Respect, group: fiscal, kind: relationship, min: -100, max: 100 }

@@ -313,6 +313,54 @@ public sealed class Overland(GameSession game)
         return null;
     }
 
+    /// <summary>The shortest way between two cells on roads alone, or null if no road joins them.</summary>
+    public IReadOnlyList<PlanCell>? RoadRoute(PlanCell from, PlanCell to)
+    {
+        if (Island is null)
+        {
+            return null;
+        }
+
+        OnRoad(from, from);
+        var next = _roadSteps!.GroupBy(s => s.Item1).ToDictionary(g => g.Key, g => g.Select(s => s.Item2).ToList());
+        var spent = new Dictionary<PlanCell, double> { [from] = 0 };
+        var came = new Dictionary<PlanCell, PlanCell>();
+        var open = new PriorityQueue<PlanCell, double>();
+        open.Enqueue(from, 0);
+        while (open.TryDequeue(out var current, out var cost))
+        {
+            if (current == to)
+            {
+                var path = new List<PlanCell> { to };
+                while (came.TryGetValue(path[^1], out var back))
+                {
+                    path.Add(back);
+                }
+
+                path.Reverse();
+                return path;
+            }
+
+            if (cost > spent[current])
+            {
+                continue;
+            }
+
+            foreach (var n in next.GetValueOrDefault(current) ?? [])
+            {
+                var total = spent[current] + current.DistanceTo(n);
+                if (!spent.TryGetValue(n, out var known) || total < known)
+                {
+                    spent[n] = total;
+                    came[n] = current;
+                    open.Enqueue(n, total);
+                }
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Plan cells of effort to walk from one cell to its neighbour.</summary>
     public double Cost(PlanCell a, PlanCell b)
     {
@@ -403,6 +451,21 @@ public sealed class Overland(GameSession game)
             var hours = minutes / 60;
             var biome = plan.BiomeAt(b).ToString();
             Remark(c, told, a, b, road);
+
+            // A ferry over a lake wants its fare, once each crossing.
+            if (road && plan.BiomeAt(b) == Biome.Lake && plan.BiomeAt(a) != Biome.Lake)
+            {
+                var fare = double.TryParse(game.Content.Setting("ferry-fare"), NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? f : 2;
+                if (!game.Purse.Pay(c.Actor, fare, c.Cause("you pay the ferryman")))
+                {
+                    var bank = island.DryNear(island.Node(a).X, island.Node(a).Y);
+                    c.Output.Notice($"The ferryman wants {game.Purse.Describe(fare)} to take you over the water, and you haven't got it.");
+                    Stop(c, to, bank, elapsed, "the ferryman turns you away");
+                    return true;
+                }
+
+                c.Say($"You pay the ferryman {game.Purse.Describe(fare)}, and he rows you across the still water.");
+            }
 
             foreach (var e in events)
             {
