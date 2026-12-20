@@ -616,7 +616,18 @@ public static partial class PackLoader
                 Check<PlaceDefinition>(place, $"Creature '{creature.Id}'");
             }
 
-            foreach (var item in creature.Loot)
+            Check<ItemDefinition>(creature.Den, $"Creature '{creature.Id}' den");
+            if (!creature.Den.IsEmpty && content.Items.GetValueOrDefault(creature.Den) is { } den && !den.Behaviours.ContainsKey("container"))
+            {
+                errors.Add($"Creature '{creature.Id}' has den '{creature.Den}', which isn't a container.");
+            }
+
+            if (creature.Active is not ("any" or "day" or "night"))
+            {
+                errors.Add($"Creature '{creature.Id}' is active '{creature.Active}'. Use any, day or night.");
+            }
+
+            foreach (var item in creature.Loot.Concat(creature.DenLoot))
             {
                 Check<ItemDefinition>(item, $"Creature '{creature.Id}'");
             }

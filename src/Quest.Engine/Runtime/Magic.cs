@@ -109,6 +109,19 @@ public sealed class Magic(GameSession game)
         var sign = spell.Operation.Id.Name == "weaken" ? -1 : 1;
         var delta = (property.Inverse && !targetIsItem ? -1 : 1) * sign * amount;
 
+        // Life works backwards on the dead: there is none in them to draw, and life poured in burns them.
+        var burns = false;
+        if (property.Source == "living" && game.People.CreatureOf(target) is { Undead: true })
+        {
+            if (sign < 0)
+            {
+                c.Say($"You reach for the life in {Name(target)} and find none. The dead have nothing to give.");
+                return false;
+            }
+
+            burns = true;
+        }
+
         // Mimic: borrow the property from a named source, as far as it has more of it than the target.
         if (spell.Operation.Id.Name == "mimic")
         {
@@ -136,6 +149,23 @@ public sealed class Magic(GameSession game)
         }
 
         source ??= Source(caster, target, property);
+        if (burns)
+        {
+            // The price is paid as ever; the dead take it as a wound.
+            Shift(target, stat, -delta, cause, null);
+            if (source is not null && source != target && !property.Stat.IsEmpty)
+            {
+                Shift(source, property.Stat, -delta, cause, lasting ? null : TimeSpan.FromHours(2));
+            }
+
+            c.Say($"Life pours into {Name(target)} and sears it like fire; the dead cannot hold it."
+                + (source is null || source == target ? "" : source == caster ? " The price is taken from you." : " " + Fill(property.Reaction, target, source)));
+            Learned(caster, spell, cause);
+            CombatSystem.AfterHarm(c, target);
+            CombatSystem.CheckDeath(game, c.Output, "The working takes more than you have to give. The world goes dark.");
+            return true;
+        }
+
         Shift(target, stat, delta, cause, lasting ? null : TimeSpan.FromHours(2));
         var reactionText = property.Reaction;
         if (source is null)

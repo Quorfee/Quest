@@ -433,6 +433,30 @@ creatures:
 Once a place's creatures are gone, more come after a few days. Creatures with `places:` are still
 put exactly where the author says.
 
+### Dens, hours, venom, resistance and the dead
+
+```yaml
+creatures:
+  - id: badger
+    active: night            # any (default), day or night: only turns up in its habitats then
+    den: badger-sett         # a fixed container item made once where it lives
+    den-loot: [bones]        # what lies in the den
+  - id: adder
+    venom: 3                 # extra harm on every bite (not to the undead)
+  - id: skeleton
+    undead: true             # never flees, sees in the dark, life magic burns it
+    resist: { slash: 0.5, thrust: 0.4, blunt: 1.5 }   # share of each style of blow it takes
+  - id: wraith
+    resist: { all: 0.25 }    # `all` covers any style not named
+```
+
+A beast standing at its own den doesn't flee. Enchanted weapons ignore any resistance below 1, so
+a wraith is worth an enchanter's visit. Casting life into the undead burns them (the source still
+pays the price), and there is no life in them to draw. The base pack's adventure species are the
+grey wolf, giant spider, bog hound and troll; its dead are skeletons, barrow-wights, the drowned
+dead and wraiths, who mostly walk at night. Packs can put places tagged `barrow` on the map for
+the wights.
+
 ## Daily lives: schedules, homes and needs
 
 NPCs keep hours. An occupation's `schedule` says where they are through the day; without one they

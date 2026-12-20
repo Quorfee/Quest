@@ -50,6 +50,8 @@ creatures:
     doing: trotting along a hedge line
     habitats: [forest, grassland, heath, fields]
     chance: 0.2
+    den: fox-earth
+    den-loot: [bones]
   - id: badger
     name: badger
     nouns: [badger, brock, animal]
@@ -62,6 +64,9 @@ creatures:
     doing: snuffling in the leaf litter
     habitats: [forest, wood]
     chance: 0.15
+    active: night
+    den: badger-sett
+    den-loot: [bones]
   - id: wild-boar
     name: wild boar
     nouns: [boar, pig, animal]
@@ -121,3 +126,174 @@ creatures:
     doing: basking in a patch of sun
     habitats: [heath, moor]
     chance: 0.15
+    active: day
+    venom: 3
+    attack-style: thrust
+  - id: raven
+    name: raven
+    nouns: [raven, bird]
+    adjectives: [black, great]
+    description: A great black raven, heavy-beaked, croaking to itself.
+    stats: { health: 5, agility: 14, strength: 2 }
+    attack: 1d2
+    hostile: false
+    temper: timid
+    active: day
+    doing: watching you from a crag
+    habitats: [hills, mountains, moor]
+    chance: 0.25
+  - id: wildcat
+    name: wildcat
+    nouns: [wildcat, cat, animal]
+    adjectives: [wild, striped]
+    description: A thickset tabby wildcat with a blunt, black-ringed tail. It hisses.
+    stats: { health: 10, agility: 17, strength: 4 }
+    attack: 1d4
+    hostile: false
+    temper: fierce
+    active: night
+    doing: crouched low in the bracken
+    habitats: [forest, hills]
+    chance: 0.1
+
+  # Wolves hunt in packs and fight to the last at their den.
+  - id: grey-wolf
+    name: grey wolf
+    nouns: [wolf, animal]
+    adjectives: [grey, lean]
+    description: A lean grey wolf, yellow-eyed, watching you over its shoulder.
+    stats: { health: 22, agility: 14, strength: 9 }
+    attack: 1d6
+    hostile: true
+    pack: true
+    temper: fierce
+    doing: pacing at the edge of the trees
+    habitats: [forest, hills, mountains]
+    group: 2-4
+    chance: 0.06
+    den: wolf-den
+    den-loot: [bones, bones]
+
+  # Things from the old stories, out in the wild places.
+  - id: giant-spider
+    name: giant spider
+    nouns: [spider, arachnid, beast]
+    adjectives: [giant, hairy]
+    description: A spider the size of a hound, all knees and glittering eyes. Its fangs drip.
+    stats: { health: 18, agility: 13, strength: 7 }
+    attack: 1d4
+    venom: 4
+    attack-style: thrust
+    hostile: true
+    temper: wary
+    active: night
+    doing: waiting, perfectly still, in a sheet of web
+    habitats: [forest, marsh]
+    chance: 0.04
+    den: spider-hollow
+    den-loot: [bones, spider-silk, old-coin]
+  - id: bog-hound
+    name: bog hound
+    nouns: [hound, dog, beast]
+    adjectives: [black, bog, shaggy]
+    description: A black shaggy hound with eyes like coals, dripping with marsh water.
+    stats: { health: 28, agility: 12, strength: 11 }
+    attack: 1d8
+    hostile: true
+    temper: relentless
+    active: night
+    doing: padding through the reeds
+    habitats: [marsh, moor]
+    chance: 0.04
+  - id: troll
+    name: troll
+    nouns: [troll, giant, beast]
+    adjectives: [hulking, mossy]
+    description: A hulking troll, grey as a boulder and patched with moss, picking its teeth with a bone.
+    stats: { health: 70, agility: 6, strength: 18, armour: 25 }
+    attack: 2d6
+    attack-style: blunt
+    hostile: true
+    temper: wary
+    resist: { slash: 0.75 }
+    doing: sitting on a rock, grumbling
+    habitats: [mountains, hills]
+    chance: 0.02
+    den: troll-cave
+    den-loot: [bones, bones, old-coin, bronze-torc]
+
+  # The restless dead. They never flee, see in the dark, feel nothing of venom, and life magic burns them.
+  - id: skeleton
+    name: skeleton
+    nouns: [skeleton, bones, dead]
+    adjectives: [walking, yellowed]
+    description: A yellowed skeleton held together by nothing you can see, a rusted blade in its fist.
+    stats: { health: 20, agility: 9, strength: 8 }
+    attack: 1d6
+    hostile: true
+    undead: true
+    active: night
+    resist: { slash: 0.5, thrust: 0.4, blunt: 1.5 }
+    doing: standing in the dark, head tilted, listening
+    habitats: [moor, hills, barrow]
+    chance: 0.03
+    den: barrow
+    den-loot: [bones, old-coin, bronze-torc]
+  - id: barrow-wight
+    name: barrow-wight
+    nouns: [wight, dead, ghoul]
+    adjectives: [barrow, pale]
+    description: A pale shrunken thing in rotted grave-linen, crowned with tarnished bronze. Its fingers are long.
+    stats: { health: 35, agility: 10, strength: 12 }
+    attack: 1d8
+    hostile: true
+    undead: true
+    active: night
+    resist: { slash: 0.75, thrust: 0.75 }
+    doing: crouched over the grave goods, crooning
+    habitats: [barrow]
+    chance: 0.5
+    den: barrow
+    den-loot: [bones, bronze-torc, old-coin, old-coin]
+  - id: drowned-dead
+    name: drowned dead
+    nouns: [corpse, dead, drowned]
+    adjectives: [drowned, bloated]
+    description: A bloated corpse in weed-hung rags, river water running from its mouth.
+    stats: { health: 25, agility: 6, strength: 10 }
+    attack: 1d6
+    attack-style: blunt
+    hostile: true
+    undead: true
+    active: night
+    resist: { blunt: 0.6 }
+    doing: dragging itself out of the shallows
+    habitats: [marsh, river, lake, coast]
+    chance: 0.02
+  - id: wraith
+    name: wraith
+    nouns: [wraith, ghost, spirit, shade]
+    adjectives: [grey, cold]
+    description: A grey shape like smoke in the outline of a man. The air around it is bitterly cold.
+    stats: { health: 30, agility: 15, strength: 6 }
+    attack: 1d6
+    hostile: true
+    undead: true
+    active: night
+    resist: { all: 0.25 }
+    doing: drifting a foot above the ground
+    habitats: [moor, barrow]
+    chance: 0.02
+
+# Dens, lairs and barrows: fixed containers where creatures live, with what lies in them.
+items:
+  - { id: badger-sett, name: badger sett, nouns: [sett, hole, holes, burrow], adjectives: [badger], portable: false, description: "A bank riddled with wide holes, fresh earth spilled out before them.", behaviours: { container: { capacity: 10 } } }
+  - { id: fox-earth, name: fox earth, nouns: [earth, hole, burrow, den], adjectives: [fox], portable: false, description: "A dark hole under a root, stinking of fox.", behaviours: { container: { capacity: 10 } } }
+  - { id: wolf-den, name: wolf den, nouns: [den, lair, hollow], adjectives: [wolf], portable: false, description: "A hollow under a fallen oak, the ground around it trodden bare and strewn with gnawed bones.", behaviours: { container: { capacity: 20 } } }
+  - { id: spider-hollow, name: webbed hollow, nouns: [hollow, web, webs, lair], adjectives: [webbed], portable: false, description: "A hollow choked with grey web. Things hang in it, wrapped tight.", behaviours: { container: { capacity: 20 } } }
+  - { id: troll-cave, name: troll's cave, nouns: [cave, lair], adjectives: [troll, troll's], portable: false, description: "A low cave mouth that stinks of old meat. Bones crunch underfoot.", behaviours: { container: { capacity: 40 } } }
+  - { id: barrow, name: barrow, nouns: [barrow, mound, tomb, grave], adjectives: [grassy, ancient], portable: false, description: "A long grassy mound with a stone-lined passage leading into the dark.", behaviours: { container: { capacity: 40 } } }
+  - { id: bones, name: bones, nouns: [bones, bone], adjectives: [old, gnawed], article: some, weight: 0.5, value: 0, description: "Old bones, gnawed clean." }
+  - { id: spider-silk, name: spider silk, nouns: [silk, web, thread], adjectives: [spider, grey], article: some, weight: 0.1, value: 8, description: "A skein of grey spider silk, stronger than any thread." }
+  - { id: old-coin, name: old coin, nouns: [coin], adjectives: [old, worn, bronze], weight: 0.01, value: 5, description: "A worn bronze coin with a king's head nobody remembers." }
+  - { id: bronze-torc, name: bronze torc, nouns: [torc, necklace, collar], adjectives: [bronze, twisted], weight: 0.4, value: 40, description: "A neck ring of twisted bronze, green with age.", behaviours: { wearable: { slot: neck, warmth: 0 } } }

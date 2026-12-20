@@ -291,6 +291,27 @@ public sealed record CreatureDefinition : IDefinition
     /// <summary>What its attack is like against armour: slash (claws, teeth), thrust (tusks, horns) or blunt.</summary>
     public string AttackStyle { get; init; } = "slash";
 
+    /// <summary>When it is about: any, day or night. It only turns up in its habitats then.</summary>
+    public string Active { get; init; } = "any";
+
+    /// <summary>The den, lair or nest it keeps where it lives: a container item, made once in a place it turns up in.</summary>
+    public Id Den { get; init; }
+
+    /// <summary>What lies in the den: bones, grave goods, things the unlucky dropped.</summary>
+    public IReadOnlyList<Id> DenLoot { get; init; } = [];
+
+    /// <summary>Extra harm its bite does, as venom burning in the wound.</summary>
+    public int Venom { get; init; }
+
+    /// <summary>The walking dead: never flee, care nothing for venom, see in the dark, and life magic works backwards on them.</summary>
+    public bool Undead { get; init; }
+
+    /// <summary>
+    /// How much of each style of blow it takes: <c>{ slash: 0.5, blunt: 1.5 }</c> for bones that shrug
+    /// off cuts but shatter under a club; <c>all</c> covers every style. Enchanted weapons ignore resistance.
+    /// </summary>
+    public IReadOnlyDictionary<string, double> Resist { get; init; } = new Dictionary<string, double>();
+
     /// <summary>Places it starts in.</summary>
     public IReadOnlyList<Id> Places { get; init; } = [];
 
