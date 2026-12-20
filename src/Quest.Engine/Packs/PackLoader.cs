@@ -476,6 +476,16 @@ public static partial class PackLoader
             {
                 Check<ItemDefinition>(item, $"Occupation '{occupation.Id}'");
             }
+
+            foreach (var item in occupation.Sells.Keys)
+            {
+                Check<ItemDefinition>(Id.Qualify(item, occupation.Id.Namespace), $"Occupation '{occupation.Id}' sells");
+            }
+
+            foreach (var item in occupation.Buys.Where(b => b != "any"))
+            {
+                Check<ItemDefinition>(Id.Qualify(item, occupation.Id.Namespace), $"Occupation '{occupation.Id}' buys", groupAllowed: true);
+            }
         }
 
         foreach (var npc in content.Npcs.Values)

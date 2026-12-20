@@ -42,6 +42,10 @@ verbs:
   - { id: compliment, words: [compliment, flatter, praise], takes: required, usage: "compliment the innkeeper", for: [person] }
   - { id: insult, words: [insult, mock, taunt, abuse], takes: required, usage: "insult the guard", for: [person] }
   - { id: goodbye, words: [say goodbye to, say farewell to, goodbye, bye, farewell], takes: optional, for: [person] }
+  - { id: buy, words: [buy, purchase], takes: required, usage: "buy the rope (from the merchant, or on credit)" }
+  - { id: sell, words: [sell, flog, trade], takes: required, usage: "sell the knife to the smith", for: [carried], with: to, with-for: [person] }
+  - { id: wares, words: [wares, list, goods, what's for sale, prices, shop], takes: none, quick: true }
+  - { id: repay, words: [repay, settle up with, settle up, settle, pay back, pay off], takes: optional, usage: "repay the innkeeper", for: [person] }
   - { id: give, words: [give, offer, hand, pay], takes: required, usage: "give the bread to the miller", for: [carried], with: to, with-for: [person] }
   - { id: score, words: [score], takes: none, meta: true }
   - { id: save, words: [save], takes: topic, meta: true, usage: "save (or save my-name)" }

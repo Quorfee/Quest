@@ -83,6 +83,12 @@ public sealed record ItemDefinition : IDefinition
     /// <summary>Exists once in the world, tracked by identity; never made by recipes or spawned twice.</summary>
     public bool Unique { get; init; }
 
+    /// <summary>What it's worth in the smallest coin, before where and from whom; 0 means nobody trades it.</summary>
+    public double Value { get; init; }
+
+    /// <summary>Where it is plentiful and cheap: settlement reasons (harbour, mine, farmland...) or island biomes (forest...).</summary>
+    public IReadOnlyList<string> Sources { get; init; } = [];
+
     /// <summary>Effect ranges by name (<c>damage</c>, <c>warmth</c>), improved by the user's skill or attribute.</summary>
     public IReadOnlyDictionary<string, EffectDefinition> Effects { get; init; } = new Dictionary<string, EffectDefinition>();
 }

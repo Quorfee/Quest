@@ -103,6 +103,12 @@ public sealed record OccupationDefinition : IDefinition
     /// <summary>Their day, hour by hour; the engine's ordinary working day if left out.</summary>
     public IReadOnlyList<ScheduleBlock> Schedule { get; init; } = [];
 
+    /// <summary>Goods they keep in stock, item (or group) id to how many; restocked each day.</summary>
+    public IReadOnlyDictionary<string, int> Sells { get; init; } = new Dictionary<string, int>();
+
+    /// <summary>What they will buy, by item or group id; "any" buys anything with a value.</summary>
+    public IReadOnlyList<string> Buys { get; init; } = [];
+
     /// <summary>What they sell across the counter (drink, food) to its price in the smallest coin.</summary>
     public IReadOnlyDictionary<string, int> Serves { get; init; } = new Dictionary<string, int>();
 

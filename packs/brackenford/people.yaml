@@ -18,6 +18,8 @@ occupations:
   - id: innkeeper
     name: innkeeper
     serves: { drink: 2, food: 3 }
+    sells: { base:bread: 3, base:apple: 3 }
+    buys: [base:food]
     schedule:
       - { hours: 23-6, at: home, sleep: true }
       - { hours: 6-23, at: work }
