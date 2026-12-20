@@ -11,7 +11,7 @@ verbs:
   - { id: leave, words: [leave, exit, go out, out], takes: optional }
   - { id: continue, words: [continue, carry on, press on, resume, keep going, go on], takes: none, usage: "continue (an interrupted journey)", quick: true }
   - { id: ride, words: [ride, catch, board, book passage on, travel by], takes: optional, usage: "ride the cart to Penford" }
-  - { id: fares, words: [fares, timetable, timetables, departures], takes: none, meta: true, quick: true }
+  - { id: fares, words: [fares, timetable, timetables, departures], takes: none, meta: true }
   - { id: name, words: [name, call, christen, dub], takes: topic, usage: "name this place Mossgate" }
   - { id: wait, words: [wait, z, rest], takes: none, quick: true }
   - { id: sleep, words: [sleep, nap, doze, lie down, go to bed, slumber], takes: none, quick: true }
@@ -48,6 +48,7 @@ verbs:
   - { id: repay, words: [repay, settle up with, settle up, settle, pay back, pay off], takes: optional, usage: "repay the innkeeper", for: [person] }
   - { id: give, words: [give, offer, hand, pay], takes: required, usage: "give the bread to the miller", for: [carried], with: to, with-for: [person] }
   - { id: score, words: [score], takes: none, meta: true }
+  - { id: journal, words: [journal, quests, quest log, tasks, notes], takes: none, meta: true }
   - { id: reputation, words: [reputation, standing, rep, factions], takes: none, meta: true }
   - { id: pray, words: [pray, worship, kneel], takes: optional, usage: "pray (at a shrine)" }
   - { id: save, words: [save], takes: topic, meta: true, usage: "save (or save my-name)" }

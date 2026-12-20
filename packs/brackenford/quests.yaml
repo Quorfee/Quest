@@ -1,21 +1,39 @@
 quests:
   - id: brooch
     name: The Silver Brooch
+    # Stages name the owner by role: if Brannagh dies, the brooch goes home to her kin instead.
+    roles:
+      owner:
+        role: brooch-owner
+        recast: [kin, friend, heard, fond, anyone]
+        text: "({was} is gone. If the brooch is to go home now, it should go to {now}.)"
     stages:
       - id: begun
+        # Fail forward: with nobody left to tell you about it, you can still stumble on the brooch.
+        next: [heard, found]
       - id: heard
         when: [{ fact: heard-of-brooch }]
         points: 5
-        text: "(You have a task: find Brannagh's silver brooch in the cave under Crow Hill.)"
+        text: "(You have a task: find {owner}'s silver brooch in the cave under Crow Hill.)"
+        journal: "Find the silver brooch lost in the cave under Crow Hill, and bring it back to {owner}."
+        fallbacks:
+          - after: 2 days
+            text: "(You remember what {owner} said: the brooch is somewhere in the cave on the south face of Crow Hill.)"
       - id: found
         when: [{ has: brooch }]
         points: 10
-        text: "That must be Brannagh's brooch."
+        text: "That must be {owner}'s brooch."
+        journal: "You found the silver brooch. Take it back to {owner}."
       - id: returned
-        when: [{ gave: brooch }]
+        when: [{ gave: brooch, gave-to: owner }]
         points: 15
         ends: true
+        journal: "You brought the silver brooch home to {owner}."
         text: >
-          Brannagh turns the brooch over in her hands and her eyes go bright. "You've no idea," she
+          {owner} turns the brooch over in her hands and her eyes go bright. "You've no idea," she
           says. "Sit. Eat. You'll not pay for a meal in Brackenford again." Outside, the river runs on
           beneath the bridge, and for the first time in a long while you feel you have somewhere to be.
+        text-recast: >
+          {owner} turns the brooch over slowly. "It was hers," comes the answer at last. "She'd have
+          wanted it kept in the family. Thank you." Outside, the river runs on beneath the bridge. It
+          isn't the homecoming you hoped for, but the brooch is where it belongs.

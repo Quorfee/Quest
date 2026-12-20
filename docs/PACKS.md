@@ -528,3 +528,53 @@ site. Once a day it gives the faith's blessing and raises your standing with it.
 up for good, and attributes are lifted for a day. `reputation` lists where you stand. With the
 `shrine` save policy, these same shrines are where you can save. Members talk about their own
 faction, its allies and its rivals, and about their faith.
+
+## Quests: stage graphs, roles, fallbacks and the journal
+
+A quest is a graph of stages. Each stage is reached when its `when` conditions hold. The first
+stage starts things off. After that, the stages in `next` are tried in order and the first that
+holds wins. Without `next`, the stage after it in the list follows. A stage with `ends: true` ends
+the story. Progress is stored in the ledger as facts, so it is saved with the game like
+everything else.
+
+Stages name **roles**, not people. A role binds to the NPC carrying its tag, and if that person
+dies the part passes on by the role's `recast` chain: `kin`, `friend`, `heard` (anyone who has news
+of them), `faction`, `occupation`, `fond` (anyone who liked them) and `anyone`. The narrator says
+so in the role's `text`. `{role}` in any text names whoever plays the part now, and `text-recast`
+replaces a stage's text when a role it names has passed on.
+
+```yaml
+quests:
+  - id: brooch
+    name: The Silver Brooch
+    roles:
+      owner: { role: brooch-owner, recast: [kin, friend, heard, fond, anyone], text: "({was} is gone. It should go to {now}.)" }
+    stages:
+      - id: begun
+        next: [heard, found]          # fail forward: you can stumble on it without being told
+      - id: heard
+        when: [{ fact: heard-of-brooch }]
+        journal: "Find the brooch and bring it back to {owner}."
+        fallbacks:
+          - { after: 2 days, text: "(Word is the brooch is in the cave on Crow Hill.)" }
+      - id: found
+        when: [{ has: brooch }]
+      - id: returned
+        when: [{ gave: brooch, gave-to: owner }]
+        ends: true
+        text: "{owner} turns the brooch over in her hands..."
+        text-recast: "{owner} turns the brooch over slowly. \"It was hers.\""
+```
+
+Conditions: `fact`, `not-fact`, `has` (an item, or anything in a group), `in` (a place), `at` (any
+place with that function: a tag such as `forge`, or `shrine` / `shrine:<faith>`), `gave` (an item,
+to anyone), `gave-to` (a role; together with `gave`, that item to that person), `near`, `alive`,
+`dead` and `recast` (a role), and `stage` (reached already).
+
+**Fallbacks** keep a stalled quest moving. While a stage waits for the next one, each fallback
+fires once when its `after` time has passed: the narrator speaks, `sets` puts a fact on the player
+to open up other conditions, and `reach: true` lets the world move on without you by reaching the
+next stage anyway.
+
+The **journal** (`journal`) shows each quest you've started with the `journal` line of the latest
+stage that has one. Finished quests come last.

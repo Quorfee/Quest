@@ -313,30 +313,86 @@ public sealed record PhraseDefinition : IDefinition
     public IReadOnlyList<string> Variants { get; init; } = [];
 }
 
-/// <summary>A quest: stages unlocked by facts, each worth points.</summary>
+/// <summary>
+/// A quest: a graph of stages unlocked by ledger facts, each worth points. Stages refer to roles,
+/// not people, so when someone the story needs is gone the role passes to someone else and the
+/// story bends rather than breaks.
+/// </summary>
 public sealed record QuestDefinition : IDefinition
 {
     public required Id Id { get; init; }
 
     public required string Name { get; init; }
 
+    /// <summary>The people the quest needs, by the name stages use for them ("owner").</summary>
+    public IReadOnlyDictionary<string, QuestRoleDefinition> Roles { get; init; } = new Dictionary<string, QuestRoleDefinition>();
+
     public IReadOnlyList<QuestStageDefinition> Stages { get; init; } = [];
+}
+
+/// <summary>A part someone plays in a quest, and who takes it on if they can't.</summary>
+public sealed record QuestRoleDefinition
+{
+    /// <summary>The role tag an NPC carries (<c>roles: [brooch-owner]</c>); the role's own name if left out.</summary>
+    public string? Role { get; init; }
+
+    /// <summary>
+    /// Who takes the part when its holder is gone, tried in order: kin, friend, heard (anyone who
+    /// heard news of them), faction, occupation, fond (anyone who thought well of them), anyone.
+    /// </summary>
+    public IReadOnlyList<string> Recast { get; init; } = ["kin", "friend", "heard", "occupation", "fond"];
+
+    /// <summary>What the narrator says when the part passes on, with {was} and {now}.</summary>
+    public string? Text { get; init; }
 }
 
 public sealed record QuestStageDefinition
 {
     public required string Id { get; init; }
 
-    /// <summary>Shown when the stage is reached.</summary>
+    /// <summary>Shown when the stage is reached; {role} names whoever plays that role now.</summary>
     public string? Text { get; init; }
+
+    /// <summary>Shown instead of the text when a role it names has passed to someone else.</summary>
+    public string? TextRecast { get; init; }
+
+    /// <summary>What the journal says while this is the latest stage reached.</summary>
+    public string? Journal { get; init; }
 
     public int Points { get; init; }
 
-    /// <summary>Conditions, all needed: <c>fact: pack:id</c>, <c>has: pack:item</c>, <c>not-fact: pack:id</c>, <c>in: pack:place</c>, <c>gave: pack:item</c> (handed to anyone), <c>stage: other-stage</c>.</summary>
+    /// <summary>
+    /// Conditions, all needed: <c>fact</c>, <c>not-fact</c>, <c>has</c> (an item or any of a group),
+    /// <c>in</c> (a place), <c>at</c> (any place with that function: a tag, or shrine), <c>gave</c>
+    /// (an item, to anyone), <c>gave-to</c> (a role), <c>near</c>, <c>alive</c>, <c>dead</c> and
+    /// <c>recast</c> (a role), <c>stage</c> (reached already).
+    /// </summary>
     public IReadOnlyList<Dictionary<string, string>> When { get; init; } = [];
+
+    /// <summary>The stages that can follow, the first whose conditions hold winning; the next in the list if left out.</summary>
+    public IReadOnlyList<string> Next { get; init; } = [];
+
+    /// <summary>What happens, in order, while the stage after this one waits too long.</summary>
+    public IReadOnlyList<QuestFallbackDefinition> Fallbacks { get; init; } = [];
 
     /// <summary>Ends the story when reached.</summary>
     public bool Ends { get; init; }
+}
+
+/// <summary>A nudge when a quest stalls: a rumour surfaces, someone steps in, or time moves events on.</summary>
+public sealed record QuestFallbackDefinition
+{
+    /// <summary>How long after the stage was reached ("2 days", "6 hours").</summary>
+    public required string After { get; init; }
+
+    /// <summary>What the narrator says.</summary>
+    public string? Text { get; init; }
+
+    /// <summary>A fact set on the player, so other conditions can open up.</summary>
+    public Id Sets { get; init; }
+
+    /// <summary>The world moves on: this stage's first follower is reached regardless.</summary>
+    public bool Reach { get; init; }
 }
 
 /// <summary>A faith: its gods, its shrines and holy sites, and what its followers frown on.</summary>

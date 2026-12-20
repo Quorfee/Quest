@@ -582,11 +582,45 @@ public static partial class PackLoader
                 {
                     errors.Add($"Quest '{quest.Id}' stage '{stage.Id}' uses unknown condition '{condition}'. Known: {string.Join(", ", QuestConditions)}.");
                 }
+
+                foreach (var (kind, role) in stage.When.SelectMany(w => w).Where(c => RoleConditions.Contains(c.Key) && !quest.Roles.ContainsKey(c.Value)))
+                {
+                    errors.Add($"Quest '{quest.Id}' stage '{stage.Id}' condition '{kind}' names role '{role}', which the quest doesn't define.");
+                }
+
+                foreach (var next in stage.Next.Where(n => quest.Stages.All(st => st.Id != n)))
+                {
+                    errors.Add($"Quest '{quest.Id}' stage '{stage.Id}' leads to stage '{next}', which the quest doesn't have.");
+                }
+
+                foreach (var fallback in stage.Fallbacks)
+                {
+                    try
+                    {
+                        _ = Runtime.QuestSystem.Span(fallback.After);
+                    }
+                    catch (FormatException e)
+                    {
+                        errors.Add($"Quest '{quest.Id}' stage '{stage.Id}' fallback: {e.Message}");
+                    }
+                }
+            }
+
+            foreach (var (name, role) in quest.Roles)
+            {
+                foreach (var step in role.Recast.Where(r => !RecastSteps.Contains(r)))
+                {
+                    errors.Add($"Quest '{quest.Id}' role '{name}' recasts by '{step}'. Known: {string.Join(", ", RecastSteps)}.");
+                }
             }
         }
     }
 
-    private static readonly string[] QuestConditions = ["fact", "not-fact", "has", "in", "gave", "stage"];
+    private static readonly string[] RoleConditions = ["gave-to", "near", "alive", "dead", "recast"];
+
+    private static readonly string[] RecastSteps = ["kin", "friend", "heard", "faction", "occupation", "fond", "anyone"];
+
+    private static readonly string[] QuestConditions = ["fact", "not-fact", "has", "in", "at", "gave", "gave-to", "near", "alive", "dead", "recast", "stage"];
 
     /// <summary>Joins wrapped lines into paragraphs, keeping blank lines as paragraph breaks.</summary>
     internal static string Reflow(string text) =>
