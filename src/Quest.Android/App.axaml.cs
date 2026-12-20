@@ -7,7 +7,7 @@ using Quest.App.Views;
 namespace Quest.Android;
 
 /// <summary>The phone app: one story view over the shared game model.</summary>
-public sealed partial class App : Application
+public sealed partial class App : Avalonia.Application
 {
     /// <summary>The game, kept for the life of the process so pausing and resuming the activity keeps it.</summary>
     public static GameViewModel Model { get; } = new();
