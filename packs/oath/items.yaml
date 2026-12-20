@@ -1,0 +1,15 @@
+items:
+  - id: cipher-letter
+    name: cipher letter
+    nouns: [letter, cipher, paper]
+    adjectives: [ciphered, sealed, folded]
+    weight: 0.05
+    value: 0
+    description: A folded letter in close, crabbed cipher, sealed with a smear of grey wax. You can't make out a word of it.
+  - id: elder-reading
+    name: elder's reading
+    nouns: [reading, letter, paper, proof, transcript]
+    adjectives: [elder's, written]
+    weight: 0.05
+    value: 0
+    description: The cipher letter written out fair in the elder's hand, with a note of whose private mark it carries. It's proof enough to hang someone.

@@ -22,6 +22,8 @@ dotnet test --solution Quest.slnx
 | `tests/Quest.App.Tests` | Tests for the shared front-end model: chips, topic tiles, suspend and resume |
 | `packs/base` | The base pack every story builds on: stats, materials, items, verbs, weather |
 | `packs/brackenford` | The sample story: a village where the road crosses a river |
+| `packs/isle` | The Open Isle: a whole generated island to wander, with no story |
+| `packs/oath` | Quest 1, The Broken Oath: accused of treason on the Open Isle, ten days to clear your name |
 
 ## Playing
 
@@ -29,7 +31,8 @@ dotnet test --solution Quest.slnx
 dotnet run --project src/Quest.Cli
 ```
 
-That plays the only installed story, Brackenford. `--help` lists the options: `--plain` turns off
+That plays the bundled sandbox, The Open Isle. `--story oath` plays Quest 1's main story, The
+Broken Oath, and `--story brackenford` the small sample; `--list` shows them all. `--help` lists the options: `--plain` turns off
 colour for screen readers and logs, `--seed` picks another world, and `--script file.txt` plays a
 list of commands. Type HELP in the game for the verbs.
 

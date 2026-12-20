@@ -1,5 +1,6 @@
 using Quest.Engine.Content;
 using Quest.Engine.Core;
+using Quest.Engine.World;
 using YamlDotNet.Core;
 
 namespace Quest.Engine.Packs;
@@ -518,6 +519,16 @@ public static partial class PackLoader
             Check<OccupationDefinition>(npc.Occupation, owner);
             Check<PlaceDefinition>(npc.Place, owner);
             Check<PlaceDefinition>(npc.Home, owner);
+            if (npc.Place.IsEmpty && npc.LivesIn is null)
+            {
+                errors.Add($"{owner} needs a place, or on an island lives-in (start, a settlement kind such as town, or a reason such as harbour).");
+            }
+            else if (npc.LivesIn is { } livesIn && livesIn != "start"
+                && !Enum.GetNames<SettlementKind>().Concat(Enum.GetNames<SiteReason>()).Contains(livesIn, StringComparer.OrdinalIgnoreCase))
+            {
+                errors.Add($"{owner} lives in '{livesIn}'. Use start, {string.Join(", ", Enum.GetNames<SettlementKind>().Select(n => n.ToLowerInvariant()))}, or {string.Join(", ", Enum.GetNames<SiteReason>().Select(n => n.ToLowerInvariant()))}.");
+            }
+
             Check<WorldEventDefinition>(npc.Event, owner);
             Check<FactionDefinition>(npc.Faction, owner);
             Check<FaithDefinition>(npc.Faith, owner);
@@ -652,6 +663,41 @@ public static partial class PackLoader
                     errors.Add($"Quest '{quest.Id}' stage '{stage.Id}' leads to stage '{next}', which the quest doesn't have.");
                 }
 
+                foreach (var item in stage.Gives)
+                {
+                    Check<ItemDefinition>(item, $"Quest '{quest.Id}' stage '{stage.Id}' gives");
+                }
+
+                foreach (var (item, role) in stage.Plants)
+                {
+                    Check<ItemDefinition>(Id.Qualify(item, quest.Id.Namespace), $"Quest '{quest.Id}' stage '{stage.Id}' plants");
+                    if (!quest.Roles.ContainsKey(role))
+                    {
+                        errors.Add($"Quest '{quest.Id}' stage '{stage.Id}' plants '{item}' on role '{role}', which the quest doesn't define.");
+                    }
+                }
+
+                foreach (var standing in stage.Standing.Keys.Where(k => !quest.Roles.ContainsKey(k)))
+                {
+                    var id = Id.Qualify(standing, quest.Id.Namespace);
+                    if (!content.Factions.ContainsKey(id) && !content.Faiths.ContainsKey(id))
+                    {
+                        errors.Add($"Quest '{quest.Id}' stage '{stage.Id}' changes standing with '{standing}', which is no faction or faith.");
+                    }
+                }
+
+                foreach (var after in stage.When.SelectMany(w => w).Where(c => c.Key == "after"))
+                {
+                    try
+                    {
+                        _ = Runtime.QuestSystem.Span(after.Value);
+                    }
+                    catch (FormatException e)
+                    {
+                        errors.Add($"Quest '{quest.Id}' stage '{stage.Id}' condition after: {e.Message}");
+                    }
+                }
+
                 foreach (var fallback in stage.Fallbacks)
                 {
                     try
@@ -679,7 +725,7 @@ public static partial class PackLoader
 
     private static readonly string[] RecastSteps = ["kin", "friend", "heard", "faction", "occupation", "fond", "anyone"];
 
-    private static readonly string[] QuestConditions = ["fact", "not-fact", "has", "in", "at", "gave", "gave-to", "near", "alive", "dead", "recast", "stage"];
+    private static readonly string[] QuestConditions = ["fact", "not-fact", "has", "in", "at", "gave", "gave-to", "near", "alive", "dead", "recast", "stage", "not-stage", "after"];
 
     /// <summary>Joins wrapped lines into paragraphs, keeping blank lines as paragraph breaks.</summary>
     internal static string Reflow(string text) =>

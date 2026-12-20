@@ -415,6 +415,26 @@ events:
     histories: ["Lost a {relative} in {event}, {years} years ago."]
 ```
 
+### Authored people on a generated island
+
+A generated island's places have no authored ids, so on an island an `npcs:` entry says which
+settlement it lives in instead of giving a `place`:
+
+```yaml
+npcs:
+  - id: eadric
+    lives-in: start        # the town the story begins in
+    household: keep        # people with the same household share a house
+  - id: asvald
+    lives-in: harbour      # or a kind: hamlet, village, town, city; or a reason: ford, bridge...
+```
+
+The nearest matching settlement to the start with houses in it is chosen, other than the start
+itself unless nothing else fits; if the island has none of that kind, the nearest other settlement
+stands in. Households take the houses nearest the middle of their settlement, in the order of
+their names, so in the start the first household lives right where the story begins. People
+answer to their first name as well as their whole one.
+
 ## Wildlife by habitat
 
 A creature with `habitats` turns up unbidden where they match: island biomes (`forest`, `heath`,
@@ -686,6 +706,33 @@ to anyone), `gave-to` (a role; together with `gave`, that item to that person), 
 fires once when its `after` time has passed: the narrator speaks, `sets` puts a fact on the player
 to open up other conditions, and `reach: true` lets the world move on without you by reaching the
 next stage anyway.
+
+**Shortlists** make a different culprit each game. A role with `pick` draws one of the listed
+role tags for the seed, and goes to whoever carries it. Every shortlist in a quest draws the same
+number, so lists of the same length line up: here the sister goes with the reavers' man and the son
+or mother with the clans'. `recast: []` keeps the part from passing on, so the dead stay guilty.
+
+```yaml
+roles:
+  traitor: { pick: [suspect-sister, suspect-son, suspect-mother], recast: [] }
+  contact: { pick: [reaver-contact, clan-contact, clan-contact], recast: [] }
+```
+
+Reaching a stage can change the world:
+
+| key | does |
+| --- | --- |
+| `plants: { cipher-letter: contact }` | puts an item in the keeping of whoever plays a role |
+| `gives: [elder-reading]` | hands the player items |
+| `bounty: 100` | puts a price on the player's head, or adds to it; guards will arrest |
+| `pardon: true` | clears the player's bounty |
+| `standing: { isle:crown: 30, contact: -20 }` | moves faction or faith standing; a role's name means that person's faction |
+| `sets: [outlawed]` | sets facts on the player |
+
+Two more conditions help with deadlines and branches that rejoin: `not-stage: proof` holds until
+that stage has been reached, and `after: 10 days` holds once that long has passed since the quest
+began, whatever stage it's at. A deadline is easiest as a second quest of its own that runs
+alongside. `{role:where}` in any text names the settlement where that role's holder lives.
 
 The **journal** (`journal`) shows each quest you've started with the `journal` line of the latest
 stage that has one. Finished quests come last.

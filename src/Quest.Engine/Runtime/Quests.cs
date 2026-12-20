@@ -94,6 +94,8 @@ internal sealed partial class QuestSystem : ITurnSystem
             output.Say(text);
         }
 
+        Effects(game, quest, stage, cause);
+
         if (stage.Points > 0 && stage.Text is not null)
         {
             game.Gossip.Deed("deed", game.Player, cause, string.Empty, quest.Name);
@@ -113,6 +115,70 @@ internal sealed partial class QuestSystem : ITurnSystem
         }
     }
 
+    /// <summary>What reaching a stage does to the world: a price on your head or a pardon, standing, gifts, facts.</summary>
+    private static void Effects(GameSession game, QuestDefinition quest, QuestStageDefinition stage, Cause cause)
+    {
+        var player = game.Player;
+        if (stage.Pardon)
+        {
+            game.Ledger.SetProperty(player.Id, Stealth.Bounty, null, cause);
+        }
+
+        if (stage.Bounty != 0)
+        {
+            var bounty = Math.Max(0, game.Stealth.BountyOf(player) + stage.Bounty);
+            game.Ledger.SetProperty(player.Id, Stealth.Bounty, bounty > 0 ? bounty.ToString(CultureInfo.InvariantCulture) : null, cause);
+        }
+
+        foreach (var (name, delta) in stage.Standing.OrderBy(s => s.Key, StringComparer.Ordinal))
+        {
+            var id = Id.Qualify(name, quest.Id.Namespace);
+            if (quest.Roles.ContainsKey(name))
+            {
+                if (Holder(game, quest, name) is { } member && game.Factions.FactionOf(member) is { } theirs)
+                {
+                    game.Factions.Shift(theirs, delta, cause);
+                }
+            }
+            else if (game.Content.Factions.GetValueOrDefault(id) is { } faction)
+            {
+                game.Factions.Shift(faction, delta, cause);
+            }
+            else if (game.Content.Faiths.GetValueOrDefault(id) is { } faith)
+            {
+                game.Factions.Shift(faith, delta, cause);
+            }
+        }
+
+        foreach (var item in stage.Gives)
+        {
+            game.Items.Spawn(item, cause, player.Id);
+        }
+
+        foreach (var (item, role) in stage.Plants.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            if (Holder(game, quest, role) is { } keeper)
+            {
+                game.Items.Spawn(Id.Qualify(item, quest.Id.Namespace), cause, keeper.Id);
+            }
+        }
+
+        foreach (var fact in stage.Sets)
+        {
+            game.Ledger.SetFact(new FactKey(fact, player.Id), "true", cause);
+        }
+
+        // Being told where someone lives is enough to find the way there: GO TO it works from now on.
+        foreach (var role in quest.Roles.Keys.Where(r => $"{stage.Text}{stage.Journal}".Contains($"{{{r}:where}}", StringComparison.Ordinal)))
+        {
+            if (Holder(game, quest, role) is { } holder && (game.People.HomeOf(holder) ?? holder.Position) is { } home
+                && game.Overland.SettlementAt(home) is { } settlement)
+            {
+                game.Overland.Learn(player, [settlement], cause);
+            }
+        }
+    }
+
     private static string? TextFor(GameSession game, QuestDefinition quest, QuestStageDefinition stage)
     {
         var recast = stage.TextRecast is not null && quest.Roles.Keys.Any(r => (stage.Text ?? string.Empty).Contains($"{{{r}}}", StringComparison.Ordinal) && WasRecast(game, quest, r));
@@ -129,10 +195,33 @@ internal sealed partial class QuestSystem : ITurnSystem
 
         foreach (var role in quest.Roles.Keys)
         {
-            text = text.Replace($"{{{role}}}", Holder(game, quest, role)?.Name ?? "someone", StringComparison.Ordinal);
+            var holder = Holder(game, quest, role);
+            if (text.Contains($"{{{role}:where}}", StringComparison.Ordinal))
+            {
+                text = text.Replace($"{{{role}:where}}", Where(game, holder), StringComparison.Ordinal);
+            }
+
+            text = text.Replace($"{{{role}}}", holder?.Name ?? "someone", StringComparison.Ordinal);
         }
 
         return text;
+    }
+
+    /// <summary>Where someone lives, as the narrator would say it: their settlement, or the place they're in.</summary>
+    private static string Where(GameSession game, Entity? who)
+    {
+        if (who is null)
+        {
+            return "somewhere";
+        }
+
+        var home = game.People.HomeOf(who) ?? who.Position;
+        if (home is { } at && game.Overland.SettlementAt(at) is { } settlement)
+        {
+            return settlement.Name;
+        }
+
+        return game.PlaceOf(who)?.Name ?? "somewhere";
     }
 
     // Roles.
@@ -149,6 +238,14 @@ internal sealed partial class QuestSystem : ITurnSystem
         if (!quest.Roles.TryGetValue(role, out var definition))
         {
             return null;
+        }
+
+        // A shortlist: one of the authored candidates is drawn for this seed.
+        if (definition.Pick.Count > 0)
+        {
+            Entity? Carrying(string t) => game.World.Entities.Where(e => e.Kind == EntityKind.Npc && game.People.RolesOf(e).Contains(t)).MinBy(e => e.Id.Value);
+            var draw = PeopleService.Seeded(game.Seed, $"pick:{quest.Id}").Next(int.MaxValue);
+            return Carrying(definition.Pick[draw % definition.Pick.Count]) ?? definition.Pick.Select(Carrying).OfType<Entity>().FirstOrDefault();
         }
 
         // The living holder, or one who died before the quest noticed them, so the part can pass on.
@@ -416,6 +513,14 @@ internal sealed partial class QuestSystem : ITurnSystem
             case "stage":
                 var current = StageOf(game, quest);
                 return current is not null && IndexOf(quest, value) >= 0 && (Reached(game, quest, value) || (quest.Stages.All(st => st.Next.Count == 0) && IndexOf(quest, current) >= IndexOf(quest, value)));
+            case "not-stage":
+                return !Reached(game, quest, value);
+            case "after":
+                // Time since the quest began: a deadline that runs whatever stage you're at.
+                var first = quest.Stages.Count > 0 ? quest.Stages[0].Id : null;
+                return first is not null
+                    && double.TryParse(game.World.Fact(new FactKey(Key(quest, "at", first), player.Id)), CultureInfo.InvariantCulture, out var began)
+                    && game.Clock.Now.TotalSeconds - began >= Span(value).TotalSeconds;
             default:
                 throw new InvalidOperationException($"Quest {quest.Id} uses an unknown condition '{kind}'.");
         }

@@ -1,0 +1,136 @@
+# The Broken Oath. The traitor is drawn per seed from the Lord Warden's sister, son and mother, and
+# the rival faction they serve is drawn with them (the lists line up). Every stage has a way on if
+# someone dies or you go about things in the wrong order. The story bends; it never breaks.
+quests:
+  - id: broken-oath
+    name: The Broken Oath
+    roles:
+      leader:
+        role: warden-leader
+        # If the Lord Warden dies, whoever leads the Wardens next will hear your proof.
+        recast: [faction, occupation]
+        text: "({was} is dead. {now} speaks for the Wardens now, and it's {now} you'll have to convince.)"
+      traitor:
+        pick: [suspect-sister, suspect-son, suspect-mother]
+        recast: []
+      contact:
+        pick: [reaver-contact, clan-contact, clan-contact]
+        recast: []
+      witness:
+        role: keep-witness
+        recast: [friend, occupation, heard]
+        text: "({was} is dead. If anyone else in the keep saw that night, it's {now}.)"
+      elder:
+        role: circle-elder
+        recast: [faction, occupation, anyone]
+        text: "({was} is dead. If the cipher is to be read now, {now} is the one to ask.)"
+    stages:
+      - id: accused
+        plants: { cipher-letter: contact }
+        text: >
+          (You have ten days to prove you didn't seal that letter. Somebody in the keep must have
+          seen something. Try asking {witness} about that night.)
+        journal: "You're accused of treason. Find out who really used the Lord Warden's signet before the tenth day. {witness}, who works the keep's kitchens, may have seen something."
+        next: [heard, proof, silenced, peace]
+        fallbacks:
+          - after: 2 days
+            text: "(Kitchen gossip has it that {witness} saw someone on the back stair the night the letter went.)"
+      - id: heard
+        when: [{ fact: heard-the-night }]
+        points: 5
+        text: >
+          (One of the family, then. A letter like that needs a buyer, and the Crown's enemies have
+          few friends in this town. The one who'd pass it on is {contact}, in {contact:where}. If the
+          real letter still exists, {contact} has it.)
+        journal: "{witness} saw one of the Morvel family take the signet. The letter went to {contact} in {contact:where}. Get it."
+        next: [proof, silenced, peace]
+        fallbacks:
+          - after: 3 days
+            text: "(Word in the taprooms is that {contact} keeps a letter sewn into a coat lining and won't be parted from it.)"
+      - id: proof
+        when: [{ has: cipher-letter }, { not-stage: proof }]
+        points: 10
+        text: >
+          (The letter is in cipher, but the grey wax is the Morvels' own. The Old Circle keep the old
+          hands: {elder} in {elder:where} could read it.)
+        journal: "You have the cipher letter. Take it to {elder} in {elder:where} to have it read."
+        next: [deciphered, silenced, peace]
+      - id: silenced
+        # Fail forward: killing the traitor before you can prove it makes you look like the one with something to hide.
+        when: [{ dead: traitor }, { not-stage: silenced }, { not-stage: deciphered }]
+        bounty: 100
+        standing: { isle:crown: -20 }
+        text: >
+          (Word of {traitor}'s death is all over town by nightfall, and so is your name beside it.
+          The Wardens hear a guilty party tidying up. Without that letter in plain words you'll never
+          make them believe otherwise.)
+        journal: "{traitor} is dead, and the Wardens think you did it to hide your guilt. Only the letter, read plain, can clear you now."
+        next: [deciphered, proof, peace]
+      - id: deciphered
+        when: [{ gave: cipher-letter, gave-to: elder }]
+        points: 15
+        gives: [elder-reading]
+        text: >
+          {elder} reads for a long while, then writes it out fair. "It's signed with a private mark,"
+          comes the answer at last, "and I know whose. {traitor}. The Lord Warden's own blood, selling
+          the harbour to {contact}'s people." The reading is pressed into your hands. "What you do with
+          it is your affair. Give it to {leader} and someone hangs. Give it to {traitor} and you've
+          chosen a side. Or lay the whole thing down at a shrine and walk away."
+        journal: "{traitor} is the traitor, in league with {contact}. Give the elder's reading to {leader} to condemn them, to {traitor} to throw in your lot with them, or pray at any shrine to walk away."
+        next: [condemned, supported, peace]
+      - id: condemned
+        when: [{ gave: elder-reading, gave-to: leader }]
+        points: 30
+        pardon: true
+        standing: { isle:crown: 30, contact: -20 }
+        ends: true
+        journal: "You gave {leader} the proof. {traitor} was taken, and your name was cleared."
+        text: >
+          {leader} reads it twice. Then the reading goes face down on the table, and for a moment
+          nobody in the room breathes. "Captain," comes the order at last, very quietly. "Fetch
+          {traitor}." Before nightfall the Wardens' crier is calling your name in the square with
+          the word "innocent" after it. It doesn't feel the way you thought it would. It feels like
+          someone else's family breaking, because it is.
+        text-recast: >
+          {leader} reads it in silence. "The old man would have wanted to hear this," comes the
+          answer at last. "So the Wardens will hear it instead." By nightfall {traitor} is in irons
+          and your name is cleared in the square, too late for the one who should have heard it.
+      - id: supported
+        when: [{ gave: elder-reading, gave-to: traitor }]
+        points: 30
+        standing: { contact: 30, isle:crown: -40 }
+        ends: true
+        journal: "You gave {traitor} the proof and kept the secret. You're one of them now."
+        text: >
+          {traitor} reads it, goes white, then red, then laughs and drops it in the fire. "You
+          could have hanged me with that." A long look. "Why didn't you?" There's no good answer, so
+          you give none. By the next tide you're riding out of town with {traitor} and a letter for
+          {contact}, an outlaw in the Wardens' eyes and a friend in theirs. Whatever the island
+          becomes now, you'll have had a hand in it.
+      - id: peace
+        when: [{ fact: chose-peace }, { at: shrine }]
+        points: 20
+        ends: true
+        journal: "You laid it down at a shrine and walked away."
+        text: >
+          You kneel, and you lay it down: the letter, the Wardens, the ten days, all of it. Nobody
+          answers, but the weight goes. Somewhere behind you the Wardens are still looking for a
+          traitor, and perhaps one day they'll find the right one. You find a quiet place a long way
+          from any keep, and you live there, and in time nobody asks who you were.
+
+  # The tenth day comes whatever stage you're at.
+  - id: tenth-day
+    name: The Tenth Day
+    stages:
+      - id: counting
+        journal: "The Lord Warden gave you ten days."
+      - id: outlawed
+        when: [{ after: 10 days }, { not-stage: outlawed }]
+        bounty: 150
+        standing: { isle:crown: -15 }
+        sets: [outlawed]
+        journal: "The tenth day has passed. You're outlawed, with a price on your head."
+        text: >
+          (The tenth day has come and gone. The Wardens' crier calls your name at every crossroads
+          now, with a price after it. Any warden who sees you will want you in irons. The proof
+          would still clear you, if you can get it to the right hands.)

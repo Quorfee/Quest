@@ -174,8 +174,10 @@ public sealed partial class PeopleService
         Set(TitleProp, occupation.Name);
         Set(PronounProp, definition.Pronoun);
         var person = definition.Pronoun switch { "he" => "man", "she" => "woman", _ => "person" };
-        Set(NounsProp, string.Join(',', new[] { occupation.Name.Split(' ')[^1], person, species.Name, name.ToLowerInvariant() }.Distinct()));
-        Learn(occupation.Name, person, species.Name);
+        // People answer to their first name as well as their whole one: "ask ceri", "ask ceri talwen".
+        var first = name.Split(' ')[0].ToLowerInvariant();
+        Set(NounsProp, string.Join(',', new[] { occupation.Name.Split(' ')[^1], person, species.Name, name.ToLowerInvariant(), first }.Distinct()));
+        Learn(occupation.Name, person, species.Name, first);
         if (definition.Description is { } description)
         {
             Set(DescriptionProp, description);
@@ -232,12 +234,76 @@ public sealed partial class PeopleService
             Set(HomeProp, FormatPos(home));
         }
 
+        if (definition.LivesIn is { } livesIn && SettlementFor(livesIn) is { } settlement && Game.Overland.Island is { } island
+            && island.HousesOf(settlement) is { Count: > 0 } houses)
+        {
+            // A house in a generated settlement, the same one each game with this seed: shared by a
+            // household, which gets one near the middle, or else one of their own.
+            var house = definition.Household is { } household
+                ? HouseholdHouse(settlement, houses, household)
+                : houses[extra.Next(houses.Count)];
+            ledger.SetPosition(npc.Id, house.Inside, cause);
+            Set(HomeProp, FormatPos(house.Inside));
+            Set(WorkProp, FormatPos(occupation.Works == "indoors" ? house.Inside : OutsideDoor(house)));
+            Set(HouseholdProp, $"{settlement.Name}#authored");
+        }
+
         foreach (var item in occupation.Items.Concat(definition.Items))
         {
             Game.Items.Spawn(item, cause, npc.Id);
         }
 
         return npc;
+    }
+
+    /// <summary>The house an authored household shares: households in name order take the houses nearest the middle.</summary>
+    private IslandGenerator.Dwelling HouseholdHouse(Settlement settlement, IReadOnlyList<IslandGenerator.Dwelling> houses, string household)
+    {
+        var middle = Game.Overland.SettlementAt(Game.Layout.Start) == settlement ? Game.Layout.Start : houses[0].Door;
+        var households = Game.Content.Npcs.Values
+            .Where(n => n.Household is not null && n.LivesIn is not null && SettlementFor(n.LivesIn) == settlement)
+            .Select(n => n.Household!)
+            .Distinct()
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        var nearest = houses
+            .OrderBy(h => Math.Abs(h.Door.X - middle.X) + Math.Abs(h.Door.Y - middle.Y))
+            .ThenBy(h => h.Door.X)
+            .ThenBy(h => h.Door.Y)
+            .ToList();
+        return nearest[Math.Min(households.IndexOf(household), nearest.Count - 1)];
+    }
+
+    /// <summary>
+    /// The generated settlement an authored person lives in: the start, or the nearest one to it of a
+    /// kind (town, village...) or reason (harbour, ford...), preferring somewhere other than the start.
+    /// </summary>
+    public Settlement? SettlementFor(string livesIn)
+    {
+        if (Game.Overland.Island is not { } island || island.Plan.Settlements.Count == 0)
+        {
+            return null;
+        }
+
+        var start = Game.Overland.SettlementAt(Game.Layout.Start) ?? island.Plan.Settlements.MaxBy(s => s.Kind)!;
+        if (livesIn == "start")
+        {
+            return start;
+        }
+
+        var lived = island.Plan.Settlements.Where(s => s == start || island.HousesOf(s).Count > 0).ToList();
+        var matches = lived
+            .Where(s => string.Equals(s.Kind.ToString(), livesIn, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(s.Reason.ToString(), livesIn, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(s => s == start ? 1 : 0)
+            .ThenBy(s => s.Cell.DistanceTo(start.Cell))
+            .ThenBy(s => s.Name, StringComparer.Ordinal)
+            .ToList();
+
+        // Nothing of that kind with houses on this island: the nearest other settlement stands in for it.
+        return matches.FirstOrDefault()
+            ?? lived.Where(s => s != start).OrderBy(s => s.Cell.DistanceTo(start.Cell)).ThenBy(s => s.Name, StringComparer.Ordinal).FirstOrDefault()
+            ?? start;
     }
 
     /// <summary>Skill trees: what their species, upbringing and work taught them, and perhaps a pastime.</summary>

@@ -154,11 +154,26 @@ public sealed record NpcDefinition : IDefinition
 
     public required Id Occupation { get; init; }
 
-    /// <summary>The place they start in, and where they work.</summary>
-    public required Id Place { get; init; }
+    /// <summary>The place they start in, and where they work. On a generated island, use <see cref="LivesIn"/> instead.</summary>
+    public Id Place { get; init; }
 
     /// <summary>Where they live, if not where they work.</summary>
     public Id Home { get; init; }
+
+    /// <summary>
+    /// On a generated island, the settlement they live in, since its places have no authored ids:
+    /// <c>start</c> (where the story begins), a kind (<c>hamlet</c>, <c>village</c>, <c>town</c>,
+    /// <c>city</c>) or why it grew (<c>harbour</c>, <c>ford</c>, <c>bridge</c>...). The nearest
+    /// match to the start is chosen, other than the start itself unless nothing else fits.
+    /// </summary>
+    public string? LivesIn { get; init; }
+
+    /// <summary>
+    /// With <see cref="LivesIn"/>: people with the same household share a house. Households take the
+    /// houses nearest the middle of the settlement (where the story begins, in the start) in the
+    /// order of their names.
+    /// </summary>
+    public string? Household { get; init; }
 
     /// <summary>he, she or they.</summary>
     public string Pronoun { get; init; } = "they";
@@ -382,6 +397,14 @@ public sealed record QuestRoleDefinition
     /// </summary>
     public IReadOnlyList<string> Recast { get; init; } = ["kin", "friend", "heard", "occupation", "fond"];
 
+    /// <summary>
+    /// An authored shortlist of role tags: one is drawn per seed and the part goes to whoever carries
+    /// it, so the same story can have a different culprit each game. Every shortlist in a quest draws
+    /// the same number, so lists of the same length line up: the second suspect goes with the second
+    /// accomplice.
+    /// </summary>
+    public IReadOnlyList<string> Pick { get; init; } = [];
+
     /// <summary>What the narrator says when the part passes on, with {was} and {now}.</summary>
     public string? Text { get; init; }
 }
@@ -414,6 +437,27 @@ public sealed record QuestStageDefinition
 
     /// <summary>What happens, in order, while the stage after this one waits too long.</summary>
     public IReadOnlyList<QuestFallbackDefinition> Fallbacks { get; init; } = [];
+
+    /// <summary>Puts a price on the player's head when reached (or adds to it).</summary>
+    public int Bounty { get; init; }
+
+    /// <summary>Clears the player's bounty when reached: a pardon, a name cleared.</summary>
+    public bool Pardon { get; init; }
+
+    /// <summary>
+    /// Faction or faith standing changes when reached, by id: <c>{ crown: 30, clans: -20 }</c>. A role's
+    /// name stands for the faction of whoever plays it.
+    /// </summary>
+    public IReadOnlyDictionary<string, double> Standing { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>Items handed to the player when reached.</summary>
+    public IReadOnlyList<Id> Gives { get; init; } = [];
+
+    /// <summary>Items put in the keeping of whoever plays a role when reached, by item: <c>{ letter: contact }</c>.</summary>
+    public IReadOnlyDictionary<string, string> Plants { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>Facts set on the player when reached.</summary>
+    public IReadOnlyList<Id> Sets { get; init; } = [];
 
     /// <summary>Ends the story when reached.</summary>
     public bool Ends { get; init; }
