@@ -22,6 +22,7 @@ public static class BuiltIns
         new EquipmentVerbs(),
         new CombatVerbs(),
         new StealthVerbs(),
+        new KnowledgeVerbs(),
         new SaveVerbs(),
         new BehavioursModule(),
         new CombatModule(),

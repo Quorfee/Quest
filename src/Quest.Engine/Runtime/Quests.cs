@@ -341,7 +341,8 @@ internal sealed partial class QuestSystem : ITurnSystem
         }
 
         open.AddRange(game.Radiant.JournalLines());
-        return open.Count + done.Count == 0 ? "Your journal is empty. Nobody has asked anything of you yet." : string.Join('\n', open.Concat(done));
+        var notes = game.Knowledge.Notes(game.Player).ToList();
+        return open.Count + done.Count + notes.Count == 0 ? "Your journal is empty. Nobody has asked anything of you yet." : string.Join('\n', open.Concat(done).Concat(notes));
     }
 
     // Conditions.

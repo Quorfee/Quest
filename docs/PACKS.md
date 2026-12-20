@@ -200,6 +200,16 @@ SNEAK to move softly (STOP SNEAKING to walk normally). Whether someone notices y
 - **Crime and bounty.** Theft, trespass, assault (attacking someone peaceable) and murder (killing someone you attacked without cause) only count if someone sees. Each raises your bounty: 10, 10, 40 or 300 coppers, plus twice the value of what was taken. The news spreads as gossip, and the victim's faction hears of it.
 - **The law.** An occupation with `enforces: true` (the base `guard`) arrests a wanted player on sight, unless you slip past unseen. PAY FINE settles up; SUBMIT spends a day in the cells for every 50 coppers (at most a week). Either way, stolen goods go back to their owners. Doing anything else is resisting arrest: the guard attacks and the bounty rises by 20.
 
+## Seeded knowledge: herbs, books, teachers and the words of power
+
+Some knowledge is dealt out fresh for each seed, so a new game means learning again. The `seeded-knowledge` setting lists what is randomised (default `herbs words`); leave a kind out to keep it the same in every game.
+
+- **Virtues** (`virtues:`) are what plants can do: `effect` (how the journal puts it), `feel` (how taking it feels), `stats` (a full remedy's changes; meters change for good, attributes last `hours`), `hints` (looks that make it likelier) and `harmful`.
+- **Plants** are items with the `herb` behaviour: `family` and `hints`, and optionally `virtue` to fix it in every game. Each family draws a leaning, weighted by its members' hints, which most members share; the rest follow their own hints. So related plants share tendencies and looks give clues, and learning is deduction rather than luck. EXAMINE a plant to see what you believe it does, or what its known kin do.
+- **Finding out.** EAT a plant raw to try it at half strength (risky: some are poison). BREW it over a fire into a draught at full strength, stronger with herbalism. READ a book with the `book` behaviour (`teaches: herbs` or `words`, `count`, `accuracy`); some of what it says may be wrong, and the lore skill and `insight` perk bonus add more. STUDY WITH someone who knows (herbalism for plants; spellcraft, or lore 3, for words) for 2 silver, or free if they're obliged to you.
+- **The language of magic** (`spell-concepts:`) has operations (enhance, strengthen, weaken, mimic), properties (heat, life, vigour...) and magnitudes. Each concept's word is made per seed from the sounds of a culture's names (setting `magic-culture`, else the first culture), unless it names a fixed `word`.
+- What you believe is kept as ledger facts and shown in the JOURNAL and KNOWLEDGE. Trying a plant corrects a wrong belief.
+
 ## Survival presets
 
 `survival:` entries set how fast hunger, thirst and fatigue grow, how much the cold bites, how much
