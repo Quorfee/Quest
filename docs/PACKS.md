@@ -210,6 +210,15 @@ Some knowledge is dealt out fresh for each seed, so a new game means learning ag
 - **The language of magic** (`spell-concepts:`) has operations (enhance, strengthen, weaken, mimic), properties (heat, life, vigour...) and magnitudes. Each concept's word is made per seed from the sounds of a culture's names (setting `magic-culture`, else the first culture), unless it names a fixed `word`.
 - What you believe is kept as ledger facts and shown in the JOURNAL and KNOWLEDGE. Trying a plant corrects a wrong belief.
 
+## Magic: words of power and the price of everything
+
+CAST speaks a spell in the seeded language: an operation and a property, and maybe a magnitude, in any order. Add ON a target (default: yourself) and, for mimic, FROM a source: CAST VELIN KARO ON THE WOLF, CAST ... ON THE SWORD FROM THE AXE. Words that aren't the language do nothing and cost nothing. A spell that works teaches you its words.
+
+- **Only what is there.** Magic enhances (for two hours), strengthens (for good), weakens, or mimics (borrows from a source that has more, for an hour). It never creates: a club has no edge to sharpen.
+- **Equal reaction.** Every effect is drawn from somewhere, as a second ledger entry with the same cause. A property's `source` says where from. `surroundings` (heat) comes from others standing nearby, or else from the land (frost creeps across the ground). `living` (life, vigour, might, swiftness) comes from a hostile or creature here, else a plant you carry (which withers), else from you. Things' properties (`item-stat`, such as an edge) come from another thing here. A weakening sends what it took back to its source: a killing spell's life flows to you. Healing yourself with nothing alive near comes to nothing.
+- **Cost and skill.** Casting costs fatigue: 10 × magnitude, × 2.5 for lasting workings, less with the `spell-cost` perk bonus. Too tired and you can't cast. A roll (d20 + Focus + spellcraft/5) must beat 6 + 3 × magnitude (+4 for lasting workings), or the working comes apart for half the cost. How much it moves is the property's `amount` × magnitude × Power/10 × spellcraft. `spell-reach` lets life be drawn from anyone nearby, not just foes and beasts.
+- **Consequence.** A property's `deed` (life's is `death`) is what faiths and factions see when you draw it from a person or creature in front of witnesses. Faiths that forbid it think worse of you.
+
 ## Survival presets
 
 `survival:` entries set how fast hunger, thirst and fatigue grow, how much the cold bites, how much

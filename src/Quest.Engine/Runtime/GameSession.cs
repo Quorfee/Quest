@@ -129,6 +129,7 @@ public sealed class GameSession
         Equipment = new Equipment(this);
         Stealth = new Stealth(this);
         Knowledge = new Knowledge(this);
+        Magic = new Magic(this);
         People = new PeopleService(this);
         Conversation = new Conversation(this);
         Gossip = new Gossip(this);
@@ -271,6 +272,9 @@ public sealed class GameSession
 
     /// <summary>Knowledge dealt out per seed: plants' virtues and the words of magic, and what the player believes.</summary>
     public Knowledge Knowledge { get; }
+
+    /// <summary>Natural magic: spells spoken in the seeded language, each with its equal reaction.</summary>
+    public Magic Magic { get; }
 
     public PeopleService People { get; }
 
