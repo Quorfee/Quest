@@ -110,6 +110,8 @@ public sealed partial class PeopleService
                 };
                 var npc = Generate(definition, cause, random, Tiers.Template);
                 Game.Ledger.SetProperty(npc.Id, HomeProp, FormatPos(house.Inside), cause);
+                var works = Game.Content.Get<OccupationDefinition>(definition.Occupation).Works;
+                Game.Ledger.SetProperty(npc.Id, WorkProp, FormatPos(works == "indoors" ? house.Inside : OutsideDoor(house)), cause);
                 Game.Ledger.SetProperty(npc.Id, HouseholdProp, $"{settlement.Name}#{h.ToString(CultureInfo.InvariantCulture)}", cause);
 
                 // Until they keep hours, about half are out by their door and the rest at home.

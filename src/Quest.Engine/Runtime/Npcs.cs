@@ -31,6 +31,7 @@ public sealed partial class PeopleService
     internal static readonly Id AgeProp = Id.Of("base", "age");
     internal static readonly Id EventsProp = Id.Of("base", "events");
     internal static readonly Id HomeProp = Id.Of("base", "home");
+    internal static readonly Id WorkProp = Id.Of("base", "work");
     internal static readonly Id HouseholdProp = Id.Of("base", "household");
 
     /// <summary>How warmly one being feels about another (a person, a place, later a faction).</summary>
@@ -74,6 +75,9 @@ public sealed partial class PeopleService
 
     /// <summary>Where they live, if they have a home.</summary>
     public BlockPos? HomeOf(Entity npc) => npc.Property(HomeProp) is { } home ? ParsePos(home) : null;
+
+    /// <summary>Where they work, if they have a workplace.</summary>
+    public BlockPos? WorkOf(Entity npc) => npc.Property(WorkProp) is { } work ? ParsePos(work) : null;
 
     /// <summary>How they feel about someone or something, -100 to 100.</summary>
     public double RegardFor(Entity npc, Entity other) => Game.Stats.Value(npc.Id, new StatKey(Regard, other.Id));
@@ -193,10 +197,16 @@ public sealed partial class PeopleService
             Set(Props.Doing, doing[random.Next(doing.Count)]);
         }
 
-        if (!definition.Place.IsEmpty && Game.Places.Find(definition.Place.ToString()) is { Cells.Count: > 0 } home)
+        if (!definition.Place.IsEmpty && Game.Places.Find(definition.Place.ToString()) is { Cells.Count: > 0 } work)
         {
-            var cells = home.Cells.OrderBy(c => c.Y).ThenBy(c => c.X).ThenBy(c => c.Z).ToList();
-            ledger.SetPosition(npc.Id, cells[random.Next(cells.Count)], cause);
+            var cells = work.Cells.OrderBy(c => c.Y).ThenBy(c => c.X).ThenBy(c => c.Z).ToList();
+            var at = cells[random.Next(cells.Count)];
+            ledger.SetPosition(npc.Id, at, cause);
+            Set(WorkProp, FormatPos(at));
+            var home = !definition.Home.IsEmpty && Game.Places.Find(definition.Home.ToString()) is { Cells.Count: > 0 } house
+                ? house.Cells.OrderBy(c => c.Y).ThenBy(c => c.X).ThenBy(c => c.Z).ToList()[extra.Next(house.Cells.Count)]
+                : at;
+            Set(HomeProp, FormatPos(home));
         }
 
         foreach (var item in occupation.Items.Concat(definition.Items))

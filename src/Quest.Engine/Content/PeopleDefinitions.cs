@@ -34,6 +34,15 @@ public sealed record SpeciesDefinition : IDefinition
 
     /// <summary>Skill id to starting level, for every one of the species.</summary>
     public IReadOnlyDictionary<string, int> Skills { get; init; } = new Dictionary<string, int>();
+
+    /// <summary>
+    /// How strongly each core need (hunger, thirst, rest, warmth, safety, company) drives them:
+    /// 1 is ordinary, 0 means it never moves them. Needs left out count as 1.
+    /// </summary>
+    public IReadOnlyDictionary<string, double> Needs { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>Where they will go: home, work, inn. Empty means all of them.</summary>
+    public IReadOnlyList<string> Haunts { get; init; } = [];
 }
 
 /// <summary>The second NPC layer: homeland, naming, greetings, beliefs.</summary>
@@ -90,6 +99,28 @@ public sealed record OccupationDefinition : IDefinition
     public IReadOnlyDictionary<string, int> Skills { get; init; } = new Dictionary<string, int>();
 
     public IReadOnlyList<Id> Items { get; init; } = [];
+
+    /// <summary>Their day, hour by hour; the engine's ordinary working day if left out.</summary>
+    public IReadOnlyList<ScheduleBlock> Schedule { get; init; } = [];
+
+    /// <summary>Where the work is done when it isn't an authored place: outdoors (by their door) or indoors (at home).</summary>
+    public string Works { get; init; } = "outdoors";
+}
+
+/// <summary>A stretch of an NPC's day: where they are and what they do there.</summary>
+public sealed record ScheduleBlock
+{
+    /// <summary>Hours as a range on the clock, "8-18"; "21-6" runs past midnight.</summary>
+    public required string Hours { get; init; }
+
+    /// <summary>home, work or inn.</summary>
+    public string At { get; init; } = "work";
+
+    /// <summary>What they are seen doing; the occupation's own doings at work if left out.</summary>
+    public IReadOnlyList<string> Doing { get; init; } = [];
+
+    /// <summary>Asleep in this stretch.</summary>
+    public bool Sleep { get; init; }
 }
 
 /// <summary>A particular NPC placed in the story. Anything left out is generated from the layers.</summary>
@@ -105,8 +136,11 @@ public sealed record NpcDefinition : IDefinition
 
     public required Id Occupation { get; init; }
 
-    /// <summary>The place they start in.</summary>
+    /// <summary>The place they start in, and where they work.</summary>
     public required Id Place { get; init; }
+
+    /// <summary>Where they live, if not where they work.</summary>
+    public Id Home { get; init; }
 
     /// <summary>he, she or they.</summary>
     public string Pronoun { get; init; } = "they";

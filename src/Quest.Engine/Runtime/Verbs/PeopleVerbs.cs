@@ -136,6 +136,12 @@ internal sealed class PeopleVerbs : IEngineModule
             return null;
         }
 
+        if (being.Flag(PeopleService.Asleep))
+        {
+            c.Fail($"{being.Name} is fast asleep.");
+            return null;
+        }
+
         if (being.Kind == EntityKind.Creature)
         {
             c.Fail($"{Text.Capitalise(game.Items.Definite(being))} doesn't seem one for conversation.");
