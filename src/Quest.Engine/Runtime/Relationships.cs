@@ -195,6 +195,18 @@ public sealed partial class PeopleService
             score += 5;
         }
 
+        // Faction and faith: fellows draw together, rivals and the differently devout apart.
+        var factions = Game.Factions;
+        if (factions.FactionOf(a) is { } fa && factions.FactionOf(b) is { } fb)
+        {
+            score += fa == fb ? 10 : factions.AtOdds(fa, fb) ? -20 : factions.Allied(fa, fb) ? 5 : 0;
+        }
+
+        if (factions.FaithOf(a) is { } ga && factions.FaithOf(b) is { } gb)
+        {
+            score += ga == gb ? 5 : Leans(a, "pious") || Leans(b, "pious") ? -8 : 0;
+        }
+
         return score;
     }
 

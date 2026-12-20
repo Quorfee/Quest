@@ -77,8 +77,14 @@ public sealed record CultureDefinition : IDefinition
     /// <summary>How warmly they meet a stranger, -100 to 100.</summary>
     public double Regard { get; init; }
 
-    /// <summary>What the culture thinks of places (and, later, factions and faiths), by id, -100 to 100.</summary>
+    /// <summary>What the culture thinks of places, by id, -100 to 100.</summary>
     public IReadOnlyDictionary<string, double> Opinions { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>The faiths its people follow, by id, with relative weights; "none" for unbelievers.</summary>
+    public IReadOnlyDictionary<string, double> Faiths { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>The factions its people join, by id, with relative weights; "none" for folk who keep out of it.</summary>
+    public IReadOnlyDictionary<string, double> Factions { get; init; } = new Dictionary<string, double>();
 }
 
 /// <summary>The third NPC layer: work, schedule, tools, what they notice.</summary>
@@ -103,7 +109,7 @@ public sealed record OccupationDefinition : IDefinition
     /// <summary>Their day, hour by hour; the engine's ordinary working day if left out.</summary>
     public IReadOnlyList<ScheduleBlock> Schedule { get; init; } = [];
 
-    /// <summary>Goods they keep in stock, item (or group) id to how many; restocked each day.</summary>
+    /// <summary>Goods they keep in stock, item id to how many; restocked each day.</summary>
     public IReadOnlyDictionary<string, int> Sells { get; init; } = new Dictionary<string, int>();
 
     /// <summary>What they will buy, by item or group id; "any" buys anything with a value.</summary>
@@ -179,6 +185,12 @@ public sealed record NpcDefinition : IDefinition
 
     /// <summary>A world event their history is tied to, rather than one picked for them.</summary>
     public Id Event { get; init; }
+
+    /// <summary>The faction they belong to; otherwise one is drawn from their culture or occupation.</summary>
+    public Id Faction { get; init; }
+
+    /// <summary>The faith they follow; otherwise one is drawn from their culture.</summary>
+    public Id Faith { get; init; }
 }
 
 /// <summary>
@@ -325,4 +337,66 @@ public sealed record QuestStageDefinition
 
     /// <summary>Ends the story when reached.</summary>
     public bool Ends { get; init; }
+}
+
+/// <summary>A faith: its gods, its shrines and holy sites, and what its followers frown on.</summary>
+public sealed record FaithDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    /// <summary>"the Old Ways".</summary>
+    public required string Name { get; init; }
+
+    /// <summary>Words for it ("old ways", "the hearth").</summary>
+    public IReadOnlyList<string> Nouns { get; init; } = [];
+
+    /// <summary>What a follower is called ("hearth-keeper").</summary>
+    public string Follower { get; init; } = "follower";
+
+    /// <summary>The god or gods prayed to, for prose.</summary>
+    public string? God { get; init; }
+
+    /// <summary>What a follower says of it.</summary>
+    public string? Says { get; init; }
+
+    /// <summary>Holy sites: place ids, settlement kinds or reasons (harbour, mine) where praying needs no shrine.</summary>
+    public IReadOnlyList<string> Holy { get; init; } = [];
+
+    /// <summary>What praying at a shrine or holy site gives, stat id to amount (once a day).</summary>
+    public IReadOnlyDictionary<string, double> Blessing { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>What the faithful see you do and hold against you: rumour kinds (kill, attack, insult).</summary>
+    public IReadOnlyList<string> Forbids { get; init; } = [];
+}
+
+/// <summary>A faction: a clan, guild, order or crown, with friends, enemies and a long memory.</summary>
+public sealed record FactionDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    /// <summary>"the Wardens of the Crossing".</summary>
+    public required string Name { get; init; }
+
+    public IReadOnlyList<string> Nouns { get; init; } = [];
+
+    /// <summary>What a member is called ("warden").</summary>
+    public string Member { get; init; } = "member";
+
+    /// <summary>What a member says of it.</summary>
+    public string? Says { get; init; }
+
+    /// <summary>Its faith, if it keeps one.</summary>
+    public Id Faith { get; init; }
+
+    /// <summary>Occupations whose people always belong to it (guards to the crown).</summary>
+    public IReadOnlyList<string> Occupations { get; init; } = [];
+
+    /// <summary>Factions it stands with: good deeds for one please the other.</summary>
+    public IReadOnlyList<string> Allies { get; init; } = [];
+
+    /// <summary>Factions it is at odds with: harm one and the other quietly approves.</summary>
+    public IReadOnlyList<string> Rivals { get; init; } = [];
+
+    /// <summary>How it regards a newcomer, -100 to 100.</summary>
+    public double Standing { get; init; }
 }

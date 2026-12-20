@@ -33,6 +33,8 @@ public static class ContentKinds
         new("npcs", "npc", typeof(NpcDefinition)),
         new("events", "event", typeof(WorldEventDefinition)),
         new("residents", "residents", typeof(ResidentsDefinition)),
+        new("faiths", "faith", typeof(FaithDefinition)),
+        new("factions", "faction", typeof(FactionDefinition)),
         new("creatures", "creature", typeof(CreatureDefinition)),
         new("phrases", "phrase", typeof(PhraseDefinition)),
         new("quests", "quest", typeof(QuestDefinition)),

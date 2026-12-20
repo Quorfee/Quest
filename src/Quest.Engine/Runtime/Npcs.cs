@@ -80,7 +80,12 @@ public sealed partial class PeopleService
     public BlockPos? WorkOf(Entity npc) => npc.Property(WorkProp) is { } work ? ParsePos(work) : null;
 
     /// <summary>How they feel about someone or something, -100 to 100.</summary>
-    public double RegardFor(Entity npc, Entity other) => Game.Stats.Value(npc.Id, new StatKey(Regard, other.Id));
+    /// <summary>How warmly they feel about someone; towards the player, coloured by their faction's and faith's standing.</summary>
+    public double RegardFor(Entity npc, Entity other)
+    {
+        var own = Game.Stats.Value(npc.Id, new StatKey(Regard, other.Id));
+        return other.Kind == EntityKind.Player && npc.Kind == EntityKind.Npc ? Math.Clamp(own + Game.Factions.Colour(npc), -100, 100) : own;
+    }
 
     private T? Layer<T>(Entity npc, Id prop)
         where T : class, IDefinition =>
@@ -207,6 +212,7 @@ public sealed partial class PeopleService
         GiveSkills(npc, species, culture, occupation, extra, cause);
         GiveOpinions(npc, definition, culture, leanings, extra, cause);
         GiveHistory(npc, definition, culture, age, random, extra, cause);
+        Game.Factions.Assign(npc, definition, culture, occupation, extra, cause);
 
         var doing = definition.Doing.Count > 0 ? definition.Doing : occupation.Doing;
         if (doing.Count > 0)

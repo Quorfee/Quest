@@ -66,6 +66,32 @@ public sealed class Conversation(GameSession game)
             Says = $"I'm {npc.Name}{(title is null ? string.Empty : $", the {title} hereabouts")}.{(history is null ? string.Empty : " " + history)}",
         });
 
+        // Their faction and faith, and what they make of the others.
+        var factions = game.Factions;
+        var mine = factions.FactionOf(npc);
+        foreach (var faction in game.Content.Factions.Values.OrderBy(f => f.Id))
+        {
+            var says = faction == mine
+                ? $"I'm one of {faction.Name}, a {faction.Member}.{(faction.Says is null ? string.Empty : " " + faction.Says)}"
+                : mine is not null && factions.AtOdds(mine, faction) ? $"{Text.Capitalise(faction.Name)}? Don't talk to me about them. They're no friends of {mine.Name}."
+                : mine is not null && factions.Allied(mine, faction) ? $"{Text.Capitalise(faction.Name)} are good people. They stand with {mine.Name}."
+                : null;
+            if (says is not null)
+            {
+                knowledge.Add(new KnowledgeDefinition { Topic = $"faction-{faction.Id.Name}", Keywords = [.. faction.Nouns, faction.Name.ToLowerInvariant(), faction.Member], Says = says });
+            }
+        }
+
+        if (factions.FaithOf(npc) is { } faith)
+        {
+            knowledge.Add(new KnowledgeDefinition
+            {
+                Topic = $"faith-{faith.Id.Name}",
+                Keywords = [.. faith.Nouns, faith.Name.ToLowerInvariant(), faith.Follower, "faith", "god", "gods", "religion", "shrine", "pray"],
+                Says = $"I keep to {faith.Name}{(faith.God is null ? string.Empty : $", and pray to {faith.God}")}.{(faith.Says is null ? string.Empty : " " + faith.Says)}",
+            });
+        }
+
         // News: the freshest thing they've seen or heard.
         var news = game.Gossip.Known(npc).FirstOrDefault();
         knowledge.Add(new KnowledgeDefinition
@@ -172,7 +198,7 @@ public sealed class Conversation(GameSession game)
             c.Ledger.SetProperty(npc.Id, ToldProp, string.Join(',', told.Order(StringComparer.Ordinal)), c.Cause($"{npc.Name} brings it up"));
         }
         var topics = KnowledgeOf(npc)
-            .Where(k => !k.Topic.StartsWith("person-", StringComparison.Ordinal) && !k.Topic.StartsWith("place-", StringComparison.Ordinal) && !k.Topic.StartsWith("event-", StringComparison.Ordinal) && k.Topic is not ("self" or "news"))
+            .Where(k => !k.Topic.StartsWith("person-", StringComparison.Ordinal) && !k.Topic.StartsWith("place-", StringComparison.Ordinal) && !k.Topic.StartsWith("event-", StringComparison.Ordinal) && !k.Topic.StartsWith("faction-", StringComparison.Ordinal) && !k.Topic.StartsWith("faith-", StringComparison.Ordinal) && k.Topic is not ("self" or "news"))
             .Select(k => k.Keywords.Count > 0 ? k.Keywords[0] : k.Topic)
             .Take(3)
             .ToList();

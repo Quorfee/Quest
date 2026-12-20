@@ -110,6 +110,7 @@ public sealed class GameSession
         People = new PeopleService(this);
         Conversation = new Conversation(this);
         Gossip = new Gossip(this);
+        Factions = new Factions(this);
         Talk = new TalkMenu(this);
         Ai = new AiDialogue(this);
         Market = new Market(this);
@@ -131,6 +132,8 @@ public sealed class GameSession
         Lexicon.Learn(content.Recipes.Values.Select(r => r.Id.Name));
         Lexicon.Learn(FeatureWords);
         Lexicon.Learn(Market.CreditWords);
+        Lexicon.Learn(content.Factions.Values.SelectMany(f => f.Nouns.Concat(f.Name.Split(' ')).Append(f.Member)));
+        Lexicon.Learn(content.Faiths.Values.SelectMany(f => f.Nouns.Concat(f.Name.Split(' ')).Append(f.Follower)));
 
         Player = SetUp();
         Rename();
@@ -236,6 +239,8 @@ public sealed class GameSession
 
     /// <summary>News and rumours: what NPCs have seen the player do, and how it spreads.</summary>
     public Gossip Gossip { get; }
+
+    public Factions Factions { get; }
 
     /// <summary>"Talk to X": the generated menu of things to say.</summary>
     public TalkMenu Talk { get; }

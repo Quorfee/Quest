@@ -1,0 +1,94 @@
+# The island's faiths and factions. Five of each, invented for the Open Isle: who prays to whom,
+# who stands with whom, and who has never forgiven whom. Cultures say how their people divide.
+faiths:
+  - id: hearth
+    name: the Hearth
+    nouns: [hearth, hearth-mother, aunvra]
+    follower: hearth-keeper
+    god: Aunvra, the Hearth-Mother
+    says: "Keep the fire, feed the stranger, bury your dead with bread in their hands. That's all she asks."
+    holy: [farmland]
+    blessing: { warmth: 20, fatigue: -10 }
+    forbids: [death]
+  - id: tide
+    name: the Tide
+    nouns: [tide, tidefather, morrach]
+    follower: tide-sworn
+    god: Morrach, who keeps the drowned
+    says: "The sea gives and the sea takes. You thank it for the first and don't complain about the second."
+    holy: [harbour, rivermouth]
+    blessing: { thirst: -20 }
+    forbids: [insult]
+  - id: deep
+    name: the Deep Ones
+    nouns: [deep ones, deep, stone-kin]
+    follower: stone-kin
+    god: the Deep Ones under the hills
+    says: "What's under the hill was there before us and will be after. You ask before you dig, and you leave something back."
+    holy: [mine]
+    blessing: { health: 10 }
+    forbids: [attack]
+  - id: green
+    name: the Green Way
+    nouns: [green way, green, wild]
+    follower: green-walker
+    god: the Antlered One of the woods
+    says: "Every beast has its place. Take what you need from the wild and not a hare more."
+    holy: [confluence]
+    blessing: { hunger: -15 }
+    forbids: [kill]
+  - id: sky
+    name: the Watchful Sky
+    nouns: [watchful sky, sky, eye]
+    follower: sky-watcher
+    god: Esk, the Eye above the clouds
+    says: "Esk sees what's done in the dark. Every oath, every lie. The town courts swear on her, and with reason."
+    holy: [crossroads, bridge]
+    blessing: { peace: 5 }
+    forbids: [attack, death]
+
+factions:
+  - id: crown
+    name: the Crown's Wardens
+    nouns: [crown, wardens, crown's wardens]
+    member: warden
+    says: "We keep the king's peace on the roads and in the towns. Somebody has to."
+    faith: sky
+    occupations: [base:guard]
+    allies: [guild]
+    rivals: [clans]
+    standing: 0
+  - id: guild
+    name: the Freeholders' Guild
+    nouns: [guild, freeholders, merchants]
+    member: guild-member
+    says: "Fair weights and fair prices, and every member's debts honoured. Mostly."
+    occupations: [base:merchant]
+    allies: [crown]
+    rivals: [reavers]
+    standing: 5
+  - id: clans
+    name: the Hill Clans
+    nouns: [clans, hill clans, clansfolk]
+    member: clansman
+    says: "Our grandfathers held these hills before any king wrote his name on them, and we haven't forgotten it."
+    faith: hearth
+    allies: [circle]
+    rivals: [crown]
+    standing: -5
+  - id: reavers
+    name: the Sea Reavers
+    nouns: [reavers, sea reavers, sea-kin]
+    member: reaver
+    says: "We pay no toll on water. Never have."
+    faith: tide
+    rivals: [guild, crown]
+    standing: -10
+  - id: circle
+    name: the Old Circle
+    nouns: [circle, old circle, wise ones]
+    member: circle-friend
+    says: "We remember. The songs, the old names of the hills, what was promised and to whom."
+    occupations: [base:priest]
+    allies: [clans]
+    standing: 0

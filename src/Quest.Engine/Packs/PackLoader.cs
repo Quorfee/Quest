@@ -497,9 +497,39 @@ public static partial class PackLoader
             Check<PlaceDefinition>(npc.Place, owner);
             Check<PlaceDefinition>(npc.Home, owner);
             Check<WorldEventDefinition>(npc.Event, owner);
+            Check<FactionDefinition>(npc.Faction, owner);
+            Check<FaithDefinition>(npc.Faith, owner);
             foreach (var item in npc.Items)
             {
                 Check<ItemDefinition>(item, owner);
+            }
+        }
+
+        foreach (var faction in content.Factions.Values)
+        {
+            var owner = $"Faction '{faction.Id}'";
+            Check<FaithDefinition>(faction.Faith, owner);
+            foreach (var other in faction.Allies.Concat(faction.Rivals))
+            {
+                Check<FactionDefinition>(Id.Qualify(other, faction.Id.Namespace), owner);
+            }
+
+            foreach (var occupation in faction.Occupations)
+            {
+                Check<OccupationDefinition>(Id.Qualify(occupation, faction.Id.Namespace), owner);
+            }
+        }
+
+        foreach (var culture in content.Cultures.Values)
+        {
+            foreach (var faith in culture.Faiths.Keys.Where(k => k != "none"))
+            {
+                Check<FaithDefinition>(Id.Qualify(faith, culture.Id.Namespace), $"Culture '{culture.Id}'");
+            }
+
+            foreach (var faction in culture.Factions.Keys.Where(k => k != "none"))
+            {
+                Check<FactionDefinition>(Id.Qualify(faction, culture.Id.Namespace), $"Culture '{culture.Id}'");
             }
         }
 

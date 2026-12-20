@@ -17,6 +17,7 @@ public static class BuiltIns
         new WorldVerbs(),
         new PeopleVerbs(),
         new MarketVerbs(),
+        new FaithVerbs(),
         new SaveVerbs(),
         new BehavioursModule(),
         new CombatModule(),
