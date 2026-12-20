@@ -28,6 +28,12 @@ public sealed record SpeciesDefinition : IDefinition
     public IReadOnlyDictionary<string, double> Stats { get; init; } = new Dictionary<string, double>();
 
     public int Lifespan { get; init; } = 70;
+
+    /// <summary>The age they come of age and can hold an occupation.</summary>
+    public int Adult { get; init; } = 16;
+
+    /// <summary>Skill id to starting level, for every one of the species.</summary>
+    public IReadOnlyDictionary<string, int> Skills { get; init; } = new Dictionary<string, int>();
 }
 
 /// <summary>The second NPC layer: homeland, naming, greetings, beliefs.</summary>
@@ -52,6 +58,18 @@ public sealed record CultureDefinition : IDefinition
     public IReadOnlyList<string> Histories { get; init; } = [];
 
     public IReadOnlyDictionary<string, double> Stats { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>Skill id to starting level, from upbringing.</summary>
+    public IReadOnlyDictionary<string, int> Skills { get; init; } = new Dictionary<string, int>();
+
+    /// <summary>Skills folk take up for pleasure; each NPC may have one, at a low level.</summary>
+    public IReadOnlyList<string> Pastimes { get; init; } = [];
+
+    /// <summary>How warmly they meet a stranger, -100 to 100.</summary>
+    public double Regard { get; init; }
+
+    /// <summary>What the culture thinks of places (and, later, factions and faiths), by id, -100 to 100.</summary>
+    public IReadOnlyDictionary<string, double> Opinions { get; init; } = new Dictionary<string, double>();
 }
 
 /// <summary>The third NPC layer: work, schedule, tools, what they notice.</summary>
@@ -103,6 +121,71 @@ public sealed record NpcDefinition : IDefinition
     public IReadOnlyList<Id> Items { get; init; } = [];
 
     public IReadOnlyList<string> Doing { get; init; } = [];
+
+    /// <summary>Quest roles they fill ("witness", "clan-elder"), which makes them quest-vital.</summary>
+    public IReadOnlyList<string> Roles { get; init; } = [];
+
+    /// <summary>Their age in years; rolled from the species if left out.</summary>
+    public int? Age { get; init; }
+
+    /// <summary>What they think of places, people and the player (<c>player</c>), by id, -100 to 100.</summary>
+    public IReadOnlyDictionary<string, double> Opinions { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>A world event their history is tied to, rather than one picked for them.</summary>
+    public Id Event { get; init; }
+}
+
+/// <summary>
+/// Something that happened before the story began (a flood, a hard winter, a war), so people can
+/// have lived through it, lost someone to it and talk about it.
+/// </summary>
+public sealed record WorldEventDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    /// <summary>How it is spoken of: "the great flood".</summary>
+    public required string Name { get; init; }
+
+    public int YearsAgo { get; init; } = 10;
+
+    /// <summary>Words the player might use to ask about it.</summary>
+    public IReadOnlyList<string> Keywords { get; init; } = [];
+
+    /// <summary>What people say about it when asked.</summary>
+    public required string Says { get; init; }
+
+    /// <summary>History lines for someone who lived through it, with {event}, {years}, {place} and {relative}.</summary>
+    public IReadOnlyList<string> Histories { get; init; } = [];
+
+    /// <summary>Only folk of these cultures were there; anyone if empty.</summary>
+    public IReadOnlyList<Id> Cultures { get; init; } = [];
+}
+
+/// <summary>
+/// Who lives in a generated settlement: template NPCs made as needed, a household to a house,
+/// when the player first comes there.
+/// </summary>
+public sealed record ResidentsDefinition : IDefinition
+{
+    public required Id Id { get; init; }
+
+    /// <summary>Settlement tags this applies to (hamlet, village, town, city, harbour...); any if empty.</summary>
+    public IReadOnlyList<string> Where { get; init; } = [];
+
+    /// <summary>Species to weight.</summary>
+    public IReadOnlyDictionary<string, double> Species { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>Cultures to weight.</summary>
+    public IReadOnlyDictionary<string, double> Cultures { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>Occupations every such settlement has, to how many: one innkeeper, one smith.</summary>
+    public IReadOnlyDictionary<string, int> Fixed { get; init; } = new Dictionary<string, int>();
+
+    /// <summary>Occupations for everyone else, to weight.</summary>
+    public IReadOnlyDictionary<string, double> Others { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>People to a household, as a range: "1-3".</summary>
+    public string Household { get; init; } = "1-3";
 }
 
 /// <summary>An animal or monster.</summary>
@@ -141,6 +224,18 @@ public sealed record CreatureDefinition : IDefinition
     public Id Defeated { get; init; }
 
     public string? Doing { get; init; }
+
+    /// <summary>
+    /// Where it lives wild, so it turns up there unbidden: biomes on an island (forest, heath, moor...)
+    /// or place tags and kinds in a region (wood, field, cave). Settlements only if "settlement" is listed.
+    /// </summary>
+    public IReadOnlyList<string> Habitats { get; init; } = [];
+
+    /// <summary>How many turn up together, as a range: "1", "2-5" for a herd or pack.</summary>
+    public string Group { get; init; } = "1";
+
+    /// <summary>The chance, 0 to 1, that a place in its habitat has some when first visited.</summary>
+    public double Chance { get; init; } = 0.3;
 }
 
 /// <summary>A family of phrase variants that give NPCs their voice, chosen by leaning and kept fresh by cooldowns.</summary>

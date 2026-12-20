@@ -35,7 +35,22 @@ public sealed class Conversation(GameSession game)
         if (definition is not null)
         {
             knowledge.AddRange(definition.Knowledge);
-            knowledge.AddRange(game.Content.Get<OccupationDefinition>(definition.Occupation).Knowledge);
+        }
+
+        if (people.OccupationOf(npc) is { } occupation)
+        {
+            knowledge.AddRange(occupation.Knowledge);
+        }
+
+        // What happened in their lifetime.
+        foreach (var lived in people.EventsOf(npc))
+        {
+            knowledge.Add(new KnowledgeDefinition
+            {
+                Topic = $"event-{lived.Id.Name}",
+                Keywords = [.. lived.Keywords, lived.Name.ToLowerInvariant()],
+                Says = lived.Says,
+            });
         }
 
         // Themselves.
@@ -48,8 +63,8 @@ public sealed class Conversation(GameSession game)
             Says = $"I'm {npc.Name}{(title is null ? string.Empty : $", the {title} hereabouts")}.{(history is null ? string.Empty : " " + history)}",
         });
 
-        // Their neighbours.
-        foreach (var other in game.World.Entities.Where(e => e.Kind == EntityKind.Npc && e != npc))
+        // Their neighbours: the folk living round about, not everyone on the island.
+        foreach (var other in game.World.Entities.Where(e => e.Kind == EntityKind.Npc && e != npc && Near(npc, e)))
         {
             var otherTitle = other.Property(PeopleService.TitleProp);
             var home = game.PlaceOf(other);
@@ -123,8 +138,7 @@ public sealed class Conversation(GameSession game)
 
     public void Greet(ActionContext c, Entity npc)
     {
-        var definition = game.People.DefinitionOf(npc);
-        var culture = definition is null ? null : game.Content.Cultures.GetValueOrDefault(definition.Culture);
+        var culture = game.People.CultureOf(npc);
         var greeting = culture is null ? "Good day." : Pick(npc, "greeting", culture.Greetings);
         var topics = KnowledgeOf(npc)
             .Where(k => !k.Topic.StartsWith("person-", StringComparison.Ordinal) && !k.Topic.StartsWith("place-", StringComparison.Ordinal) && k.Topic != "self")
@@ -170,6 +184,12 @@ public sealed class Conversation(GameSession game)
         _lastUsed[$"{npc.Id.Value}|{chosen}"] = _uses;
         return chosen;
     }
+
+    /// <summary>Close enough to be neighbours: within a long walk of each other.</summary>
+    private static bool Near(Entity a, Entity b) =>
+        a.Position is not { } p || b.Position is not { } q || (Math.Abs(p.X - q.X) <= NeighbourReach && Math.Abs(p.Y - q.Y) <= NeighbourReach);
+
+    private const int NeighbourReach = 160;
 
     private static string Pronoun(Entity npc) => npc.Property(PeopleService.PronounProp) switch
     {

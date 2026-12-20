@@ -485,9 +485,38 @@ public static partial class PackLoader
             Check<CultureDefinition>(npc.Culture, owner);
             Check<OccupationDefinition>(npc.Occupation, owner);
             Check<PlaceDefinition>(npc.Place, owner);
+            Check<WorldEventDefinition>(npc.Event, owner);
             foreach (var item in npc.Items)
             {
                 Check<ItemDefinition>(item, owner);
+            }
+        }
+
+        foreach (var residents in content.Residents.Values)
+        {
+            var owner = $"Residents '{residents.Id}'";
+            var pack = residents.Id.Namespace;
+            foreach (var species in residents.Species.Keys)
+            {
+                Check<SpeciesDefinition>(Id.Qualify(species, pack), owner);
+            }
+
+            foreach (var culture in residents.Cultures.Keys)
+            {
+                Check<CultureDefinition>(Id.Qualify(culture, pack), owner);
+            }
+
+            foreach (var occupation in residents.Fixed.Keys.Concat(residents.Others.Keys))
+            {
+                Check<OccupationDefinition>(Id.Qualify(occupation, pack), owner);
+            }
+        }
+
+        foreach (var worldEvent in content.Events.Values)
+        {
+            foreach (var culture in worldEvent.Cultures)
+            {
+                Check<CultureDefinition>(culture, $"Event '{worldEvent.Id}'");
             }
         }
 

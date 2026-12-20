@@ -1,0 +1,78 @@
+# The NPC layers every story can use: the species and everyday occupations. Story packs add their
+# own cultures (names, greetings, histories) and say who lives where; see docs/PACKS.md.
+species:
+  - id: human
+    name: human
+    lifespan: 70
+    adult: 16
+    skills: { persuasion: 1 }
+
+occupations:
+  - id: farmer
+    name: farmer
+    doing: [mending a hurdle, carrying a pail of milk, sharpening a sickle, looking at the sky and frowning]
+    skills: { farming: 3, herding: 1 }
+    stats: { stamina: 1 }
+    knowledge:
+      - { topic: crops, keywords: [crops, harvest, field, fields, farm, farming], says: "Barley and oats, mostly. The ground's thin but it gives if you're patient with it." }
+  - id: herder
+    name: herder
+    doing: [counting sheep under their breath, whistling for a dog, leaning on a crook]
+    skills: { herding: 3, woodcraft: 1 }
+    knowledge:
+      - { topic: sheep, keywords: [sheep, flock, cattle, herd, wool], says: "Sheep on the high ground in summer, down in the folds come winter. They know the way better than I do." }
+  - id: innkeeper
+    name: innkeeper
+    doing: [wiping down the tables, stirring a pot over the fire, rolling a barrel across the floor]
+    skills: { cooking: 3, trading: 2 }
+    knowledge:
+      - { topic: ale, keywords: [ale, beer, drink], says: "The ale's brewed here, and better than you'll get down the road." }
+      - { topic: rooms, keywords: [room, bed, sleep, lodging], says: "There's a bed if you've the coin and don't mind the snoring through the wall." }
+  - id: smith
+    name: smith
+    doing: [hammering a bent hinge straight, working the bellows, quenching something that hisses]
+    skills: { smithing: 4, crafting: 2 }
+    stats: { strength: 2 }
+    knowledge:
+      - { topic: smithing, keywords: [smithing, smith, forge, anvil, iron], says: "Ore and charcoal in the forge for a bar; bar on the anvil, and the hammer does the rest." }
+  - id: miller
+    name: miller
+    doing: [shouldering a sack of flour, peering at the millstones]
+    skills: { farming: 1, trading: 2 }
+    knowledge:
+      - { topic: mill, keywords: [mill, flour, grain, wheel], says: "Bring me grain and I'll give you flour, less my share. That's milling." }
+  - id: fisher
+    name: fisher
+    doing: [mending a net, gutting fish on a board, coiling a wet line]
+    skills: { fishing: 4, woodcraft: 1 }
+    knowledge:
+      - { topic: fishing, keywords: [fish, fishing, net, boat, sea, river], says: "The fish come in with the tide and go out with it. The trick's being there between." }
+  - id: carter
+    name: carter
+    doing: [checking a cart wheel, feeding a patient horse, loading sacks onto a cart]
+    skills: { trading: 2, herding: 1 }
+    knowledge:
+      - { topic: roads, keywords: [road, roads, cart, travel, journey], says: "I know every rut between here and the next town. Most of them know me." }
+  - id: weaver
+    name: weaver
+    doing: [working a loom, carding wool, holding cloth up to the light]
+    skills: { crafting: 3, trading: 1 }
+    stats: { dexterity: 1 }
+    knowledge:
+      - { topic: cloth, keywords: [cloth, wool, weaving, loom, cloak], says: "Good wool, tight weave. A cloak like that keeps the rain off a whole winter." }
+  - id: labourer
+    name: labourer
+    doing: [carrying stones, digging a ditch, resting on a shovel]
+    skills: { digging: 2, building: 2 }
+    stats: { strength: 1 }
+  - id: merchant
+    name: merchant
+    doing: [counting coins into a box, haggling with a customer, writing in a ledger]
+    skills: { trading: 4, persuasion: 2, lore: 1 }
+    knowledge:
+      - { topic: trade, keywords: [trade, buy, sell, goods, prices, market], says: "Buy where it's plenty, sell where it's scarce. Everything else is talk." }
+  - id: priest
+    name: priest
+    doing: [sweeping the shrine step, murmuring over a candle, reading from an old book]
+    skills: { lore: 3, persuasion: 2 }
+    stats: { wisdom: 1, peace: 1 }

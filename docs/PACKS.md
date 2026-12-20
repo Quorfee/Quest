@@ -275,3 +275,73 @@ chips without any front-end change:
 
 Tapping a person also shows topic tiles: what their pack knowledge covers first, then themselves,
 then the people and places they know.
+
+## People: layers, tiers and who lives where
+
+An NPC is built from layers: `species`, `cultures`, `occupations`, then the person. Each layer can
+add `stats` and `skills` (skill id to starting level); everyone's levels vary a little.
+
+```yaml
+species:
+  - { id: human, name: human, lifespan: 70, adult: 16, skills: { persuasion: 1 } }
+cultures:
+  - id: dunfolk
+    name-starts: [bran, cad]      # a name is a start, maybe a middle, and an end
+    name-ends: [wen, ric]
+    histories: ["Born in {place}, and never saw much reason to leave."]
+    pastimes: [fishing, lore]     # one may be taken up at a low level
+    regard: 5                     # how warmly they meet a stranger, -100 to 100
+    opinions: { brackenford:wood: -20 }   # what they think of places
+```
+
+There are three tiers of NPC:
+
+- **Specific**: an `npcs:` entry, written by the author.
+- **Quest-vital**: a specific NPC with `roles: [witness]`; quests bind to roles, not to the person.
+- **Template**: made as needed. On an island, a settlement's people are made when the player first
+  comes there, a household to each house, from the `residents:` entry that best fits its tags
+  (`hamlet`, `village`, `town`, `city`, and why it grew: `harbour`, `ford`, `mine`...).
+
+```yaml
+residents:
+  - id: village-folk
+    where: [village]
+    species: { base:human: 1 }                    # weights
+    cultures: { dunfolk: 3, skerrifolk: 1 }
+    fixed: { base:innkeeper: 1, base:smith: 1 }   # every such place has these
+    others: { base:farmer: 4, base:herder: 2 }    # everyone else, by weight
+    household: 1-3
+```
+
+Everyone gets an age, leanings, a regard for the player (`opinions: { player: 20 }` on an NPC sets
+it) and a short history. `events:` are things that happened before the story; anyone old enough
+lived through them, can be asked about them, and may have a history tied to one (an NPC's
+`event:` ties it on purpose).
+
+```yaml
+events:
+  - id: great-storm
+    name: the great storm
+    years-ago: 12
+    keywords: [storm, wreck]
+    says: "Twelve years back the great storm came in off the western sea..."
+    histories: ["Lost a {relative} in {event}, {years} years ago."]
+```
+
+## Wildlife by habitat
+
+A creature with `habitats` turns up unbidden where they match: island biomes (`forest`, `heath`,
+`moor`, `marsh`, `coast`, `grassland`, `hills`, `mountains`) or a region place's tags, id and kind
+(`fields`, `wood`, `cave`). Settlements only get creatures that list `settlement`.
+
+```yaml
+creatures:
+  - id: red-deer
+    habitats: [forest, moor, hills]
+    group: 1-3       # how many together: a herd or a pack
+    chance: 0.3      # chance a place has some on a visit
+    hostile: false   # fights only if attacked
+```
+
+Once a place's creatures are gone, more come after a few days. Creatures with `places:` are still
+put exactly where the author says.
