@@ -167,6 +167,28 @@ Wearables name a `slot`, and only one thing fits each: `head`, `neck`, `shoulder
 - { id: moonstone, name: moonstone, behaviours: { essence: { wearer: agility, wearer-amount: 1, word: fleet } } }
 ```
 
+## Combat rules, tempers and mercy
+
+A story picks its combat rules with the `combat` setting, and a player can choose others at the start (`--combat hit-parry-avoid` in the CLI, `GameOptions.Combat` for front ends; the choice is kept in the save).
+
+- `base:dice-roll` (the default): a d20 plus Strength and close combat against 10 plus the defender's Agility and evasion; a hit rolls the weapon's damage.
+- `base:hit-parry-avoid`: the same dice, plus a choice each turn. PARRY turns the next blow with a weapon or shield (melee, Strength, a shield's +3 and the `parry` perk bonus against the attack roll). AVOID leaps clear (evasion, Agility, +4). HIT presses the attack. Foes choose too: armed people sometimes parry, and quick creatures sometimes dart aside. With the `riposte` perk bonus, a parried blow gives a free strike back.
+
+Weapon style meets armour: blunt blows come through armour best (it turns only 60% as much), points find the gaps (80%), and edges meet it full on. A creature's `attack-style` (slash, thrust or blunt) says which its attack is.
+
+Creatures fight by `temper`:
+
+| temper | does |
+| --- | --- |
+| `timid` | runs as soon as it is attacked (rabbits, deer) |
+| `wary` | fights back if attacked, runs below 30% health (the default for creatures that aren't hostile) |
+| `fierce` | attacks, runs below 15% health (the default for hostile creatures) |
+| `relentless` | never runs (a wolf cornered in its den, the undead) |
+
+`flees-at: 0.5` overrides the share of health. A fleeing creature runs to a neighbouring place and stops fighting. `pack: true` means attacking one turns the rest of its kind in the place on you.
+
+People don't run: below a fifth of their health they yield, unless they lean `relentless`. SPARE lets them go, which those who see it remember well (news of mercy). Striking someone who has yielded is cruelty, and that news travels badly. FLEE breaks away through a way out (Agility and evasion against the quickest foe, harder against many). SURRENDER ends a fight with people at the cost of half your purse; beasts don't know the word.
+
 ## Survival presets
 
 `survival:` entries set how fast hunger, thirst and fatigue grow, how much the cold bites, how much

@@ -148,7 +148,12 @@ internal sealed class PeopleVerbs : IEngineModule
             weapon = game.Equipment.Weapon(c.Actor);
         }
 
-        if (!defender.Flag(Props.Hostile))
+        if (defender.Flag(Morale.Yielded))
+        {
+            // They had yielded: there is no honour in this, and everyone who sees it will say so.
+            game.Gossip.Deed("cruelty", defender, c.Cause($"you strike {defender.Name}, who had yielded"), defender.Name);
+        }
+        else if (!defender.Flag(Props.Hostile))
         {
             // Unprovoked: they fight back, and the village will remember.
             var cause = c.Cause($"you attack {defender.Name}");
@@ -160,6 +165,16 @@ internal sealed class PeopleVerbs : IEngineModule
                 {
                     c.Say($"{kin.Name} rounds on you: “Get away from {game.People.CallsThem(kin, defender) ?? defender.Name}!”");
                 }
+            }
+        }
+
+        // Attack one of a pack and the rest turn on you.
+        if (game.People.CreatureOf(defender) is { Pack: true } && game.PlaceOf(defender) is { } there)
+        {
+            foreach (var kin in game.BeingsIn(there).Where(b => b != defender && b.Kind == EntityKind.Creature && b.Property(PeopleService.CreatureProp) == defender.Property(PeopleService.CreatureProp)
+                && !b.Flag(Props.Dead) && !b.Flag(Props.Hostile)).ToList())
+            {
+                c.Ledger.SetFlag(kin.Id, Props.Hostile, true, c.Cause($"you attack {defender.Name}"));
             }
         }
 

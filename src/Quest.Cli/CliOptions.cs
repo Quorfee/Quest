@@ -25,6 +25,8 @@ internal sealed record CliOptions
 
     public string? Survival { get; init; }
 
+    public string? Combat { get; init; }
+
     public bool IslandMap { get; init; }
 
     public bool NoQuest { get; init; }
@@ -44,6 +46,7 @@ internal sealed record CliOptions
           --seed <number>    world seed (default: 1)
           --saves <folder>   where saved games go
           --survival <name>  peaceful, realistic or brutal (default: the story's choice)
+          --combat <name>    dice-roll or hit-parry-avoid (default: the story's choice)
           --plain            no colour or cursor tricks: best for screen readers and logs
           --width <columns>  wrap text at this width (default: the terminal's)
           --script <file>    play the commands in a file, echoing each, then stop
@@ -80,6 +83,7 @@ internal sealed record CliOptions
                     "--seed" => options with { Seed = int.Parse(Value(), CultureInfo.InvariantCulture) },
                     "--saves" => options with { SaveDirectory = Value() },
                     "--survival" => options with { Survival = Value() },
+                    "--combat" => options with { Combat = Value() },
                     "--plain" => options with { Plain = true },
                     "--width" => options with { Width = int.Parse(Value(), CultureInfo.InvariantCulture) },
                     "--script" => options with { Script = Value() },

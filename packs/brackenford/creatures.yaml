@@ -8,6 +8,9 @@ creatures:
     attack: 1d4
     attack-text: ["The wolf's teeth snap shut on your arm.", "The wolf lunges and rakes you with its claws.", "The wolf darts in and bites your leg."]
     hostile: true
+    pack: true
+    # Cornered in its den, it fights to the death.
+    temper: relentless
     places: [cave]
     defeated: wolf-defeated
     doing: crouched low and growling

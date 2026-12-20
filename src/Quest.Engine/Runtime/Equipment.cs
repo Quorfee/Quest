@@ -114,9 +114,10 @@ public sealed class Equipment(GameSession game)
     /// Takes a blow: armour turns part of it and a struck piece wears. Returns the damage that gets
     /// through, and the piece that broke, if one did.
     /// </summary>
-    public (int Damage, Entity? Broke) Absorb(Entity who, int damage, Cause cause)
+    public (int Damage, Entity? Broke) Absorb(Entity who, int damage, Cause cause, string style = "slash")
     {
-        var turned = Protection(who);
+        // A mace's weight comes through mail; a point finds the gaps; an edge meets the armour full on.
+        var turned = Protection(who) * style switch { "blunt" => 0.6, "thrust" => 0.8, _ => 1.0 };
         if (turned <= 0)
         {
             return (damage, null);

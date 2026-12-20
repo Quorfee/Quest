@@ -38,6 +38,9 @@ public sealed record GameOptions
 
     /// <summary>Play the story's world as a sandbox, without its main quest.</summary>
     public bool NoMainQuest { get; init; }
+
+    /// <summary>The combat rules (dice-roll, hit-parry-avoid), or null for the story's choice.</summary>
+    public string? Combat { get; init; }
 }
 
 /// <summary>
@@ -52,6 +55,9 @@ public sealed class GameSession
     public static readonly Id ScoreFact = Id.Of("base", "score");
     public static readonly Id TurnsFact = Id.Of("base", "turns");
     public static readonly Id SurvivalFact = Id.Of("base", "survival");
+
+    /// <summary>The combat rules chosen at the start, when the player chose other than the story's; kept in the save.</summary>
+    public static readonly Id CombatFact = Id.Of("base", "combat");
 
     /// <summary>Set when the game was started without the main quest; kept in the save.</summary>
     public static readonly Id NoMainQuestFact = Id.Of("base", "no-main-quest");
@@ -69,9 +75,11 @@ public sealed class GameSession
     private string? _lastLine;
     private readonly string? _survivalChoice;
     private readonly bool _noMainQuest;
+    private readonly string? _combatChoice;
 
-    public GameSession(GameContent content, int seed = 1, string? saveDirectory = null, string? survival = null, bool noMainQuest = false)
+    public GameSession(GameContent content, int seed = 1, string? saveDirectory = null, string? survival = null, bool noMainQuest = false, string? combat = null)
     {
+        _combatChoice = combat;
         Content = content;
         _survivalChoice = survival;
         _noMainQuest = noMainQuest;
@@ -161,7 +169,7 @@ public sealed class GameSession
 
     public static GameSession Start(GameOptions options)
     {
-        var game = new GameSession(PackLoader.Load(options.Packs, options.Story), options.Seed, options.SaveDirectory, options.Survival, options.NoMainQuest);
+        var game = new GameSession(PackLoader.Load(options.Packs, options.Story), options.Seed, options.SaveDirectory, options.Survival, options.NoMainQuest, options.Combat);
         if (options.AiDialogue is { } ai)
         {
             game.Ai.Provider = new OpenAiCompatibleProvider(ai);
@@ -882,6 +890,17 @@ public sealed class GameSession
         }
 
         Ledger.SetFact(new FactKey(SurvivalFact, EntityId.None), preset.ToString(), cause);
+        if (_combatChoice is { } combat)
+        {
+            var rules = Id.Qualify(combat, "base");
+            if (!Handlers.Contains<ICombatHandler>(rules))
+            {
+                throw new ArgumentException($"There are no combat rules called '{combat}'. Choose from: {string.Join(", ", Handlers.NamesOf<ICombatHandler>().Select(n => n.Name))}.");
+            }
+
+            Ledger.SetFact(new FactKey(CombatFact, EntityId.None), rules.ToString(), cause);
+        }
+
         if (_noMainQuest)
         {
             Ledger.SetFact(new FactKey(NoMainQuestFact, EntityId.None), "true", cause);

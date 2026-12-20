@@ -272,6 +272,22 @@ public sealed record CreatureDefinition : IDefinition
 
     public bool Hostile { get; init; } = true;
 
+    /// <summary>
+    /// How it fights: <c>timid</c> (runs when attacked), <c>wary</c> (fights back, runs when hurt),
+    /// <c>fierce</c> (fights until badly hurt) or <c>relentless</c> (never runs). Defaults to fierce
+    /// for hostile creatures and wary for the rest.
+    /// </summary>
+    public string? Temper { get; init; }
+
+    /// <summary>The share of its health, 0 to 1, below which it runs; overrides its temper's.</summary>
+    public double? FleesAt { get; init; }
+
+    /// <summary>Its kind stand together: attack one and the rest turn on you.</summary>
+    public bool Pack { get; init; }
+
+    /// <summary>What its attack is like against armour: slash (claws, teeth), thrust (tusks, horns) or blunt.</summary>
+    public string AttackStyle { get; init; } = "slash";
+
     /// <summary>Places it starts in.</summary>
     public IReadOnlyList<Id> Places { get; init; } = [];
 

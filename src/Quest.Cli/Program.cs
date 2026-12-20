@@ -76,6 +76,7 @@ try
         Seed = options.Seed,
         SaveDirectory = options.SaveDirectory ?? Launcher.DefaultSaves(story),
         Survival = options.Survival,
+        Combat = options.Combat,
         NoMainQuest = options.NoQuest,
         AiDialogue = options.AiEndpoint is { } endpoint
             ? new AiDialogueSettings
