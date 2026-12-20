@@ -31,6 +31,7 @@ public sealed class IslandGenerator : IWorldLayout
     private readonly Dictionary<(int X, int Y), Column[]> _columns = [];
     private readonly List<AreaDefinition> _areas = [];
     private readonly List<House> _allHouses = [];
+    private readonly Dictionary<Settlement, List<House>> _housesBySettlement = [];
 
     public IslandGenerator(IslandPlan plan, int seed)
     {
@@ -57,6 +58,12 @@ public sealed class IslandGenerator : IWorldLayout
 
     /// <summary>Each house's doorway: the standing cell in the gap in its wall.</summary>
     public IEnumerable<BlockPos> HouseDoors => _allHouses.Select(h => h.Door);
+
+    /// <summary>The houses of a settlement, nearest the green first: where its people live.</summary>
+    public IReadOnlyList<Dwelling> HousesOf(Settlement settlement) =>
+        _housesBySettlement.TryGetValue(settlement, out var houses)
+            ? [.. houses.Select(h => new Dwelling(h.Door, new BlockPos((h.MinX + h.MaxX) / 2, (h.MinY + h.MaxY) / 2, h.Floor + 1)))]
+            : [];
 
     /// <summary>Generated houses have no authored buildings to fit doors from.</summary>
     public IReadOnlyList<(BuildingDefinition Building, BlockPos Cell)> Doorways => [];
@@ -531,6 +538,9 @@ public sealed class IslandGenerator : IWorldLayout
         public bool Contains(int x, int y, int inset = 0) => x >= MinX - inset && x <= MaxX + inset && y >= MinY - inset && y <= MaxY + inset;
     }
 
+    /// <summary>A house in a settlement: its doorway, and a cell to stand in inside.</summary>
+    public sealed record Dwelling(BlockPos Door, BlockPos Inside);
+
     private sealed record House(int MinX, int MinY, int MaxX, int MaxY, int Floor, BlockPos Door, bool Stone);
 
     private bool InHouse(int x, int y) => _houses.TryGetValue(CellAt(x, y), out var houses) && houses.Any(h => x >= h.MinX && x <= h.MaxX && y >= h.MinY && y <= h.MaxY);
@@ -594,6 +604,7 @@ public sealed class IslandGenerator : IWorldLayout
             }
 
             _allHouses.AddRange(placed);
+            _housesBySettlement[settlement] = placed;
             var kind = settlement.Kind.ToString().ToLowerInvariant();
             _areas.Add(new AreaDefinition
             {

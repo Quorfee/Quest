@@ -1,0 +1,83 @@
+# The islanders: two cultures that have shared the island for generations, the events they lived
+# through, and who lives in each kind of settlement. Species and occupations come from the base pack.
+cultures:
+  - id: dunfolk
+    name: Dunfolk
+    name-starts: [bran, cad, eil, gwen, mor, rhod, tal, ead, ceri, owa]
+    name-middles: [a, e, y]
+    name-ends: [wen, ric, an, wy, ith, el, og, eth, in]
+    greetings: ["Well met.", "Morning to you.", "You're not from round here, are you?", "Good day to you, traveller."]
+    farewells: ["Go safe.", "Mind the weather."]
+    histories:
+      - Born in {place}, and never saw much reason to leave.
+      - Grew up in {place}, the youngest of six, and came here for the work.
+      - Lost a {relative} to a fever as a child, and has looked after others ever since.
+    pastimes: [fishing, woodcraft, lore, cooking]
+    regard: 5
+  - id: skerrifolk
+    name: Skerrifolk
+    name-starts: [har, sig, ulf, as, thor, ey, ingr, keld, bryn, sol]
+    name-middles: [a, i, o]
+    name-ends: [vald, rid, ulf, dis, mund, a, gerd, bjorn, ny]
+    greetings: ["Hail.", "What brings you?", "Speak, then."]
+    farewells: ["Fair winds.", "Keep your feet dry."]
+    histories:
+      - Their people came over the sea to {place} long ago, and they still keep the old songs.
+      - Worked the boats out of {place} until a storm took the boat and a {relative} with it.
+    pastimes: [fishing, melee, woodcraft]
+    stats: { stamina: 1, compassion: -1 }
+    regard: -5
+
+events:
+  - id: great-storm
+    name: the great storm
+    years-ago: 12
+    keywords: [storm, great storm, wreck, wrecks, gale]
+    says: "Twelve years back the great storm came in off the western sea. Three days of it. Half the boats on the island were matchwood by the end, and the sea took the old harbour wall."
+    histories:
+      - Lost a {relative} in {event}, {years} years ago, and still won't go out in a boat.
+      - Helped pull folk out of the water during {event}, and doesn't like to talk about it.
+  - id: hungry-winter
+    name: the hungry winter
+    years-ago: 25
+    keywords: [winter, hungry winter, famine, hunger, snow]
+    says: "The hungry winter. Snow from the first frost to the spring, and the stores ran out by midwinter. People ate their seed corn. Some never saw the thaw."
+    histories:
+      - Was only a child in {event}, and has kept a full larder ever since.
+      - Came down from {place} after {event} took a {relative}, and settled here.
+  - id: mine-fall
+    name: the fall at the deep mine
+    years-ago: 6
+    keywords: [mine, fall, collapse, deep mine, miners]
+    says: "The deep mine fell in, six years ago. Nine men under the hill when the roof went. They dug for a week and brought out four."
+    histories:
+      - Was one of those who dug for a week after {event}.
+
+residents:
+  - id: hamlet-folk
+    where: [hamlet]
+    species: { base:human: 1 }
+    cultures: { dunfolk: 3, skerrifolk: 1 }
+    others: { base:farmer: 3, base:herder: 2, base:labourer: 1 }
+    household: 1-3
+  - id: village-folk
+    where: [village]
+    species: { base:human: 1 }
+    cultures: { dunfolk: 3, skerrifolk: 1 }
+    fixed: { base:innkeeper: 1, base:smith: 1 }
+    others: { base:farmer: 4, base:herder: 2, base:labourer: 1, base:weaver: 1, base:miller: 0.5 }
+    household: 1-3
+  - id: harbour-folk
+    where: [harbour, rivermouth]
+    species: { base:human: 1 }
+    cultures: { dunfolk: 2, skerrifolk: 2 }
+    fixed: { base:innkeeper: 1, base:smith: 1, base:merchant: 1 }
+    others: { base:fisher: 5, base:labourer: 2, base:carter: 1, base:weaver: 1 }
+    household: 1-4
+  - id: town-folk
+    where: [town, city]
+    species: { base:human: 1 }
+    cultures: { dunfolk: 3, skerrifolk: 1 }
+    fixed: { base:innkeeper: 2, base:smith: 1, base:merchant: 2, base:priest: 1, base:carter: 1 }
+    others: { base:labourer: 3, base:weaver: 2, base:farmer: 2, base:miller: 1, base:fisher: 1 }
+    household: 1-3

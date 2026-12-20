@@ -77,6 +77,10 @@ public sealed class GameContent
 
     public IReadOnlyDictionary<Id, CreatureDefinition> Creatures => Of<CreatureDefinition>();
 
+    public IReadOnlyDictionary<Id, WorldEventDefinition> Events => Of<WorldEventDefinition>();
+
+    public IReadOnlyDictionary<Id, ResidentsDefinition> Residents => Of<ResidentsDefinition>();
+
     public IReadOnlyDictionary<Id, PhraseDefinition> Phrases => Of<PhraseDefinition>();
 
     public IReadOnlyDictionary<Id, QuestDefinition> Quests => Of<QuestDefinition>();

@@ -1,0 +1,117 @@
+# Wildlife that turns up by habitat (island biomes, or place tags and kinds in a region), in groups,
+# by chance on a visit. Most of it keeps its distance and only fights if attacked. See docs/PACKS.md.
+creatures:
+  - id: rabbit
+    name: rabbit
+    nouns: [rabbit, bunny, animal]
+    adjectives: [brown]
+    description: A brown rabbit, ears up, ready to bolt.
+    stats: { health: 4, agility: 16, strength: 1 }
+    attack: 1d1
+    hostile: false
+    doing: nibbling the grass
+    habitats: [grassland, heath, coast, fields, field]
+    group: 1-4
+    chance: 0.5
+  - id: hare
+    name: hare
+    nouns: [hare, animal]
+    adjectives: [long-eared]
+    description: A lanky hare with black-tipped ears, sitting bolt upright.
+    stats: { health: 5, agility: 18, strength: 2 }
+    attack: 1d1
+    hostile: false
+    doing: sitting up, watching you
+    habitats: [moor, heath, hills]
+    chance: 0.3
+  - id: red-deer
+    name: red deer
+    nouns: [deer, hind, stag, animal]
+    adjectives: [red]
+    description: A red deer, russet and wary, ready to spring away.
+    stats: { health: 25, agility: 15, strength: 8 }
+    attack: 1d4
+    hostile: false
+    doing: grazing warily
+    habitats: [forest, moor, hills]
+    group: 1-3
+    chance: 0.3
+  - id: fox
+    name: fox
+    nouns: [fox, animal]
+    adjectives: [red]
+    description: A red fox, sharp-faced, with a white tip to its brush.
+    stats: { health: 8, agility: 16, strength: 3 }
+    attack: 1d3
+    hostile: false
+    doing: trotting along a hedge line
+    habitats: [forest, grassland, heath, fields]
+    chance: 0.2
+  - id: badger
+    name: badger
+    nouns: [badger, brock, animal]
+    adjectives: [striped]
+    description: A heavy, low badger with a striped face. It does not look pleased to see you.
+    stats: { health: 15, agility: 8, strength: 8 }
+    attack: 1d4
+    hostile: false
+    doing: snuffling in the leaf litter
+    habitats: [forest, wood]
+    chance: 0.15
+  - id: wild-boar
+    name: wild boar
+    nouns: [boar, pig, animal]
+    adjectives: [wild, bristly]
+    description: A bristly wild boar with yellow tusks and small, angry eyes.
+    stats: { health: 30, agility: 9, strength: 12 }
+    attack: 1d6
+    hostile: false
+    doing: rooting among the trees
+    habitats: [forest]
+    chance: 0.1
+  - id: crow
+    name: crow
+    nouns: [crow, bird]
+    adjectives: [black]
+    description: A glossy black crow with a knowing eye.
+    stats: { health: 3, agility: 14, strength: 1 }
+    attack: 1d1
+    hostile: false
+    doing: strutting about, picking at scraps
+    habitats: [settlement, grassland, fields, field, farm]
+    group: 1-3
+    chance: 0.4
+  - id: heron
+    name: grey heron
+    nouns: [heron, bird]
+    adjectives: [grey]
+    description: A tall grey heron standing motionless at the water's edge.
+    stats: { health: 5, agility: 10, strength: 2 }
+    attack: 1d2
+    hostile: false
+    doing: standing still as a post in the shallows
+    habitats: [marsh, river, lake]
+    chance: 0.3
+  - id: seal
+    name: grey seal
+    nouns: [seal, animal]
+    adjectives: [grey]
+    description: A grey seal, sleek and whiskered, hauled out on the rocks.
+    stats: { health: 20, agility: 5, strength: 6 }
+    attack: 1d3
+    hostile: false
+    doing: basking on the rocks
+    habitats: [coast]
+    group: 1-3
+    chance: 0.2
+  - id: adder
+    name: adder
+    nouns: [adder, snake, viper]
+    adjectives: [zigzag]
+    description: A thick little snake with a dark zigzag down its back. Best left alone.
+    stats: { health: 3, agility: 12, strength: 2 }
+    attack: 1d4
+    hostile: false
+    doing: basking in a patch of sun
+    habitats: [heath, moor]
+    chance: 0.15

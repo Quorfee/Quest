@@ -43,6 +43,11 @@ public sealed class Describer(GameSession game)
     /// <summary>Describes where the actor is. <paramref name="full"/> gives the whole description, not the brief one.</summary>
     public void Describe(Entity actor, GameOutput output, bool full)
     {
+        if (actor == game.Player)
+        {
+            game.Arrive();
+        }
+
         var place = game.PlaceOf(actor);
         if (place is null)
         {
@@ -336,10 +341,7 @@ public sealed class Describer(GameSession game)
             parts.Add($"You can see {game.Items.List(items)} here.");
         }
 
-        foreach (var being in game.BeingsIn(place).Where(b => b != actor))
-        {
-            parts.Add(game.People.Presence(being));
-        }
+        parts.AddRange(game.People.Presences([.. game.BeingsIn(place).Where(b => b != actor)]));
 
         return string.Join(' ', parts);
     }

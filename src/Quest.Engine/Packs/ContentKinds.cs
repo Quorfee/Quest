@@ -31,6 +31,8 @@ public static class ContentKinds
         new("cultures", "culture", typeof(CultureDefinition)),
         new("occupations", "occupation", typeof(OccupationDefinition)),
         new("npcs", "npc", typeof(NpcDefinition)),
+        new("events", "event", typeof(WorldEventDefinition)),
+        new("residents", "residents", typeof(ResidentsDefinition)),
         new("creatures", "creature", typeof(CreatureDefinition)),
         new("phrases", "phrase", typeof(PhraseDefinition)),
         new("quests", "quest", typeof(QuestDefinition)),

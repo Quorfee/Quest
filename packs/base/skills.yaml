@@ -7,3 +7,10 @@ skills:
   - { id: evasion, name: evasion, governing-stats: [agility, dexterity], xp-per-use: 2 }
   - { id: woodcraft, name: woodcraft, governing-stats: [stamina, wisdom], xp-per-use: 2 }
   - { id: persuasion, name: persuasion, governing-stats: [wisdom, compassion], xp-per-use: 1 }
+  - { id: smithing, name: smithing, governing-stats: [strength, dexterity], xp-per-use: 2 }
+  - { id: farming, name: farming, governing-stats: [stamina, wisdom], xp-per-use: 2 }
+  - { id: fishing, name: fishing, governing-stats: [dexterity, peace], xp-per-use: 2 }
+  - { id: cooking, name: cooking, governing-stats: [resourcefulness, dexterity], xp-per-use: 2 }
+  - { id: trading, name: trading, governing-stats: [intelligence, wisdom], xp-per-use: 1 }
+  - { id: herding, name: herding, governing-stats: [stamina, compassion], xp-per-use: 2 }
+  - { id: lore, name: lore, governing-stats: [intelligence, wisdom], xp-per-use: 1 }

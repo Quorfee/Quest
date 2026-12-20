@@ -500,6 +500,7 @@ public sealed class GameSession
         Places.Reset();
         Follow(force: true);
         Rename(force: true);
+        People.Relearn();
         _dirty.Clear();
         _features.Clear();
         _pending = null;
@@ -623,6 +624,30 @@ public sealed class GameSession
         if (Overland.Active && Player.Position is { } at && Overland.SettlementAt(at) is { } town)
         {
             Overland.Learn(Player, Overland.Signposted(town).Append(town), Cause.Of($"you reach {town.Name}"));
+        }
+
+        Arrive();
+    }
+
+    /// <summary>
+    /// Makes the people of the settlement the player has come to and the wildlife of the place, if
+    /// they haven't been made yet, so they are there by the time it is described.
+    /// </summary>
+    internal void Arrive()
+    {
+        if (Player?.Position is not { } at)
+        {
+            return;
+        }
+
+        if (Overland.Active && Overland.SettlementAt(at) is { } town)
+        {
+            People.Populate(town, Cause.Of($"the folk of {town.Name}"));
+        }
+
+        if (CurrentPlace is { } here)
+        {
+            People.Stock(here, Cause.Of($"the wildlife of {here.Name}"));
         }
     }
 
