@@ -233,8 +233,8 @@ public class IslandTests
             Assert.True(area.Bounds.Contains(start));
         }
 
-        Assert.True(Blocks.Doorways.Count() >= Plan.Settlements.Count * 2);
-        var door = Blocks.Doorways.First();
+        Assert.True(Blocks.HouseDoors.Count() >= Plan.Settlements.Count * 2);
+        var door = Blocks.HouseDoors.First();
         Assert.True(world.IsOpen(door));
         Assert.True(world.IsOpen(door.Above));
         Assert.Equal("thatch", world.MaterialAt(new BlockPos(door.X, door.Y, door.Z + 3)).Id.Name);

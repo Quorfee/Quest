@@ -56,6 +56,13 @@ public sealed record AreaDefinition
 
     /// <summary>The authored area this one sits inside, such as the village around the green.</summary>
     public Id Parent { get; init; }
+
+    /// <summary>
+    /// Splits a big outdoor area (a town) into this many quarters a side, each its own place: the
+    /// middle is the area itself and the rest are its sides, so no place has more ways out than a
+    /// compass has points.
+    /// </summary>
+    public int Quarters { get; init; } = 1;
 }
 
 /// <summary>An opening between two places: a door, a gap, a path, a tunnel mouth.</summary>

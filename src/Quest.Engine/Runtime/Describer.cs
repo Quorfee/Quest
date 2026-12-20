@@ -32,7 +32,7 @@ public sealed class Describer(GameSession game)
         return new Perception(
             place?.Key,
             light,
-            place is null || !canSee ? new Dictionary<Direction, string>() : place.Portals.ToDictionary(p => p.Direction, p => p.To.Key),
+            place is null || !canSee ? new Dictionary<Direction, string>() : place.Portals.GroupBy(p => p.Direction).ToDictionary(g => g.Key, g => g.First().To.Key),
             canSee ? game.VisiblePlaces(actor).Where(p => place?.Portals.All(x => x.To != p) != false).ToDictionary(p => p.Key, p => p.Name) : [],
             canSee && place is not null ? game.FeaturesOf(place).Where(f => SalientKinds.Contains(f.Kind.Name)).GroupBy(f => f.Key).ToDictionary(g => g.Key, g => g.First().Name) : [],
             game.Weather.Current.Id.ToString(),

@@ -190,5 +190,9 @@ islands:
 ```
 
 Blocks are made from the plan a chunk at a time, on demand, and every chunk depends only on the
-plan and the seed. To see an island without playing, run
+plan and the seed. A story plays on an island when its `pack.yaml` sets `island:` (see
+`packs/isle`, a sandbox with no story). An island is far too big to hold at once, so the game keeps
+only a window of places round the player, moves it as they travel, makes the chunks just beyond it
+in the background, and drops far, unchanged chunks when it holds more than its budget. Towns and
+villages are split into quarters ("the north side of Oakhithe") round their middle. To see an island without playing, run
 `dotnet run --project src/Quest.Cli -- --island-map --seed 7`.

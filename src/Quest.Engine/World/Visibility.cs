@@ -92,8 +92,9 @@ public sealed class Visibility(VoxelWorld world)
     /// Chunks that could be seen from the eye: a breadth-first walk that only crosses from one
     /// chunk face to another when see-through blocks join them inside the chunk.
     /// </summary>
-    public IReadOnlySet<ChunkPos> PotentiallyVisible(BlockPos eye, int radiusChunks)
+    public IReadOnlySet<ChunkPos> PotentiallyVisible(BlockPos eye, int radiusChunks, BlockBounds? within = null)
     {
+        var (low, high) = within is { } w ? (w.Min.Chunk, w.Max.Chunk) : (default(ChunkPos), default(ChunkPos));
         var start = eye.Chunk;
         var visible = new HashSet<ChunkPos> { start };
         var queue = new Queue<(ChunkPos Chunk, int EnteredBy)>();
@@ -122,6 +123,11 @@ public sealed class Visibility(VoxelWorld world)
             var (fx, fy, fz) = FaceStep[face];
             var next = new ChunkPos(from.X + fx, from.Y + fy, from.Z + fz);
             if (Math.Abs(next.X - start.X) > radiusChunks || Math.Abs(next.Y - start.Y) > radiusChunks || Math.Abs(next.Z - start.Z) > radiusChunks)
+            {
+                return;
+            }
+
+            if (within is not null && (next.X < low.X || next.Y < low.Y || next.Z < low.Z || next.X > high.X || next.Y > high.Y || next.Z > high.Z))
             {
                 return;
             }
@@ -159,7 +165,8 @@ public sealed class Visibility(VoxelWorld world)
 
         if (!here.IsCovered && sightRange > 0)
         {
-            var chunks = PotentiallyVisible(eye, (int)Math.Ceiling(sightRange / ChunkPos.Size) + 1);
+            // Only the graph's window can hold places, so the walk need not leave it.
+            var chunks = PotentiallyVisible(eye, (int)Math.Ceiling(sightRange / ChunkPos.Size) + 1, graph.Window);
             foreach (var place in graph.Places)
             {
                 if (place == here || seen.Contains(place) || place.Cells.Count == 0 || place.IsCovered)
