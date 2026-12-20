@@ -23,6 +23,40 @@ internal sealed class MovementVerbs : IEngineModule
         registry.Register<IVerbHandler>(BuiltIns.Base("go"), new Verb(Go));
         registry.Register<IVerbHandler>(BuiltIns.Base("enter"), new Verb(Enter));
         registry.Register<IVerbHandler>(BuiltIns.Base("leave"), new Verb(Leave));
+        registry.Register<IVerbHandler>(BuiltIns.Base("continue"), new Verb(Continue));
+    }
+
+    /// <summary>"continue": takes up a journey that was interrupted.</summary>
+    private static void Continue(ActionContext c)
+    {
+        var game = c.Game;
+        if (game.Overland.JourneyTarget(c.Actor) is { } town)
+        {
+            c.Say($"You set off again for {town.Name}.");
+            game.Overland.Travel(c, town);
+            return;
+        }
+
+        if (c.Actor.Property(Journey) is { } journey && journey.Split('|') is [var key, _] &&
+            game.Places.Find(key) is { } destination && game.PlaceOf(c.Actor) is { } here && game.Places.Route(here, destination) is { Count: > 0 } route)
+        {
+            c.Say($"You set off again for {destination.Name}.");
+            foreach (var step in route)
+            {
+                var before = c.Elapsed ?? TimeSpan.Zero;
+                c.Elapsed = null;
+                var stopped = Traverse(c, step, quiet: step != route[^1]);
+                c.Elapsed = before + (c.Elapsed ?? step.Time);
+                if (stopped)
+                {
+                    break;
+                }
+            }
+
+            return;
+        }
+
+        c.Fail("You aren't on a journey. Say where you want to go.");
     }
 
     private static void Go(ActionContext c)
@@ -54,6 +88,20 @@ internal sealed class MovementVerbs : IEngineModule
         if (phrase is null)
         {
             c.Fail("Where do you want to go?");
+            return;
+        }
+
+        // A town or village far across the island: an overland journey on the island's plan.
+        if (c.Game.Overland.Active && c.Game.Overland.Named(phrase.Text) is { } town &&
+            c.Game.Places.Find(c.Game.Overland.Island!.Areas.First(a => a.Name == town.Name).Id.ToString()) is not { Cells.Count: > 0 })
+        {
+            if (!c.Game.Overland.Known(c.Actor).Contains(town))
+            {
+                c.Fail($"You don't know the way to {town.Name}. Signposts, and what you can see from open ground, will tell you where the roads go.");
+                return;
+            }
+
+            c.Game.Overland.Travel(c, town);
             return;
         }
 

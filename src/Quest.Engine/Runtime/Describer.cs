@@ -266,6 +266,11 @@ public sealed class Describer(GameSession game)
             }
         }
 
+        if (full && place.Kind == PlaceKind.Outdoor && game.Overland.Describe(actor, place) is { Length: > 0 } afar)
+        {
+            lines.Add(afar);
+        }
+
         return string.Join(' ', lines);
     }
 

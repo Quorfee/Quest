@@ -461,6 +461,15 @@ public static partial class PackLoader
             }
         }
 
+        foreach (var travel in content.TravelEvents.Values)
+        {
+            Check<CreatureDefinition>(travel.Creature, $"Travel event '{travel.Id}'");
+            foreach (var weather in travel.Weather)
+            {
+                Check<WeatherDefinition>(weather, $"Travel event '{travel.Id}'");
+            }
+        }
+
         foreach (var occupation in content.Occupations.Values)
         {
             foreach (var item in occupation.Items)

@@ -14,3 +14,4 @@ islands:
     towns: 5
     villages: 14
     hamlets: 20
+    minutes-per-cell: 20   # game minutes to walk one plan cell of road by day
