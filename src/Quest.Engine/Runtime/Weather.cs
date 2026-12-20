@@ -96,10 +96,10 @@ internal sealed class WeatherSystem : ITurnSystem
         }
 
         var exposure = elapsed.TotalHours;
-        var shelter = game.Items.Contents(player).Where(i => i.Flag(Props.Worn)).Sum(i => game.Items.Parameters(i, "wearable").TryGetValue("warmth", out var w) && double.TryParse(w, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0);
+        var shelter = game.Items.Contents(player).Where(i => i.Flag(Props.Worn)).Sum(i => NeedsSystem.Insulation(game, i));
         if (weather.Chill > 0 && exposure > 0)
         {
-            var loss = weather.Chill * exposure * Math.Max(0.2, 1 - (shelter / 30));
+            var loss = weather.Chill * exposure * Math.Max(0.2, 1 - (shelter / 30)) * (game.Survival?.Cold ?? 1);
             game.Ledger.Adjust(player.Id, CoreStats.Warmth, -loss, new Cause($"the {weather.Name} chills you", Soaked));
         }
 

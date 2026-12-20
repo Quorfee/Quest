@@ -252,3 +252,12 @@ items:
     portable: false
     behaviours:
       workstation: { kinds: anvil }
+  - id: campfire
+    name: campfire
+    nouns: [campfire, fire, blaze]
+    adjectives: [crackling, small]
+    description: A ring of stones around a crackling fire of sticks and split wood.
+    weight: 10
+    portable: false
+    behaviours:
+      workstation: { kinds: fire }

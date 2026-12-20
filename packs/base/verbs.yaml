@@ -8,6 +8,7 @@ verbs:
   - { id: enter, words: [enter, go into, go in], takes: optional }
   - { id: leave, words: [leave, exit, go out, out], takes: optional }
   - { id: wait, words: [wait, z, rest], takes: none }
+  - { id: sleep, words: [sleep, nap, doze, lie down, go to bed, slumber], takes: none }
   - { id: take, words: [take, get, pick up, grab, collect, lift], takes: required, usage: "take the lamp" }
   - { id: drop, words: [drop, put down, discard, leave behind], takes: required, usage: "drop the rope" }
   - { id: put, words: [put, place, insert, stow, pack], takes: required, usage: "put the key in the chest" }

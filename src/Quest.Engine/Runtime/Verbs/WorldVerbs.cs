@@ -40,7 +40,11 @@ internal sealed class WorldVerbs : IEngineModule
         for (var i = 0; i < count; i++)
         {
             var definition = game.Content.Get<ItemDefinition>(template);
-            if (game.Items.Load(c.Actor) + definition.Weight > game.Items.CarryLimit(c.Actor))
+            if (!definition.Portable)
+            {
+                made.Add(game.Items.Spawn(template, c.Cause(why), position: c.Actor.Position));
+            }
+            else if (game.Items.Load(c.Actor) + definition.Weight > game.Items.CarryLimit(c.Actor))
             {
                 made.Add(game.Items.Spawn(template, c.Cause(why), position: c.Actor.Position));
                 dropped++;

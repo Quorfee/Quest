@@ -57,6 +57,8 @@ public sealed class GameContent
 
     public IReadOnlyDictionary<Id, WeatherDefinition> Weather => Of<WeatherDefinition>();
 
+    public IReadOnlyDictionary<Id, SurvivalDefinition> Survival => Of<SurvivalDefinition>();
+
     public IReadOnlyDictionary<Id, SpeciesDefinition> Species => Of<SpeciesDefinition>();
 
     public IReadOnlyDictionary<Id, CultureDefinition> Cultures => Of<CultureDefinition>();

@@ -22,6 +22,7 @@ public static class ContentKinds
         new("places", "place", typeof(PlaceDefinition)),
         new("regions", "region", typeof(RegionDefinition)),
         new("weather", "weather", typeof(WeatherDefinition)),
+        new("survival", "survival preset", typeof(SurvivalDefinition)),
         new("species", "species", typeof(SpeciesDefinition)),
         new("cultures", "culture", typeof(CultureDefinition)),
         new("occupations", "occupation", typeof(OccupationDefinition)),

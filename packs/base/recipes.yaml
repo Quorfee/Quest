@@ -18,3 +18,4 @@ recipes:
   - { id: iron-knife, makes: knife, needs: { iron-bar: 1, stick: 1 }, station: anvil, tool: hammer, tool-tier: 2, skill: crafting, min-skill: 10, minutes: 45, hidden: true, learned-by: knows-smithing }
   - { id: iron-axe, makes: hand-axe, needs: { iron-bar: 2, stick: 1 }, station: anvil, tool: hammer, tool-tier: 2, skill: crafting, min-skill: 12, minutes: 60, hidden: true, learned-by: knows-smithing }
   - { id: iron-pick, makes: pick, needs: { iron-bar: 2, stick: 1 }, station: anvil, tool: hammer, tool-tier: 2, skill: crafting, min-skill: 12, minutes: 60, hidden: true, learned-by: knows-smithing }
+  - { id: campfire, makes: campfire, needs: { stick: 4, log: 1 }, tool: fire, skill: woodcraft, minutes: 15 }

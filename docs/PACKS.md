@@ -131,3 +131,12 @@ recipes:
 Every made item's stats reflect the crafter's skill above the recipe's minimum (0.8 for a beginner up
 to 1.2 for a master). With `inherit: true` the product also weighs what its parts did (times
 `weight-factor`) and worn parts make a weaker product. `recipes` lists what the player knows.
+
+## Survival presets
+
+`survival:` entries set how fast hunger, thirst and fatigue grow, how much the cold bites, how much
+going without hurts (`harm` per hour for each need at its worst) and the health it can't take you below
+(`floor`, 0 means it can kill). The base pack has `peaceful`, `realistic` and `brutal`; the `survival`
+setting picks a story's default and players can choose another (`quest --survival brutal`). Sleeping
+(`sleep`) clears fatigue fastest in a place tagged `bed` or `inn`, and heals while no need is at its
+worst. Shelter warms you, and a fire (a place tagged `fire`, a forge, a campfire) warms you faster.

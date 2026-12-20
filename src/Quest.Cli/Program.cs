@@ -49,12 +49,18 @@ try
         Story = story,
         Seed = options.Seed,
         SaveDirectory = options.SaveDirectory ?? Launcher.DefaultSaves(story),
+        Survival = options.Survival,
     });
 }
 catch (PackLoadException e)
 {
     Console.Error.WriteLine(e.Message);
     return 1;
+}
+catch (ArgumentException e)
+{
+    Console.Error.WriteLine(e.Message);
+    return 2;
 }
 
 game.DebugMode = options.Debug;

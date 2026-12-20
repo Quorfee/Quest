@@ -18,6 +18,7 @@ internal sealed class CoreVerbs : IEngineModule
         registry.Register<IVerbHandler>(BuiltIns.Base("examine"), new Verb(Examine));
         registry.Register<IVerbHandler>(BuiltIns.Base("inventory"), new Verb(Inventory));
         registry.Register<IVerbHandler>(BuiltIns.Base("wait"), new Verb(Wait));
+        registry.Register<IVerbHandler>(BuiltIns.Base("sleep"), new Verb(Sleep));
         registry.Register<IVerbHandler>(BuiltIns.Base("time"), new Verb(Time));
         registry.Register<IVerbHandler>(BuiltIns.Base("status"), new Verb(Status));
         registry.Register<IVerbHandler>(BuiltIns.Base("score"), new Verb(Score));
@@ -168,6 +169,42 @@ internal sealed class CoreVerbs : IEngineModule
     {
         c.Elapsed = c.Game.Clock.Tier == TravelTier.Overland ? TimeSpan.FromHours(1) : TimeSpan.FromMinutes(10);
         c.Say("Time passes.");
+    }
+
+    /// <summary>Sleeps off fatigue: best in a bed or an inn, worst out in the open, never with foes about.</summary>
+    private static void Sleep(ActionContext c)
+    {
+        var game = c.Game;
+        if (game.PlaceOf(c.Actor) is not { } place)
+        {
+            c.Fail("You can't sleep here.");
+            return;
+        }
+
+        if (game.BeingsIn(place).FirstOrDefault(CombatSystem.IsActiveFoe) is { } foe)
+        {
+            c.Fail($"Not with {game.Items.Definite(foe)} about!");
+            return;
+        }
+
+        var fatigue = game.Stats.Value(c.Actor.Id, CoreStats.Fatigue);
+        if (fatigue < 20)
+        {
+            c.Fail("You're not tired enough to sleep.");
+            return;
+        }
+
+        var tags = place.Area?.Tags ?? [];
+        var (rate, where) = tags.Contains("bed") || tags.Contains("inn") ? (16.0, "soundly")
+            : place.IsCovered ? (12.0, "well enough")
+            : (8.0, "fitfully on the hard ground");
+        var hours = Math.Clamp(Math.Ceiling(fatigue / rate), 1, 8);
+        var cause = c.Cause("you sleep");
+        game.Ledger.Adjust(c.Actor.Id, CoreStats.Fatigue, -Math.Min(fatigue, rate * hours), cause);
+        game.Ledger.SetFlag(c.Actor.Id, NeedsSystem.Sleeping, true, cause);
+        c.Elapsed = TimeSpan.FromHours(hours);
+        var span = hours == 1 ? "an hour" : $"{Text.Number((int)hours)} hours";
+        c.Say($"You sleep {where} for {span}, and wake {(fatigue - (rate * hours) <= 5 ? "rested" : "still weary")}.");
     }
 
     private static void Time(ActionContext c)
