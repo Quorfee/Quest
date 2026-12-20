@@ -15,6 +15,7 @@ Ideas that may grow into features later, kept here so they don't clog the milest
 | --- | --- | --- |
 | Buildings and settlements you build, run and trade | Captured, V2 and beyond | [#96](https://github.com/Quorfee/Quest/issues/96) |
 | Quest 2 "Undead Apocalypse" story pack | Captured, next major version | [#109](https://github.com/Quorfee/Quest/issues/109) |
+| Voice-activated, read-aloud play on watch, car and TV | Captured | [#126](https://github.com/Quorfee/Quest/issues/126) |
 
 ### Buildings and settlements you build, run and trade
 
@@ -35,3 +36,15 @@ You wash ashore on an island with no life: no skills, no armour, nobody to trade
 **Leans on:** Quest packs (decision 8), template groups for undead variants (decision 20, #107), conservation magic where each cure draws on the nemesis's stolen life (decision 14, #65), seeded knowledge and herbalism (#99), survival presets (#51), story bends never breaks (decision 12), quest stage graphs (#59).
 
 **Engine gaps:** NPCs transforming between variants while keeping identity and memories; per-region restoration state driving descriptions, spawns and returning NPCs; pack-defined starting conditions (shipwreck, nothing, no economy); undead needs trees; a world-scale hidden antagonist acting as a director; quest stages gated on world-state thresholds.
+
+### Voice-activated, read-aloud play on watch, car and TV
+
+Play Quest by voice: the narrator reads the prose aloud and you speak commands, which go through the existing parser. A glanceable screen shows the last line and a few quick chips where there is a screen at all.
+
+- **Wear OS: feasible.** A .NET for Android head can host the engine with Android speech-to-text and text-to-speech; it also covers current Galaxy Watches.
+- **Android Auto: parked only.** Games are allowed on car screens only while parked and must stop, audio included, when the car moves. A drive-time voice mode can't be an Android Auto app.
+- **Tizen: watches no, TVs maybe.** Tizen watch apps are discontinued; Samsung TVs still run Tizen with .NET support, so a TV version is possible later.
+
+**Builds on:** the parser, quick chips and Suspend/Resume from Android (#45), conversation topics and tiles (decision 18, #105), the optional AI dialogue plug-in.
+
+**Engine gaps:** a narration layer that summarises lists and long descriptions for listening; speech-tolerant parsing with confirmation for risky actions; a brief/verbose setting per device; cross-device save sync.
