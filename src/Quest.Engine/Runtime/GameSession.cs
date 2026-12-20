@@ -54,6 +54,7 @@ public sealed class GameSession
     private readonly CommandParser _parser;
     private readonly Queue<string> _recent = new();
     private PendingQuestion? _pending;
+    private IReadOnlyList<TalkOption>? _menu;
     private string? _lastLine;
     private readonly string? _survivalChoice;
 
@@ -106,6 +107,7 @@ public sealed class GameSession
         People = new PeopleService(this);
         Conversation = new Conversation(this);
         Gossip = new Gossip(this);
+        Talk = new TalkMenu(this);
         Scope = new ScopeBuilder(this);
         Light = new LightModel(this);
         Weather = new WeatherService(this);
@@ -220,6 +222,9 @@ public sealed class GameSession
     /// <summary>News and rumours: what NPCs have seen the player do, and how it spreads.</summary>
     public Gossip Gossip { get; }
 
+    /// <summary>"Talk to X": the generated menu of things to say.</summary>
+    public TalkMenu Talk { get; }
+
     public ScopeBuilder Scope { get; }
 
     public LightModel Light { get; }
@@ -315,6 +320,26 @@ public sealed class GameSession
             _recent.Dequeue();
         }
 
+        if (_menu is { } menu && int.TryParse(line, NumberStyles.None, CultureInfo.InvariantCulture, out var choice))
+        {
+            _menu = null;
+            if (choice < 1 || choice > menu.Count)
+            {
+                output.Error($"Choose a number from 1 to {menu.Count.ToString(CultureInfo.InvariantCulture)}.");
+                _menu = menu;
+                return output;
+            }
+
+            if (menu[choice - 1].Command is not { } command)
+            {
+                output.Notice("Say what you want: ASK them ABOUT something, or GIVE them something.");
+                return output;
+            }
+
+            return Submit(command);
+        }
+
+        _menu = null;
         if (_pending is { } pending && TryAnswer(pending, line, output))
         {
             return output;
@@ -447,6 +472,9 @@ public sealed class GameSession
 
     internal void SetPending(PendingQuestion pending) => _pending = pending;
 
+    /// <summary>Waits for the player to choose from a talk menu by number.</summary>
+    internal void SetMenu(IReadOnlyList<TalkOption> menu) => _menu = menu;
+
     /// <summary>Where a suspended game waits: one file per story, apart from the player's own saves.</summary>
     public string? SuspendPath => SaveDirectory is null ? null : Path.Combine(SaveDirectory, "suspended" + SaveGame.Extension);
 
@@ -508,6 +536,7 @@ public sealed class GameSession
         _dirty.Clear();
         _features.Clear();
         _pending = null;
+        _menu = null;
         _lastLine = null;
     }
 

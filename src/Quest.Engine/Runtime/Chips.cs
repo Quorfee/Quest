@@ -110,6 +110,23 @@ public sealed class Chips(GameSession game)
         return chips;
     }
 
+    /// <summary>
+    /// The talk menu as tiles: the same intents "talk to" offers (a drink, the news, a compliment,
+    /// an insult, goodbye), each tapping the command that says it.
+    /// </summary>
+    public IReadOnlyList<Chip> Talk(string key)
+    {
+        var thing = Referents().FirstOrDefault(r => r.Referent.Key == key);
+        if (thing.Referent is null || game.World.Find(thing.Referent.Entity) is not { Kind: EntityKind.Npc } npc)
+        {
+            return [];
+        }
+
+        return [.. game.Talk.Options(npc)
+            .Where(o => o.Command is not null && o.Intent != "knowledge")
+            .Select(o => new Chip(o.Line, o.Command!, ChipKind.Topic))];
+    }
+
     /// <summary>Topic tiles for a person: what they are known for first, then themselves, the people and places they know.</summary>
     public IReadOnlyList<Chip> Topics(string key)
     {

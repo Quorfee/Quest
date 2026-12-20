@@ -31,6 +31,7 @@ public sealed class Gossip(GameSession game)
         ["kindness"] = 5,
         ["debt"] = -4,
         ["deed"] = 6,
+        ["insult"] = -4,
     };
 
     private static readonly Dictionary<string, string[]> Defaults = new(StringComparer.Ordinal)
@@ -40,6 +41,7 @@ public sealed class Gossip(GameSession game)
         ["death"] = ["{who} is dead. I saw it.", "{who} is dead, they say.", "They say {who} died screaming."],
         ["kindness"] = ["That was kind, what you gave {who}.", "You gave {who} {what}, I hear.", "They say you've been handing out gifts all over."],
         ["debt"] = ["You owe me {amount}, don't forget.", "You owe {who} {amount}, I hear.", "They say you owe half the village money."],
+        ["insult"] = ["I heard what you said to {who}.", "You were rude to {who}, I hear.", "They say you called {who} every name under the sun."],
         ["deed"] = ["I saw what you did, over {what}.", "You did well over {what}, I hear.", "They say you're a proper hero, over {what}."],
     };
 

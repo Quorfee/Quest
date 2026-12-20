@@ -17,6 +17,7 @@ cultures:
 occupations:
   - id: innkeeper
     name: innkeeper
+    serves: { drink: 2, food: 3 }
     schedule:
       - { hours: 23-6, at: home, sleep: true }
       - { hours: 6-23, at: work }

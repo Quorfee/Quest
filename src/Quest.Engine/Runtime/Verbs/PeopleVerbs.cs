@@ -11,6 +11,9 @@ internal sealed class PeopleVerbs : IEngineModule
         registry.Register<IVerbHandler>(BuiltIns.Base("ask"), new Verb(Ask));
         registry.Register<IVerbHandler>(BuiltIns.Base("talk"), new Verb(Talk));
         registry.Register<IVerbHandler>(BuiltIns.Base("hit"), new Verb(Hit));
+        registry.Register<IVerbHandler>(BuiltIns.Base("compliment"), new Verb(c => { if (Person(c, "Compliment whom?") is { } npc) c.Game.Talk.Flatter(c, npc); }));
+        registry.Register<IVerbHandler>(BuiltIns.Base("insult"), new Verb(c => { if (Person(c, "Insult whom?") is { } npc) c.Game.Talk.Insult(c, npc); }));
+        registry.Register<IVerbHandler>(BuiltIns.Base("goodbye"), new Verb(c => { if (Person(c, "Say goodbye to whom?") is { } npc) c.Game.Talk.Farewell(c, npc); }));
     }
 
     private static void Ask(ActionContext c)
@@ -24,6 +27,12 @@ internal sealed class PeopleVerbs : IEngineModule
         if (string.IsNullOrWhiteSpace(c.Frame.Topic))
         {
             c.Fail($"What do you want to ask {npc.Name} about?");
+            return;
+        }
+
+        if (TalkMenu.IntentOf(c.Frame.Topic) is { } intent)
+        {
+            c.Game.Talk.Serve(c, npc, intent);
             return;
         }
 
@@ -45,6 +54,9 @@ internal sealed class PeopleVerbs : IEngineModule
         }
 
         c.Game.Conversation.Greet(c, npc);
+        var options = c.Game.Talk.Options(npc);
+        c.Say(c.Game.Talk.Render(options));
+        c.Game.SetMenu(options);
     }
 
     private static void Hit(ActionContext c)

@@ -12,3 +12,6 @@ phrases:
   - { id: remark-clear, use: remark, weather: clear, variants: ["Lovely day for it.", "Make the most of the sun, it won't last."] }
   - { id: remark-storm, use: remark, weather: storm, variants: ["You'd be mad to be out in this."] }
   - { id: remark-fog, use: remark, weather: fog, variants: ["Mind your step. Folk have walked into the river in fog like this."] }
+  # The legendary nod: a retired guard, very rarely and once a game, grumbles about what ended their
+  # wandering. Original wording that winks at a famous line rather than quoting it.
+  - { id: nod, use: nod, variants: ["I was a wanderer once, same as you. Then a crossbow bolt found the back of my knee, and now I stand at gates."] }
