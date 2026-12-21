@@ -75,5 +75,8 @@ public sealed record PackManifest
     /// <summary>Story settings (start place, combat and save handlers, title). Later packs win.</summary>
     public IReadOnlyDictionary<string, string> Settings { get; init; } = new Dictionary<string, string>();
 
+    /// <summary>The folder the pack was loaded from, when it came from disk: where its pictures and sounds are.</summary>
+    public string? Folder { get; init; }
+
     public override string ToString() => $"{Id} {Version}";
 }

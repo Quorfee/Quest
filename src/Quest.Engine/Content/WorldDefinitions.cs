@@ -30,6 +30,9 @@ public sealed record PlaceDefinition : IDefinition
     /// <summary>A one-line description for returning visits.</summary>
     public string? Brief { get; init; }
 
+    /// <summary>A picture of the place, a PNG or JPEG path inside the pack ("pictures/smithy.png").</summary>
+    public string? Picture { get; init; }
+
     public IReadOnlyList<string> Nouns { get; init; } = [];
 
     public IReadOnlyList<string> Tags { get; init; } = [];

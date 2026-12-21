@@ -8,9 +8,11 @@ namespace Quest.Cli;
 /// bold, a little colour for errors and notices. Plain mode drops every escape code. Maps are drawn
 /// in box-drawing characters, plain ASCII, or said in words, as <paramref name="mapStyle"/> says.
 /// </summary>
-internal sealed class Renderer(TextWriter output, bool plain, Func<int> width, string mapStyle = "box")
+internal sealed class Renderer(TextWriter output, bool plain, Func<int> width, string mapStyle = "box", Func<bool>? pictures = null)
 {
     private const string Reset = "\u001b[0m";
+
+    private string? _lastPicture;
 
     public void Write(GameOutput result)
     {
@@ -28,6 +30,12 @@ internal sealed class Renderer(TextWriter output, bool plain, Func<int> width, s
             return;
         }
 
+        if (block.Scene is { } scene && !plain && pictures?.Invoke() == true && scene.Key != _lastPicture)
+        {
+            _lastPicture = scene.Key;
+            WritePicture(scene);
+        }
+
         var text = block.Kind switch
         {
             OutputKind.Title => block.Text.ToUpperInvariant(),
@@ -42,6 +50,31 @@ internal sealed class Renderer(TextWriter output, bool plain, Func<int> width, s
     }
 
     public void Prompt() => output.Write(plain ? "\n> " : "\n\u001b[1m>\u001b[0m ");
+
+    /// <summary>
+    /// The place's picture in coloured half-blocks: each character is two pixels, the top one in the
+    /// foreground colour and the bottom one in the background. Narrow terminals get it scaled down.
+    /// </summary>
+    private void WritePicture(Engine.Pictures.Scene scene)
+    {
+        var raster = Engine.Pictures.ScenePainter.Paint(scene);
+        var columns = Math.Min(raster.Width, width() - 1);
+        var rows = (int)Math.Round(raster.Height * columns / (double)raster.Width / 2) * 2;
+        output.WriteLine();
+        for (var row = 0; row < rows; row += 2)
+        {
+            var line = new System.Text.StringBuilder();
+            for (var col = 0; col < columns; col++)
+            {
+                var x = col * raster.Width / columns;
+                var top = raster[x, row * raster.Height / rows];
+                var bottom = raster[x, (row + 1) * raster.Height / rows];
+                line.Append(System.Globalization.CultureInfo.InvariantCulture, $"\u001b[38;2;{(top >> 16) & 0xFF};{(top >> 8) & 0xFF};{top & 0xFF}m\u001b[48;2;{(bottom >> 16) & 0xFF};{(bottom >> 8) & 0xFF};{bottom & 0xFF}m▀");
+            }
+
+            output.WriteLine(line.Append(Reset).ToString());
+        }
+    }
 
     private void WriteMap(GameMap map)
     {

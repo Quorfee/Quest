@@ -36,6 +36,9 @@ internal sealed record CliOptions
     /// <summary>How MAP draws: box (box-drawing lines), ascii, or text (said in words). Null: box, or text with --plain.</summary>
     public string? Map { get; init; }
 
+    /// <summary>No location pictures, even in a colour terminal.</summary>
+    public bool NoPictures { get; init; }
+
     public string? AiEndpoint { get; init; }
 
     public string? AiModel { get; init; }
@@ -51,6 +54,7 @@ internal sealed record CliOptions
           --survival <name>  peaceful, realistic or brutal (default: the story's choice)
           --combat <name>    dice-roll or hit-parry-avoid (default: the story's choice)
           --plain            no colour or cursor tricks: best for screen readers and logs
+          --no-pictures      no picture of each place (pictures need a colour terminal; PICTURES OFF in play)
           --map <style>      how MAP shows the map: box, ascii or text (default: box, or text with --plain)
           --width <columns>  wrap text at this width (default: the terminal's)
           --script <file>    play the commands in a file, echoing each, then stop
@@ -89,6 +93,7 @@ internal sealed record CliOptions
                     "--survival" => options with { Survival = Value() },
                     "--combat" => options with { Combat = Value() },
                     "--plain" => options with { Plain = true },
+                    "--no-pictures" => options with { NoPictures = true },
                     "--map" => options with { Map = Value() is var style && style is "box" or "ascii" or "text" ? style : throw new FormatException("--map takes box, ascii or text.") },
                     "--width" => options with { Width = int.Parse(Value(), CultureInfo.InvariantCulture) },
                     "--script" => options with { Script = Value() },

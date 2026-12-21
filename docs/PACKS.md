@@ -246,6 +246,29 @@ at or below freezing (`frozen: snow`). Temperature falls with height by `lapse` 
 (default 0.0195, about three times real). Gatherables can grow only in some seasons
 (`seasons: summer autumn`).
 
+## Location pictures
+
+Every place gets a picture when pictures are on (the PICTURES command, the Pictures button in the
+apps, `--no-pictures` on the command line). By default it is painted from what the place is: indoors
+or out, the time of day, the weather, the season, the lie of the land, water, trees, cottages, and
+furnishings guessed from the place's tags and nouns (a bed, a hearth, barrels, an anvil, an altar,
+shelves).
+
+A place can have its own picture instead: give it `picture:` with a PNG or JPEG path inside the pack.
+
+```yaml
+---
+content: place
+id: smithy
+name: the smithy
+picture: pictures/smithy.png
+---
+```
+
+The path is looked for in the story's pack first, then the packs it depends on, and can't point
+outside a pack. A 2:1 picture fits best. The desktop and phone apps show it; the command line keeps
+to the painted picture, which it draws in coloured half-blocks.
+
 ## Islands
 
 An `islands:` entry describes a generated island (plan decision 11). A story chooses one with the

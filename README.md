@@ -41,6 +41,11 @@ command line draws it in box-drawing characters; `--map ascii` uses plain ASCII 
 says it in words (the default with `--plain`). The desktop and phone apps have a Map button
 (Ctrl+M on the desktop) that keeps a drawn map beside the story.
 
+Each place has a picture, painted from what's there at that time of day, in that weather and
+season, or the pack's own picture where it has one (see [docs/PACKS.md](docs/PACKS.md)). PICTURES
+OFF turns them off; `--no-pictures` does too on the command line, which only draws them in a colour
+terminal.
+
 `dotnet run --project src/Quest.Desktop` opens the desktop window. Add `-- --touch` to try the phone
 layout (chips, topic tiles, text size) in a phone-sized window, and resize it to try other screens.
 To build the Android app:

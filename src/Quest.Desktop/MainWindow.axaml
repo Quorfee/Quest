@@ -50,8 +50,12 @@
     <Border DockPanel.Dock="Top" Background="#1F2A33" Padding="16,4">
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Text="{Binding Status}" FontSize="14" Foreground="#D0D8DE" VerticalAlignment="Center" />
-        <ToggleButton Grid.Column="1" Content="Map" IsChecked="{Binding ShowMap}" ToolTip.Tip="Show the map (Ctrl+M)"
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <ToggleButton Content="Pictures" IsChecked="{Binding ShowPictures}" ToolTip.Tip="Show a picture of each place"
+                        AutomationProperties.Name="Show pictures" />
+          <ToggleButton Content="Map" IsChecked="{Binding ShowMap}" ToolTip.Tip="Show the map (Ctrl+M)"
                       AutomationProperties.Name="Show map" />
+        </StackPanel>
       </Grid>
     </Border>
 
@@ -74,6 +78,11 @@
         </StackPanel>
         <views:MapView Map="{Binding Map}" />
       </DockPanel>
+    </Border>
+
+    <!-- The picture of where you are, above the story, like the illustrated adventures of old. -->
+    <Border DockPanel.Dock="Top" Height="250" Background="Black" IsVisible="{Binding HasPicture}">
+      <views:SceneView Scene="{Binding Picture}" AutomationProperties.Name="Picture of this place" />
     </Border>
 
     <ScrollViewer x:Name="StoryScroller" Padding="28,16">

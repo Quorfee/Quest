@@ -62,7 +62,7 @@ public sealed class Describer(GameSession game)
             return;
         }
 
-        output.Add(OutputKind.Heading, Text.Title(place.Name));
+        output.Heading(Text.Title(place.Name), actor == game.Player ? game.Pictures.Of(place) : null);
         var prose = new List<string>();
         var area = place.Area;
         var authored = area?.Description is not null;
