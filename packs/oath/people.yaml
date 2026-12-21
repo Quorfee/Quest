@@ -1,0 +1,183 @@
+# The Lord Warden's household and the people the story turns on. On a generated island they're
+# placed by lives-in: start is the town the story begins in, the others the nearest of their kind.
+occupations:
+  - id: lord-warden
+    name: Lord Warden
+    works: indoors
+    doing: [reading dispatches at a long table, pacing by the window, turning his signet ring]
+    skills: { melee: 5, persuasion: 4, lore: 3 }
+    stats: { strength: 1, wisdom: 1 }
+  - id: gentry
+    name: gentlewoman
+    works: indoors
+    doing: [writing a letter, looking out of the window, stitching at a frame]
+    skills: { persuasion: 3, lore: 2, trading: 2 }
+  - id: servant
+    name: servant
+    works: indoors
+    doing: [scrubbing a pot, carrying a basket of linen, raking out the hearth]
+    skills: { cooking: 3 }
+  - id: factor
+    name: factor
+    works: indoors
+    doing: [counting crates, chalking marks on a slate, watching the door]
+    skills: { trading: 4, melee: 2, awareness: 3 }
+    knowledge:
+      - { topic: letter, keywords: [letter, letters, cipher, treason, signet, seal, chain], says: "Letters? I can't read, friend. Or I can't when it suits me. Mind your business." }
+
+npcs:
+  - id: eadric
+    household: keep
+    name: Eadric Morvel
+    species: base:human
+    culture: isle:dunfolk
+    occupation: lord-warden
+    lives-in: start
+    pronoun: he
+    age: 54
+    faction: isle:crown
+    faith: isle:sky
+    description: A tall, grey man in a warden's blue, with a heavy signet ring and the look of someone who hasn't slept.
+    leanings: { brave: 1, chatty: 0 }
+    roles: [warden-leader]
+    bonds: { gwenith: sibling, talan: child, edda: parent, brannoc: friend }
+    knowledge:
+      - topic: treason
+        keywords: [treason, letter, signet, seal, chain, accused, accusation, innocent, traitor]
+        says: >
+          My seal was on that letter, and a copy of it was in your pack. Either you're a traitor or
+          somebody wants me to think so. I don't much care which, so long as I know by the tenth day.
+          Then I hang somebody. Bring me proof.
+      - topic: family
+        keywords: [family, sister, son, mother, gwenith, talan, edda]
+        says: "My family is none of your concern. They're the only people in this keep I'd trust with my life."
+  - id: gwenith
+    household: keep
+    name: Gwenith Morvel
+    species: base:human
+    culture: isle:dunfolk
+    occupation: gentry
+    lives-in: start
+    pronoun: she
+    age: 48
+    faction: isle:guild
+    description: The Lord Warden's sister, sharp-eyed and finely dressed, with ink on her fingers.
+    leanings: { greedy: 1, chatty: 1 }
+    roles: [suspect-sister]
+    knowledge:
+      - { topic: brother, keywords: [brother, eadric, warden], says: "My brother is an honourable man. It's a terrible affliction in a Lord Warden." }
+      - { topic: trade, keywords: [trade, ships, harbour, guild], says: "The guild's ships pay the Crown's tolls and the reavers' too, if you want them to arrive. Everyone knows it. Nobody says it." }
+  - id: talan
+    household: keep
+    name: Talan Morvel
+    species: base:human
+    culture: isle:dunfolk
+    occupation: base:guard
+    lives-in: start
+    pronoun: he
+    age: 24
+    faction: isle:crown
+    description: The Lord Warden's son, broad and restless, in a warden's coat he doesn't wear well.
+    leanings: { brave: 1, chatty: 0 }
+    roles: [suspect-son]
+    knowledge:
+      - { topic: father, keywords: [father, eadric, warden], says: "Twenty years of keeping the king's peace and what has the king ever kept for him? Ask him that." }
+  - id: edda
+    household: keep
+    name: Edda Morvel
+    species: base:human
+    culture: isle:dunfolk
+    occupation: gentry
+    lives-in: start
+    pronoun: she
+    age: 76
+    faction: isle:circle
+    faith: isle:hearth
+    description: The Lord Warden's mother, small and upright, who married into the Wardens from the hill country fifty years ago.
+    leanings: { pious: 1 }
+    roles: [suspect-mother]
+    knowledge:
+      - { topic: hills, keywords: [hills, clans, home, childhood], says: "I was born in the hills. They took our land for the king's roads before your grandmother was born, and some of us remember." }
+  - id: brannoc
+    household: keep
+    name: Brannoc Eilwy
+    species: base:human
+    culture: isle:dunfolk
+    occupation: base:guard
+    lives-in: start
+    pronoun: he
+    age: 40
+    faction: isle:crown
+    description: The captain of the Wardens, square and patient, who arrested you and doesn't seem to enjoy it.
+    roles: [warden-captain]
+    knowledge:
+      - { topic: arrest, keywords: [arrest, arrested, cells, treason, letter], says: "I found the letter in your pack. I've found a lot of things in a lot of packs. Never one put there so tidily." }
+  - id: morwen
+    household: keep
+    name: Morwen
+    species: base:human
+    culture: isle:dunfolk
+    occupation: servant
+    lives-in: start
+    pronoun: she
+    age: 19
+    description: A thin girl in a sooty apron who works the keep's kitchens and watches everything.
+    leanings: { chatty: 1 }
+    roles: [keep-witness]
+    knowledge:
+      - topic: night
+        keywords: [night, signet, seal, letter, treason, saw, see, family, cloak, help]
+        says: >
+          I was banking the fires the night the letter went. Someone came down the back stair from
+          the Lord Warden's room, in the family's grey mourning cloak, with the signet box under their
+          arm. One of the family. I'd swear it before Esk. I never saw the face, and I'll not say it
+          to anyone but you.
+        sets: oath:heard-the-night
+  - id: ceri
+    name: Ceri Talwen
+    species: base:human
+    culture: isle:dunfolk
+    occupation: base:priest
+    lives-in: town
+    pronoun: she
+    age: 63
+    faction: isle:circle
+    faith: isle:green
+    description: An elder of the Old Circle, wrapped in undyed wool, with a scholar's squint.
+    leanings: { pious: 1, generous: 1 }
+    roles: [circle-elder]
+    knowledge:
+      - { topic: cipher, keywords: [cipher, letter, script, read, writing, code], says: "The old hands are my trade. Bring me what you can't read and I'll tell you who wrote it. Give it to me; I'll need it a while." }
+      - topic: peace
+        keywords: [peace, leave, walk away, rest, forget, give up]
+        says: >
+          You could walk away from all of it. Not every wrong is yours to right. If that's your
+          choice, kneel at any shrine and lay it down there. The island is wide, and the Wardens'
+          memory is shorter than they like to think.
+        sets: oath:chose-peace
+  - id: asvald
+    name: Asvald Keldmund
+    species: base:human
+    culture: isle:skerrifolk
+    occupation: factor
+    lives-in: harbour
+    pronoun: he
+    age: 45
+    faction: isle:reavers
+    faith: isle:tide
+    description: A weathered, heavy-handed man with a reaver's knotwork tattooed up his neck.
+    leanings: { greedy: 1, brave: 1 }
+    roles: [reaver-contact]
+  - id: moraith
+    name: Moraith Cadwen
+    species: base:human
+    culture: isle:dunfolk
+    occupation: factor
+    lives-in: village
+    pronoun: she
+    age: 38
+    faction: isle:clans
+    faith: isle:hearth
+    description: A lean woman in a clan plaid, with a hunting knife at her belt and a stare like a hawk's.
+    leanings: { brave: 1 }
+    roles: [clan-contact]

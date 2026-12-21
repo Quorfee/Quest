@@ -1,0 +1,22 @@
+id: oath
+name: The Broken Oath
+version: 0.1.0
+description: >
+  Quest 1's main story. On the Open Isle, the Crown's Wardens accuse you of treason: a letter
+  selling the harbour chain to their enemies went out under the Lord Warden's own seal, and it was
+  found in your pack. Ten days to find who really sealed it, somewhere in the Lord Warden's own
+  family, before every warden on the island is told to take you. Who the traitor is, and which
+  rival faction they serve, changes with every seed.
+depends:
+  base: ">=1.0.0"
+  isle: ">=0.1.0"
+settings:
+  title: The Broken Oath
+  sandbox: "false"
+  start-time: "day 1, 08:00"
+  intro: >
+    They let you out of the Wardens' keep at first light with your pack, your purse and a warning. The keep is the nearest house to where you stand. Three
+    days ago a letter went out of the Wardens' keep sealed with the Lord Warden's own signet: the
+    hours the harbour chain is lowered, sold to the Crown's enemies. A copy of it turned up in your
+    pack. You know you never wrote it. The Lord Warden, it seems, is not quite sure, which is the
+    only reason you're not hanged already.
