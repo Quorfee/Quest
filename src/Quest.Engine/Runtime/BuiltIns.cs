@@ -20,6 +20,7 @@ public static class BuiltIns
         new StandingVerbs(),
         new SkillVerbs(),
         new EquipmentVerbs(),
+        new CombatVerbs(),
         new SaveVerbs(),
         new BehavioursModule(),
         new CombatModule(),

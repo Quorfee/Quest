@@ -40,6 +40,11 @@ verbs:
   - { id: chop, words: [chop, fell, cut down, hew], takes: optional, usage: "chop tree" }
   - { id: gather, words: [gather, forage, pick], takes: optional, usage: "gather sticks", for: [gatherable] }
   - { id: hit, words: [hit, attack, strike, stab, impale, whack, smite, slash, punch, kick, kill, fight, thrust, bash, club], takes: required, usage: "hit the wolf with the axe", for: [person, creature], with: with, with-for: [weapon] }
+  - { id: parry, words: [parry, block, guard, fend off], takes: optional, usage: "parry (the next blow, with the hit-parry-avoid rules)", quick: true }
+  - { id: avoid, words: [avoid, dodge, duck, sidestep, evade, leap aside], takes: optional, usage: "avoid (the next blow)" }
+  - { id: flee, words: [flee, run away, escape, retreat], takes: optional, usage: "flee (from a fight)" }
+  - { id: surrender, words: [surrender, yield, give up, beg for mercy], takes: none }
+  - { id: spare, words: [spare, show mercy to, show mercy, let live], takes: optional, usage: "spare the bandit (who has yielded)", for: [person] }
   - { id: ask, words: [ask, question, quiz], takes: required, usage: "ask the miller about the cave" }
   - { id: talk, words: [talk to, talk, speak to, speak with, greet, hello, hail], takes: optional, for: [person] }
   - { id: say, words: [say, tell, shout, whisper, reply], takes: topic, usage: "say how's the harvest? (to whoever you're talking to)" }

@@ -206,6 +206,18 @@ public sealed partial class PeopleService
 
         foreach (var npc in Game.World.Entities.Where(e => e.Kind == EntityKind.Npc && !e.Flag(Props.Dead) && !e.Flag(Props.Hostile) && e.Position is not null).OrderBy(e => e.Id.Value).ToList())
         {
+            // Someone who yielded stays on their knees while you stand over them; once you've gone, they pick themselves up.
+            if (npc.Flag(Morale.Yielded))
+            {
+                if (Game.PlaceOf(npc) == playerPlace)
+                {
+                    continue;
+                }
+
+                ledger.SetFlag(npc.Id, Morale.Yielded, false, cause);
+                ledger.SetProperty(npc.Id, Props.Doing, null, cause);
+            }
+
             if (npc.Property(LastMealProp) is null)
             {
                 // Everyone starts the story fed, watered and rested an hour or two ago.
