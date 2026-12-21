@@ -23,6 +23,7 @@ public static class BuiltIns
         new CombatVerbs(),
         new StealthVerbs(),
         new KnowledgeVerbs(),
+        new MagicVerbs(),
         new SaveVerbs(),
         new BehavioursModule(),
         new CombatModule(),
