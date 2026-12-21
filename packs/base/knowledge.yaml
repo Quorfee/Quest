@@ -1,0 +1,57 @@
+# Knowledge dealt out per seed (setting 'seeded-knowledge: herbs words'). Each plant's virtue is drawn
+# from the virtues below: plants of one 'family' mostly share a leaning, and 'hints' (how a plant looks
+# and tastes) make virtues with matching hints likelier. A plant naming 'virtue' keeps it in every game.
+virtues:
+  - { id: healing, name: healing, effect: eases wounds, feel: A soothing warmth settles into your hurts., stats: { health: 24 }, hints: [green, soft, broad-leaved, hairy] }
+  - { id: reviving, name: reviving, effect: drives off weariness, feel: Your tiredness lifts like a mist., stats: { fatigue: -30 }, hints: [aromatic, sharp, yellow, peppery] }
+  - { id: warming, name: warming, effect: warms the blood, feel: Heat spreads from your belly to your fingertips., stats: { warmth: 30 }, hints: [red, peppery, resinous] }
+  - { id: sleeping, name: sleeping, effect: brings heavy sleep, feel: Your eyelids grow heavy as lead., stats: { fatigue: 40 }, hints: [pale, sweet, white] }
+  - { id: clarity, name: clarity, effect: sharpens the wits, feel: The world comes into sudden, crisp focus., stats: { wisdom: 4, intelligence: 2 }, hours: 4, hints: [blue, bright, silver, aromatic] }
+  - { id: strength, name: strength, effect: lends strength, feel: Your muscles thrum with borrowed strength., stats: { strength: 4 }, hours: 3, hints: [stinging, red, spiny] }
+  - { id: calming, name: calming, effect: calms the spirit, feel: A deep calm washes through you., stats: { peace: 4, focus: 2 }, hours: 4, hints: [purple, sweet, soft] }
+  - { id: poison, name: poison, effect: is poison, feel: Your stomach knots and your heart stumbles. That was a mistake., stats: { health: -40 }, harmful: true, hints: [dark, berries, spotted, sweet] }
+  - { id: purging, name: purging, effect: empties the belly, feel: Your guts gripe and grumble horribly., stats: { hunger: 40, thirst: 20 }, harmful: true, hints: [sour, bitter, milky] }
+
+items:
+  # Plants. Each grows near certain blocks or in places with certain tags, a few a day.
+  - { id: yarrow, value: 2, name: sprig of yarrow, plural: sprigs of yarrow, nouns: [yarrow, sprig, herb, plant], adjectives: [feathery, white], description: Feathery leaves under a flat head of tiny white flowers. It smells bitter., weight: 0.05, behaviours: { herb: { family: daisy, hints: white feathery bitter }, edible: {}, gatherable: { near: grass, count: 1, per-day: 3, seasons: spring summer autumn } } }
+  - { id: feverfew, value: 2, name: sprig of feverfew, plural: sprigs of feverfew, nouns: [feverfew, sprig, herb, plant], adjectives: [daisy-like], description: Little daisy flowers with yellow hearts and a sharp bitter smell., weight: 0.05, behaviours: { herb: { family: daisy, hints: white yellow bitter }, edible: {}, gatherable: { tags: fields farm village, count: 1, per-day: 2, seasons: summer autumn } } }
+  - { id: comfrey, value: 3, name: comfrey leaf, nouns: [comfrey, leaf, herb, plant], adjectives: [hairy, broad], description: A broad hairy leaf from a plant with drooping purple bells., weight: 0.05, behaviours: { herb: { family: borage, hints: hairy broad-leaved purple soft }, edible: {}, gatherable: { near: water, count: 1, per-day: 2, seasons: spring summer } } }
+  - { id: borage, value: 3, name: borage flower, nouns: [borage, flower, herb, plant], adjectives: [blue, starry], description: A bright blue star of a flower on a bristly stalk. It tastes faintly sweet., weight: 0.02, behaviours: { herb: { family: borage, hints: blue hairy sweet bright }, edible: {}, gatherable: { tags: fields farm garden, count: 1, per-day: 2, seasons: summer } } }
+  - { id: foxglove, value: 4, name: foxglove spire, nouns: [foxglove, spire, herb, plant], adjectives: [purple, spotted], description: A tall spire of purple bells, each speckled inside with dark spots., weight: 0.1, behaviours: { herb: { family: foxglove, hints: purple spotted tall }, edible: {}, gatherable: { near: leaves, count: 1, per-day: 1, seasons: summer } } }
+  - { id: nightshade, value: 4, name: nightshade sprig, nouns: [nightshade, sprig, berries, herb, plant], adjectives: [dark, glossy], description: Dull purple flowers and glossy black berries that look sweet., weight: 0.05, behaviours: { herb: { family: nightshade, hints: dark berries sweet }, edible: {}, gatherable: { near: leaves, count: 1, per-day: 1, seasons: summer autumn } } }
+  - { id: mugwort, value: 2, name: mugwort stem, nouns: [mugwort, stem, herb, plant], adjectives: [silvery], description: A stem of deeply cut leaves, silver beneath, with a strong bitter scent., weight: 0.05, behaviours: { herb: { family: wormwood, hints: silver bitter aromatic }, edible: {}, gatherable: { near: gravel stone, count: 1, per-day: 2 } } }
+  - { id: meadowsweet, value: 3, name: meadowsweet spray, nouns: [meadowsweet, spray, herb, plant], adjectives: [creamy, frothy], description: A froth of creamy flowers with a heavy honeyed scent., weight: 0.05, behaviours: { herb: { family: rose, hints: white sweet aromatic }, edible: {}, gatherable: { near: water, count: 1, per-day: 2, seasons: summer } } }
+  - { id: sorrel, value: 1, name: sorrel leaf, nouns: [sorrel, leaf, herb, plant], adjectives: [red-veined, arrow-shaped], description: An arrow-shaped leaf veined with red. It tastes sharply sour., weight: 0.02, behaviours: { herb: { family: dock, hints: red sour broad-leaved }, edible: {}, gatherable: { near: grass, count: 2, per-day: 4, seasons: spring summer autumn } } }
+  - { id: nettle, value: 1, name: nettle top, nouns: [nettle, top, herb, plant], adjectives: [stinging, green], description: The tender top of a nettle, still bristling with stinging hairs., weight: 0.02, behaviours: { herb: { family: nettle, hints: stinging green hairy }, edible: {}, gatherable: { near: earth, count: 2, per-day: 4, seasons: spring summer } } }
+  - { id: bog-myrtle, value: 3, name: sprig of bog myrtle, plural: sprigs of bog myrtle, nouns: [myrtle, sprig, herb, plant], adjectives: [resinous, bog], description: Grey-green leaves that leave your fingers sticky and smelling of resin., weight: 0.05, behaviours: { herb: { family: myrtle, hints: resinous aromatic peppery }, edible: {}, gatherable: { near: heather, count: 1, per-day: 2 } } }
+  - { id: eyebright, value: 3, name: eyebright, nouns: [eyebright, herb, plant, flower], adjectives: [tiny, bright], description: A tiny white flower with a yellow eye and purple streaks, bright as a coin., weight: 0.01, behaviours: { herb: { family: eyebright, hints: bright white yellow }, edible: {}, gatherable: { near: heather grass, count: 1, per-day: 1, seasons: summer autumn } } }
+
+  # A brewed draught; it carries its plant's virtue (see BREW).
+  - { id: remedy, name: draught, nouns: [draught, remedy, potion, phial], adjectives: [herbal, murky], description: A small clay phial of murky herbal draught., weight: 0.2, behaviours: { remedy: {} } }
+
+  # Books: reading one teaches a few things of a kind, some of them wrong ('accuracy').
+  - { id: herbal, value: 40, sources: [town, city], name: herbal, nouns: [herbal, book, tome], adjectives: [battered, leather-bound], description: A battered leather-bound herbal, its margins crowded with notes., weight: 1, behaviours: { book: { teaches: herbs, count: 3, accuracy: 0.85, text: "Woodcuts of leaves and flowers, and beside each a crabbed line on what the plant is good for." } } }
+  - { id: almanac, value: 15, sources: [village, town], name: farmer's almanac, nouns: [almanac, book], adjectives: [farmer's, dog-eared], description: A dog-eared almanac of weather lore, cures and saints' days., weight: 0.5, behaviours: { book: { teaches: herbs, count: 2, accuracy: 0.6, text: "Most of it is about when to sow. A few pages near the back are about weeds and what they cure, if you believe it." } } }
+  - { id: grimoire, value: 120, sources: [city], name: grimoire, nouns: [grimoire, book, tome], adjectives: [black, iron-clasped], description: A slim black book with an iron clasp, its pages crowded with strange words., weight: 1, behaviours: { book: { teaches: words, count: 3, accuracy: 0.9, text: "Each page gives a word of power, a drawing of what it means, and warnings about the price." } } }
+  - { id: scrap-of-verse, value: 5, name: scrap of verse, plural: scraps of verse, nouns: [scrap, verse, paper, page], adjectives: [torn], description: A torn page of half-remembered verse., weight: 0.01, behaviours: { book: { teaches: words, count: 1, accuracy: 0.5, text: "A children's rhyme about the old words. Rhymes are not always reliable." } } }
+
+# The language of magic. Words are made per seed from the island's sounds (setting 'magic-culture'),
+# unless a concept names its own 'word'. A spell is an operation, a property and maybe a magnitude.
+spell-concepts:
+  # Operations: magic only enhances, strengthens, weakens or mimics; it never creates.
+  - { id: enhance, name: enhance, kind: operation }
+  - { id: strengthen, name: strengthen, kind: operation }
+  - { id: weaken, name: weaken, kind: operation }
+  - { id: mimic, name: mimic, kind: operation }
+  # Properties: what is moved, and where the equal reaction is drawn from.
+  - { id: heat, name: heat, kind: property, stat: warmth, item-stat: insulation, amount: 25, effect: "Warmth floods {target}.", reaction: "Frost creeps across {source}, drawn cold.", source: surroundings }
+  - { id: life, name: life, kind: property, stat: health, amount: 20, effect: "Life surges into {target}.", reaction: "{Source} sickens and greys as life is drawn from it.", source: living, deed: death }
+  - { id: vigour, name: vigour, kind: property, stat: fatigue, inverse: true, amount: 25, effect: "Fresh vigour runs through {target}.", reaction: "{Source} sags, suddenly bone-weary.", source: living }
+  - { id: might, name: might, kind: property, stat: strength, amount: 3, effect: "{Target} swells with strength.", reaction: "{Source} goes slack and feeble.", source: living }
+  - { id: swiftness, name: swiftness, kind: property, stat: agility, amount: 3, effect: "{Target} moves quick as a hare.", reaction: "{Source} slows, sluggish as cold honey.", source: living }
+  - { id: edge, name: edge, kind: property, item-stat: sharpness, amount: 10, effect: "An edge gleams keener on {target}.", reaction: "{Source} dulls as its edge is drawn away.", source: surroundings }
+  - { id: hardness, name: hardness, kind: property, item-stat: hardness, stat: resilience, amount: 8, effect: "{Target} hardens like oak.", reaction: "{Source} softens and crumbles.", source: surroundings }
+  # Magnitudes: how much, and how much it costs.
+  - { id: little, name: a little, kind: magnitude, scale: 0.5 }
+  - { id: much, name: much, kind: magnitude, scale: 2 }

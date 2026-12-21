@@ -41,6 +41,10 @@ public sealed class GameContent
 
     public IReadOnlyDictionary<Id, SkillDefinition> Skills => Of<SkillDefinition>();
 
+    public IReadOnlyDictionary<Id, VirtueDefinition> Virtues => Of<VirtueDefinition>();
+
+    public IReadOnlyDictionary<Id, SpellConceptDefinition> SpellConcepts => Of<SpellConceptDefinition>();
+
     public IReadOnlyDictionary<Id, MaterialDefinition> Materials => Of<MaterialDefinition>();
 
     public IReadOnlyDictionary<Id, ItemDefinition> Items => Of<ItemDefinition>();

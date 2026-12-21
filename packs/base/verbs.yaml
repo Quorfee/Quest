@@ -4,7 +4,7 @@
 # 'handler' names an engine handler (bare names mean base:); it defaults to the verb's own id.
 verbs:
   - { id: look, words: [look, l, look around], takes: none, quick: true }
-  - { id: examine, words: [examine, x, inspect, look at, study, check, read, search], takes: required, usage: "examine the lamp", for: [any] }
+  - { id: examine, words: [examine, x, inspect, look at, check, search], takes: required, usage: "examine the lamp", for: [any] }
   - { id: inventory, words: [inventory, i, inv], takes: none, quick: true }
   - { id: go, words: [go, walk, run, head, travel, climb, move], takes: direction, usage: "go north (or n, s, e, w, u, d)" }
   - { id: enter, words: [enter, go into, go in], takes: optional }
@@ -50,6 +50,10 @@ verbs:
   - { id: steal, words: [steal, pickpocket, pinch, filch, nick], takes: required, usage: "steal the key from the miller (or pickpocket the miller)", for: [person] }
   - { id: fine, words: [pay fine, pay the fine, pay my fine, pay bounty, pay the bounty], takes: none, usage: "pay fine (to a guard, when you're wanted)" }
   - { id: jail, words: [submit, go to jail, turn myself in, hand myself in], takes: none }
+  - { id: read, words: [read, peruse, leaf through, consult, study], takes: required, usage: "read the herbal", for: [book] }
+  - { id: brew, words: [brew, steep, prepare, distil, decoct], takes: required, usage: "brew the yarrow (by a fire)", for: [herb] }
+  - { id: study, words: [study with, study under, be taught by, take lessons from, learn from], takes: required, usage: "study with the herbalist", for: [person] }
+  - { id: knowledge, words: [knowledge, lore, what do i know], takes: none, meta: true }
   - { id: ask, words: [ask, question, quiz], takes: required, usage: "ask the miller about the cave" }
   - { id: talk, words: [talk to, talk, speak to, speak with, greet, hello, hail], takes: optional, for: [person] }
   - { id: say, words: [say, tell, shout, whisper, reply], takes: topic, usage: "say how's the harvest? (to whoever you're talking to)" }

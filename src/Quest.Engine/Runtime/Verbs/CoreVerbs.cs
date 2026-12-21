@@ -95,6 +95,20 @@ internal sealed class CoreVerbs : IEngineModule
                 lines.Add(condition);
             }
 
+            if (game.Items.Has(entity, "herb") && definition is not null)
+            {
+                var believed = game.Knowledge.Believed(c.Actor, definition.Id);
+                lines.Add(believed is not null
+                    ? $"You believe it {believed.Effect}."
+                    : game.Knowledge.KinHint(c.Actor, definition) ?? "What virtue it has, you don't know.");
+            }
+
+            if (entity.Property(KnowledgeVerbs.VirtueProp) is not null
+                && entity.Property(Id.Of("base", "brewed-from")) is { } from && Id.TryParse(from, out var herb))
+            {
+                lines.Add($"It was brewed from {game.Knowledge.HerbName(herb)}." + (game.Knowledge.Believed(c.Actor, herb) is { } known ? $" You believe that {known.Effect}." : string.Empty));
+            }
+
             if (entity.Property(Equipment.Enchanted) is { } enchanted)
             {
                 lines.Add($"It is enchanted: {enchanted}.");

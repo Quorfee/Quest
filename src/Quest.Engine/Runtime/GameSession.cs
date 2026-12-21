@@ -128,6 +128,7 @@ public sealed class GameSession
         Doors = new DoorService(this);
         Equipment = new Equipment(this);
         Stealth = new Stealth(this);
+        Knowledge = new Knowledge(this);
         People = new PeopleService(this);
         Conversation = new Conversation(this);
         Gossip = new Gossip(this);
@@ -267,6 +268,9 @@ public sealed class GameSession
 
     /// <summary>Sneaking, ownership, crime and the bounty on the player's head.</summary>
     public Stealth Stealth { get; }
+
+    /// <summary>Knowledge dealt out per seed: plants' virtues and the words of magic, and what the player believes.</summary>
+    public Knowledge Knowledge { get; }
 
     public PeopleService People { get; }
 

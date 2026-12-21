@@ -104,6 +104,14 @@ occupations:
     doing: [sweeping the shrine step, murmuring over a candle, reading from an old book]
     skills: { lore: 3, persuasion: 2 }
     stats: { wisdom: 1, peace: 1 }
+  - id: herbalist
+    name: herbalist
+    doing: [sorting dried leaves, grinding something in a mortar, hanging bunches of herbs to dry]
+    skills: { herbalism: 6, lore: 3, cooking: 2 }
+    stats: { wisdom: 2 }
+    sells: { remedy: 2, herbal: 1, almanac: 1 }
+    knowledge:
+      - { topic: herbs, keywords: [herbs, plants, cures, remedies, poison, herbalism], says: "Every plant's good for something, and some for killing you. Taste nothing you can't name. I'll teach you, for a fee: STUDY WITH me." }
   - id: guard
     name: guard
     enforces: true

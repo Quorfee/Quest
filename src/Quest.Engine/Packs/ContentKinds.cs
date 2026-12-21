@@ -39,6 +39,8 @@ public static class ContentKinds
         new("phrases", "phrase", typeof(PhraseDefinition)),
         new("quests", "quest", typeof(QuestDefinition)),
         new("radiant", "radiant quest", typeof(RadiantDefinition)),
+        new("virtues", "virtue", typeof(VirtueDefinition)),
+        new("spell-concepts", "spell concept", typeof(SpellConceptDefinition)),
     ];
 
     public static ContentKind? Find(string key) =>
