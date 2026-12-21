@@ -42,6 +42,9 @@ public sealed record MaterialDefinition : IDefinition
 
     /// <summary>Words the describer can use: "grey", "rough".</summary>
     public IReadOnlyList<string> Adjectives { get; init; } = [];
+
+    /// <summary>How the block looks in the 3D view, as "#rrggbb". Grey if not given.</summary>
+    public string? Colour { get; init; }
 }
 
 /// <summary>An item template. Behaviours are handler names with parameters.</summary>

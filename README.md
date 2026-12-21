@@ -46,6 +46,9 @@ season, or the pack's own picture where it has one (see [docs/PACKS.md](docs/PAC
 OFF turns them off; `--no-pictures` does too on the command line, which only draws them in a colour
 terminal.
 
+The apps also have an optional 3D view (the 3D button) of the same block world from your own eyes.
+It faces the way you last went; drag it, or use the arrows, to look around.
+
 `dotnet run --project src/Quest.Desktop` opens the desktop window. Add `-- --touch` to try the phone
 layout (chips, topic tiles, text size) in a phone-sized window, and resize it to try other screens.
 To build the Android app:

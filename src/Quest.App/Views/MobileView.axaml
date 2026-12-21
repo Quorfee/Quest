@@ -73,19 +73,23 @@
   <Grid x:Name="Root" RowDefinitions="Auto,*,Auto,Auto">
     <!-- Status, with the text size controls at hand. -->
     <Border Grid.Row="0" Background="#1F2A33" Padding="12,4">
-      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto">
         <TextBlock Text="{Binding Status}" FontSize="13" Foreground="#D0D8DE" TextWrapping="Wrap" VerticalAlignment="Center" />
         <ToggleButton Grid.Column="1" Classes="tool" Content="Pic" IsChecked="{Binding ShowPictures}" AutomationProperties.Name="Show pictures" />
-        <ToggleButton Grid.Column="2" Classes="tool" Content="Map" IsChecked="{Binding ShowMap}" AutomationProperties.Name="Show map" />
-        <Button Grid.Column="3" Classes="tool" Content="A−" Click="OnSmaller" AutomationProperties.Name="Smaller text" />
-        <Button Grid.Column="4" Classes="tool" Content="A+" Click="OnBigger" AutomationProperties.Name="Larger text" />
+        <ToggleButton Grid.Column="2" Classes="tool" Content="3D" IsChecked="{Binding Show3D}" AutomationProperties.Name="Show the 3D view" />
+        <ToggleButton Grid.Column="3" Classes="tool" Content="Map" IsChecked="{Binding ShowMap}" AutomationProperties.Name="Show map" />
+        <Button Grid.Column="4" Classes="tool" Content="A−" Click="OnSmaller" AutomationProperties.Name="Smaller text" />
+        <Button Grid.Column="5" Classes="tool" Content="A+" Click="OnBigger" AutomationProperties.Name="Larger text" />
       </Grid>
     </Border>
 
     <!-- The map, when open, takes the top of the story's room; the story keeps the rest. -->
     <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*">
-      <Border Grid.Row="0" Height="160" Background="Black" IsVisible="{Binding HasPicture}">
+      <Border Grid.Row="0" Height="160" Background="Black" IsVisible="{Binding ShowScene}">
         <views:SceneView Scene="{Binding Picture}" AutomationProperties.Name="Picture of this place" />
+      </Border>
+      <Border Grid.Row="0" Height="200" Background="Black" IsVisible="{Binding Show3D}">
+        <views:WorldView Game="{Binding Game}" Yaw="{Binding Facing}" Turn="{Binding Turn}" AutomationProperties.Name="3D view of where you are" />
       </Border>
       <Border Grid.Row="1" Height="300" IsVisible="{Binding ShowMap}" BorderBrush="#24313A" BorderThickness="0,0,0,1">
         <Grid>

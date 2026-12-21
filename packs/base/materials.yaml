@@ -1,21 +1,21 @@
 # Block materials. Blocks are the simulation; the describer turns them into words.
 materials:
   - { id: air, name: air, solid: false, diggable: false }
-  - { id: water, name: water, solid: false, liquid: true, diggable: false, adjectives: [cold, dark] }
-  - { id: bedrock, name: bedrock, diggable: false, adjectives: [black, unyielding] }
-  - { id: stone, name: stone, hardness: 6, tool: pick, tool-tier: 1, yields: stone, adjectives: [grey, rough] }
-  - { id: iron-ore, name: iron-stained rock, hardness: 8, tool: pick, tool-tier: 2, yields: iron-ore, adjectives: [rust-streaked] }
-  - { id: earth, name: earth, hardness: 2, yields: earth, adjectives: [brown, damp] }
-  - { id: grass, name: turf, hardness: 2, yields: earth, adjectives: [green] }
-  - { id: sand, name: sand, hardness: 1, yields: sand, adjectives: [pale] }
-  - { id: gravel, name: gravel, hardness: 2, yields: gravel, adjectives: [loose] }
-  - { id: heather, name: heather, hardness: 2, yields: earth, adjectives: [purple, wiry] }
-  - { id: snow, name: snow, hardness: 1, yields: snow, adjectives: [white, crisp] }
-  - { id: clay, name: clay, hardness: 3, yields: clay, adjectives: [sticky, red] }
-  - { id: wood, name: timber, hardness: 4, tool: axe, yields: log, adjectives: [weathered] }
-  - { id: leaves, name: leaves, hardness: 0.5, transparent: true, yields: stick, adjectives: [green, rustling] }
-  - { id: planks, name: planks, natural: false, hardness: 3, tool: axe, yields: plank, adjectives: [sawn] }
-  - { id: thatch, name: thatch, natural: false, hardness: 1, yields: straw, adjectives: [golden, weathered] }
-  - { id: cobbles, name: cobbles, natural: false, hardness: 5, tool: pick, yields: stone, adjectives: [worn] }
-  - { id: masonry, name: dressed stone, natural: false, hardness: 7, tool: pick, yields: stone, adjectives: [grey, dressed] }
-  - { id: glass, name: glass, natural: false, hardness: 1, transparent: true, adjectives: [cloudy] }
+  - { id: water, colour: "#3c6ea0", name: water, solid: false, liquid: true, diggable: false, adjectives: [cold, dark] }
+  - { id: bedrock, colour: "#26262a", name: bedrock, diggable: false, adjectives: [black, unyielding] }
+  - { id: stone, colour: "#82807c", name: stone, hardness: 6, tool: pick, tool-tier: 1, yields: stone, adjectives: [grey, rough] }
+  - { id: iron-ore, colour: "#8c6450", name: iron-stained rock, hardness: 8, tool: pick, tool-tier: 2, yields: iron-ore, adjectives: [rust-streaked] }
+  - { id: earth, colour: "#7a5a3c", name: earth, hardness: 2, yields: earth, adjectives: [brown, damp] }
+  - { id: grass, colour: "#5a9a3e", name: turf, hardness: 2, yields: earth, adjectives: [green] }
+  - { id: sand, colour: "#d6c48e", name: sand, hardness: 1, yields: sand, adjectives: [pale] }
+  - { id: gravel, colour: "#9a948a", name: gravel, hardness: 2, yields: gravel, adjectives: [loose] }
+  - { id: heather, colour: "#8a5a8a", name: heather, hardness: 2, yields: earth, adjectives: [purple, wiry] }
+  - { id: snow, colour: "#eef2f6", name: snow, hardness: 1, yields: snow, adjectives: [white, crisp] }
+  - { id: clay, colour: "#a8603e", name: clay, hardness: 3, yields: clay, adjectives: [sticky, red] }
+  - { id: wood, colour: "#6e4b2d", name: timber, hardness: 4, tool: axe, yields: log, adjectives: [weathered] }
+  - { id: leaves, colour: "#3a7a32", name: leaves, hardness: 0.5, transparent: true, yields: stick, adjectives: [green, rustling] }
+  - { id: planks, colour: "#b08a5a", name: planks, natural: false, hardness: 3, tool: axe, yields: plank, adjectives: [sawn] }
+  - { id: thatch, colour: "#c8a85a", name: thatch, natural: false, hardness: 1, yields: straw, adjectives: [golden, weathered] }
+  - { id: cobbles, colour: "#8c8a84", name: cobbles, natural: false, hardness: 5, tool: pick, yields: stone, adjectives: [worn] }
+  - { id: masonry, colour: "#b4b0a6", name: dressed stone, natural: false, hardness: 7, tool: pick, yields: stone, adjectives: [grey, dressed] }
+  - { id: glass, colour: "#b4d2e6", name: glass, natural: false, hardness: 1, transparent: true, adjectives: [cloudy] }

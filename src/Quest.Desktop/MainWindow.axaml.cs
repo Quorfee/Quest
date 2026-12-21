@@ -36,6 +36,10 @@ public sealed partial class MainWindow : Window
         };
     }
 
+    private void OnTurnLeft(object? sender, RoutedEventArgs e) => _model.TurnView(-1);
+
+    private void OnTurnRight(object? sender, RoutedEventArgs e) => _model.TurnView(1);
+
     private void OnMapScale(object? sender, RoutedEventArgs e) => _model.SwitchMapScale();
 
     private void OnCloseMap(object? sender, RoutedEventArgs e)
