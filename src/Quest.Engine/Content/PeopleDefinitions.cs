@@ -90,6 +90,9 @@ public sealed record CultureDefinition : IDefinition
 /// <summary>The third NPC layer: work, schedule, tools, what they notice.</summary>
 public sealed record OccupationDefinition : IDefinition
 {
+    /// <summary>Keeps the law: arrests wanted people on sight (guards, watchmen, reeves).</summary>
+    public bool Enforces { get; init; }
+
     public required Id Id { get; init; }
 
     public required string Name { get; init; }

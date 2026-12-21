@@ -189,6 +189,17 @@ Creatures fight by `temper`:
 
 People don't run: below a fifth of their health they yield, unless they lean `relentless`. SPARE lets them go, which those who see it remember well (news of mercy). Striking someone who has yielded is cruelty, and that news travels badly. FLEE breaks away through a way out (Agility and evasion against the quickest foe, harder against many). SURRENDER ends a fight with people at the cost of half your purse; beasts don't know the word.
 
+## Stealth, locks and crime
+
+SNEAK to move softly (STOP SNEAKING to walk normally). Whether someone notices you is a roll each time it matters: their Wisdom, `awareness` skill and `perception` perk bonus against your concealment. Concealment is 10 plus Agility, sneaking skill and the `sneak` perk bonus. Darkness adds 5 more (and `sneak-dark`); a lit lamp costs 4 and heavy armour 3. Sleepers notice far less. If you aren't sneaking, in the light, you are simply seen. Sneaking grows by use whenever someone might have spotted you.
+
+- **Unseen.** A foe that hasn't noticed you doesn't strike. Your first blow on one that hasn't seen you always lands, for double damage (triple with the `sneak-attack` bonus of the backstab perk). After that it knows you're there.
+- **Locks.** PICK THE LOCK ON THE CHEST needs a tool of kind `lockpick` (the base `lockpicks`). You roll d20 + Dexterity + lockpicking/5 + the `lockpick` perk bonus against the lock's `difficulty` (on `lockable`, default 12). A failed try may snap a pick, less often with `pick-care`. Picking an owned lock in front of anyone is trespass.
+- **What is whose.** A thing belongs to the person carrying it, to the owner of the container it's in (or the door owner's, for fitted locks), or to whoever its `owned-by` property names. Taking someone else's thing marks it stolen.
+- **Stealing.** STEAL THE KEY FROM THE MILLER, STEAL ROPE FROM THE MERCHANT (from their stock), STEAL COINS FROM HIM, or PICKPOCKET THE MILLER for whatever comes to hand. You roll d20 + Dexterity + pickpocketing/5 + the `pickpocket` bonus (+3 if sneaking unseen, +10 if they sleep, minus the thing's weight) against 10 + their Wisdom, awareness/5 and `perception`. If they catch you, they shout "Thief!".
+- **Crime and bounty.** Theft, trespass, assault (attacking someone peaceable) and murder (killing someone you attacked without cause) only count if someone sees. Each raises your bounty: 10, 10, 40 or 300 coppers, plus twice the value of what was taken. The news spreads as gossip, and the victim's faction hears of it.
+- **The law.** An occupation with `enforces: true` (the base `guard`) arrests a wanted player on sight, unless you slip past unseen. PAY FINE settles up; SUBMIT spends a day in the cells for every 50 coppers (at most a week). Either way, stolen goods go back to their owners. Doing anything else is resisting arrest: the guard attacks and the bounty rises by 20.
+
 ## Survival presets
 
 `survival:` entries set how fast hunger, thirst and fatigue grow, how much the cold bites, how much

@@ -206,6 +206,12 @@ public sealed partial class PeopleService
 
         foreach (var npc in Game.World.Entities.Where(e => e.Kind == EntityKind.Npc && !e.Flag(Props.Dead) && !e.Flag(Props.Hostile) && e.Position is not null).OrderBy(e => e.Id.Value).ToList())
         {
+            // A guard waiting on your answer to an arrest stays put.
+            if (Game.Player.Property(LawSystem.Arrest)?.Split('|')[0] == npc.Id.Value.ToString(CultureInfo.InvariantCulture))
+            {
+                continue;
+            }
+
             // Someone who yielded stays on their knees while you stand over them; once you've gone, they pick themselves up.
             if (npc.Flag(Morale.Yielded))
             {

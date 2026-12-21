@@ -33,6 +33,7 @@ public sealed class Gossip(GameSession game)
         ["deed"] = 6,
         ["insult"] = -4,
         ["mercy"] = 6,
+        ["theft"] = -12,
         ["cruelty"] = -15,
     };
 
@@ -44,6 +45,7 @@ public sealed class Gossip(GameSession game)
         ["kindness"] = ["That was kind, what you gave {who}.", "You gave {who} {what}, I hear.", "They say you've been handing out gifts all over."],
         ["debt"] = ["You owe me {amount}, don't forget.", "You owe {who} {amount}, I hear.", "They say you owe half the village money."],
         ["insult"] = ["I heard what you said to {who}.", "You were rude to {who}, I hear.", "They say you called {who} every name under the sun."],
+        ["theft"] = ["I saw you rob {who}.", "You've been thieving from {who}, I hear.", "They say there's a thief about, and that it's you."],
         ["mercy"] = ["You spared {who}. I saw it.", "You let {who} go when they begged, I hear.", "They say you showed {who} mercy."],
         ["cruelty"] = ["{who} had yielded and you struck anyway. I saw it.", "You cut down {who} after they begged for mercy, I hear.", "They say you strike people who've already yielded."],
         ["deed"] = ["I saw what you did, over {what}.", "You did well over {what}, I hear.", "They say you're a proper hero, over {what}."],

@@ -99,9 +99,26 @@ internal sealed class ItemVerbs : IEngineModule
                 continue;
             }
 
+            // Taking what is someone else's is theft, if anyone sees.
+            var owner = c.Game.Stealth.OwnerOf(entity);
+            var theft = owner is { Kind: EntityKind.Npc } && !owner.Flag(Props.Dead) && owner != c.Actor;
+            if (theft)
+            {
+                c.Game.Stealth.MarkStolen(entity, owner!, c.Cause($"you take {items.Definite(entity)}"));
+            }
+
             c.Ledger.SetPosition(entity.Id, null, c.Cause($"you take {items.Definite(entity)}"));
             c.Ledger.Move(entity.Id, c.Actor.Id, c.Cause($"you take {items.Definite(entity)}"));
             c.Say(prefix + "Taken.");
+            if (theft)
+            {
+                var ownerSaw = c.Game.PlaceOf(owner!) == c.Game.PlaceOf(c.Actor) && !owner!.Flag(PeopleService.Asleep) && c.Game.Stealth.Notices(owner, c.Actor);
+                var worth = (int)(items.Definition(entity)?.Value ?? 0);
+                if (c.Game.Stealth.Crime("theft", owner!, c.Cause($"you steal {items.Definite(entity)}"), worth, ownerSaw).Count > 0)
+                {
+                    c.Say(ownerSaw ? $"{owner!.Name} sees you take it. “That's mine! Thief!”" : "Someone saw you take it. That wasn't yours.");
+                }
+            }
             took++;
         }
 
