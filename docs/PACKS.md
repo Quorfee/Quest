@@ -153,6 +153,20 @@ skills:
 
 The player earns one perk to choose for every five levels gained in any skill, and is told when one is waiting. PERKS lists those within reach and those coming next; LEARN SOFT STEP takes one (and UNDO gives it back). Everyone else simply has the perks their levels reach, so a seasoned poacher sneaks like one without anyone choosing for them.
 
+## Equipment, armour and enchanting
+
+Wearables name a `slot`, and only one thing fits each: `head`, `neck`, `shoulders`, `body`, `hands`, `finger`, `legs`, `feet` and `off-hand` (shields). WIELD takes a weapon in hand, putting away whatever was held, and SHEATHE puts it away. A weapon with `hands: 2` (a spear) can't be wielded with a shield on. Fighting without naming a weapon uses the one in hand, or else the best weapon you carry. EQUIPMENT lists what you wear and wield and how well protected you are.
+
+- **Armour** is the `armour` item stat: how much of a blow a piece turns, out of 100. Worn pieces add up, scaled by condition (a battered helm turns less), to at most 80%. A creature's own `armour` stat is its hide or shell. The `armour` skill grows as you take blows in armour and adds a little; the `armour` perk bonus adds a fraction more. Each blow wears one struck piece, and a piece can break.
+- **What worn things give.** A wearable's other numeric parameters (a cloak's `warmth: 15`) and an enchantment's wearer stats are ledger modifiers on the wearer with the item as their source. They last while the thing is worn or wielded and go when it is taken off, dropped, put away, given or sold. The ledger's snapshots keep them separate, so they can always be removed.
+- **Mending.** `repairable` can name a `skill` (`skill: smithing` for metal); otherwise mending practises crafting. The `repair` perk bonus restores a fraction more.
+- **Enchanting** binds an essence into a made thing: ENCHANT THE KNIFE WITH THE GARNET. An item with the `essence` behaviour can give two things. `stat` and `amount` strengthen a property the thing already has: magic never makes one from nothing, so a garnet can't sharpen a club. `wearer` and `wearer-amount` give whoever wears or wields the thing a stat. The essence gives up its virtue and crumbles, and the thing takes the essence's `word` ("keen"). Each thing holds one enchantment. The enchanting skill and the `enchant-power` perk bonus make enchantments stronger.
+
+```yaml
+- { id: garnet, name: garnet, behaviours: { essence: { stat: sharpness, amount: 10, word: keen } } }
+- { id: moonstone, name: moonstone, behaviours: { essence: { wearer: agility, wearer-amount: 1, word: fleet } } }
+```
+
 ## Survival presets
 
 `survival:` entries set how fast hunger, thirst and fatigue grow, how much the cold bites, how much

@@ -206,6 +206,13 @@ public sealed class RemoveModifier(EntityId target, long modifierId) : IEntityCh
 /// </summary>
 public sealed class CompactStats(EntityId target, StatCatalogue catalogue) : IEntityChange
 {
+    /// <summary>
+    /// Permanent additions fold into the base value; ones that came from a thing (a worn cloak, an
+    /// enchanted ring) stay separate so taking the thing off can remove them.
+    /// </summary>
+    public static bool Foldable(Modifier modifier) =>
+        modifier.Op == ModifierOp.Add && modifier.Duration.Kind == DurationKind.Permanent && modifier.Source.IsNone;
+
     private readonly List<(int Index, Modifier Modifier)> _folded = [];
     private readonly Dictionary<StatKey, double?> _previousBase = [];
     private int _historyAdded;
@@ -217,7 +224,7 @@ public sealed class CompactStats(EntityId target, StatCatalogue catalogue) : IEn
         var stats = world[Target].Stats;
         var foldable = stats.Modifiers
             .Select((m, i) => (Index: i, Modifier: m))
-            .Where(x => x.Modifier.Op == ModifierOp.Add && x.Modifier.Duration.Kind == DurationKind.Permanent)
+            .Where(x => Foldable(x.Modifier))
             .ToList();
         foreach (var (_, modifier) in foldable)
         {

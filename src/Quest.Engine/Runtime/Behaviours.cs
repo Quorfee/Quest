@@ -25,6 +25,7 @@ internal sealed class BehavioursModule : IEngineModule
         registry.Register<IItemBehaviour>(BuiltIns.Base("weapon"), new PassiveBehaviour());
         registry.Register<IItemBehaviour>(BuiltIns.Base("block"), new PassiveBehaviour());
         registry.Register<IItemBehaviour>(BuiltIns.Base("gatherable"), new PassiveBehaviour());
+        registry.Register<IItemBehaviour>(BuiltIns.Base("essence"), new PassiveBehaviour());
     }
 
     internal static bool Holding(ItemContext c)
@@ -144,27 +145,10 @@ internal sealed class WearableBehaviour : IItemBehaviour
                 return true;
             }
 
-            if (c.Item.Flag(Props.Worn))
+            if (a.Game.Equipment.PutOn(a.Actor, c.Item, a.Cause($"you put on {name}")) is { } why)
             {
-                a.Fail("You're already wearing it.");
+                a.Fail(why);
                 return true;
-            }
-
-            var slot = c.Get("slot");
-            if (slot is not null && a.Game.Items.Contents(a.Actor).Any(i => i.Flag(Props.Worn) && a.Game.Items.Parameters(i, "wearable").GetValueOrDefault("slot") == slot))
-            {
-                a.Fail($"You're already wearing something there.");
-                return true;
-            }
-
-            a.Ledger.SetFlag(c.Item.Id, Props.Worn, true, a.Cause($"you put on {name}"));
-            foreach (var (key, value) in c.Parameters.Where(p => p.Key != "slot"))
-            {
-                var stat = Id.Qualify(key, "base");
-                if (a.Game.Stats.Catalogue.Contains(stat) && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var amount))
-                {
-                    a.Ledger.Adjust(a.Actor.Id, stat, amount, new Cause($"wearing {name}", Id.Of("base", "worn"), a.Actor.Id), Duration.Permanent, source: c.Item.Id);
-                }
             }
 
             a.Say($"You put on {name}.");
@@ -177,12 +161,7 @@ internal sealed class WearableBehaviour : IItemBehaviour
                 return true;
             }
 
-            a.Ledger.SetFlag(c.Item.Id, Props.Worn, false, a.Cause($"you take off {name}"));
-            foreach (var modifier in a.Actor.Stats.Modifiers.Where(m => m.Source == c.Item.Id).ToList())
-            {
-                a.Ledger.RemoveModifier(a.Actor.Id, modifier.Id, a.Cause($"you take off {name}"));
-            }
-
+            a.Game.Equipment.TakeOff(a.Actor, c.Item, a.Cause($"you take off {name}"));
             a.Say($"You take off {name}.");
         }
 

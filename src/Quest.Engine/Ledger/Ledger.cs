@@ -211,7 +211,7 @@ public sealed class Ledger(WorldState world, StatCatalogue stats, int undoDepth 
     {
         foreach (var entity in World.Entities.ToList())
         {
-            if (entity.Stats.Modifiers.Any(m => m.Op == ModifierOp.Add && m.Duration.Kind == DurationKind.Permanent))
+            if (entity.Stats.Modifiers.Any(CompactStats.Foldable))
             {
                 Record(new CompactStats(entity.Id, Stats), Cause.Of("snapshot"));
             }

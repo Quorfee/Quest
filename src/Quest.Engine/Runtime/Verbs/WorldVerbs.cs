@@ -484,10 +484,14 @@ internal sealed class WorldVerbs : IEngineModule
             c.Ledger.Despawn(used.Id, cause);
         }
 
-        var level = game.Skills.Level(c.Actor.Id, Crafting.Skill);
+        // Repairs use the skill the item names ('skill: smithing' for metal), crafting otherwise.
+        var skill = parameters.GetValueOrDefault("skill") is { } named && game.Content.Skills.ContainsKey(Id.Qualify(named, "base"))
+            ? Id.Qualify(named, "base")
+            : Crafting.Skill;
+        var level = game.Skills.Level(c.Actor.Id, skill);
         var restores = double.TryParse(parameters.GetValueOrDefault("restores"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var r) ? r : 50;
-        game.Items.Repair(item, restores * (1 + (level / 50.0)), cause);
-        game.Skills.Practise(c.Actor.Id, Crafting.Skill, cause: cause);
+        game.Items.Repair(item, restores * (1 + (level / 50.0) + game.Perks.Bonus(c.Actor.Id, "repair")), cause);
+        game.Skills.Practise(c.Actor.Id, skill, cause: cause);
         c.Elapsed = TimeSpan.FromMinutes(15);
         c.Say(game.Items.Condition(item) >= 1
             ? $"You mend {name}. It's as good as new."

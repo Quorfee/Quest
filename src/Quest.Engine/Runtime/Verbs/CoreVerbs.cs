@@ -95,9 +95,23 @@ internal sealed class CoreVerbs : IEngineModule
                 lines.Add(condition);
             }
 
+            if (entity.Property(Equipment.Enchanted) is { } enchanted)
+            {
+                lines.Add($"It is enchanted: {enchanted}.");
+            }
+
+            if (game.Stats.Catalogue.Contains(Equipment.ArmourStat) && game.Stats.Value(entity.Id, Equipment.ArmourStat) is > 0 and var armour)
+            {
+                lines.Add(armour >= 25 ? "It would turn a heavy blow." : armour >= 10 ? "It would turn a fair blow." : "It would soften a blow.");
+            }
+
             if (entity.Flag(Props.Worn))
             {
                 lines.Add("You are wearing it.");
+            }
+            else if (entity.Flag(Props.Wielded))
+            {
+                lines.Add("You have it in hand.");
             }
 
             return string.Join(' ', lines);
