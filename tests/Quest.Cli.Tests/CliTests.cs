@@ -127,6 +127,44 @@ public class MapRenderingTests
     }
 }
 
+public class PictureRenderingTests
+{
+    private static GameSession NewGame()
+    {
+        var game = new GameSession(Engine.Packs.PackLoader.Load(Engine.Packs.DirectoryPackSource.FindAll(Launcher.FindPacks()!), "brackenford"), 1);
+        return game;
+    }
+
+    [Fact]
+    public void In_colour_each_new_place_gets_a_picture_in_half_blocks()
+    {
+        var game = NewGame();
+        var output = new StringWriter();
+        var renderer = new Renderer(output, plain: false, () => 60, "box", () => game.Pictures.Enabled);
+
+        renderer.Write(game.Begin());
+        var once = output.ToString().Count(ch => ch == '▀');
+        renderer.Write(game.Submit("look"));
+
+        Assert.Equal(59 * 15, once);
+        Assert.Equal(once, output.ToString().Count(ch => ch == '▀'));
+    }
+
+    [Fact]
+    public void Plain_mode_and_PICTURES_OFF_show_none()
+    {
+        var game = NewGame();
+        var plain = new StringWriter();
+        new Renderer(plain, plain: true, () => 60, "box", () => true).Write(game.Begin());
+        game.Submit("pictures off");
+        var off = new StringWriter();
+        new Renderer(off, plain: false, () => 60, "box", () => game.Pictures.Enabled).Write(game.Submit("n"));
+
+        Assert.DoesNotContain('▀', plain.ToString());
+        Assert.DoesNotContain('▀', off.ToString());
+    }
+}
+
 public class LauncherTests
 {
     [Fact]

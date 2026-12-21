@@ -176,4 +176,23 @@ public sealed class GameViewModelTests : IDisposable
         model.ToggleMap();
         Assert.Null(model.Map);
     }
+
+    [Fact]
+    public void Pictures_follow_the_player_and_can_be_turned_off_and_remembered()
+    {
+        var model = Start();
+        Assert.NotNull(model.Picture);
+        var first = model.Picture.Key;
+
+        model.Input = "n";
+        model.Submit();
+        Assert.NotEqual(first, model.Picture!.Key);
+
+        model.Input = "pictures off";
+        model.Submit();
+        Assert.False(model.ShowPictures);
+        Assert.Null(model.Picture);
+
+        Assert.False(Start().ShowPictures);
+    }
 }

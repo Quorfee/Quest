@@ -143,6 +143,7 @@ public sealed class GameSession
         Weather = new WeatherService(this);
         Overland = new Overland(this);
         Maps = new Mapping.Cartographer(this);
+        Pictures = new Pictures.Illustrator(this);
         Purse = new Purse(this);
         Transport = new Transport(this);
         Chips = new Chips(this);
@@ -217,6 +218,9 @@ public sealed class GameSession
 
     /// <summary>What the player has seen, drawn up as a map.</summary>
     public Mapping.Cartographer Maps { get; }
+
+    /// <summary>Location pictures: what each place looks like, and whether to show them.</summary>
+    public Pictures.Illustrator Pictures { get; }
 
     /// <summary>Coins as money: totals, paying with change, and saying sums.</summary>
     public Purse Purse { get; }

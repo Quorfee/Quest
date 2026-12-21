@@ -86,7 +86,7 @@ public static partial class PackLoader
             PackManifest manifest;
             try
             {
-                manifest = Yaml.Read<PackManifest>(source.Read(ManifestFile), "base");
+                manifest = Yaml.Read<PackManifest>(source.Read(ManifestFile), "base") with { Folder = (source as DirectoryPackSource)?.Location };
             }
             catch (Exception ex) when (ex is YamlException or FormatException or IOException or KeyNotFoundException)
             {

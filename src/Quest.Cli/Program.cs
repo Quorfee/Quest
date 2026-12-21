@@ -103,7 +103,8 @@ game.DebugMode = options.Debug;
 
 var plain = options.Plain || Console.IsOutputRedirected || Environment.GetEnvironmentVariable("NO_COLOR") is not null;
 var mapStyle = options.Map ?? (options.Plain ? "text" : "box");
-var renderer = new Renderer(Console.Out, plain, () => options.Width ?? Launcher.TerminalWidth(), mapStyle);
+game.Pictures.Enabled = !options.NoPictures && !plain;
+var renderer = new Renderer(Console.Out, plain, () => options.Width ?? Launcher.TerminalWidth(), mapStyle, () => game.Pictures.Enabled);
 renderer.Write(game.Begin());
 
 if (options.Script is { } script)

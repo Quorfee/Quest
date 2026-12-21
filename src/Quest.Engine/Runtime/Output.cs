@@ -35,6 +35,9 @@ public sealed record OutputBlock(OutputKind Kind, string Text)
 {
     /// <summary>For a <see cref="OutputKind.Map"/> block, the map to draw.</summary>
     public Mapping.GameMap? Map { get; init; }
+
+    /// <summary>For a <see cref="OutputKind.Heading"/> naming a place, the picture of it.</summary>
+    public Pictures.Scene? Scene { get; init; }
 }
 
 /// <summary>Everything one turn produced, in order.</summary>
@@ -61,6 +64,9 @@ public sealed class GameOutput
     }
 
     public void Say(string text) => Add(OutputKind.Message, text);
+
+    /// <summary>Adds a place's heading with its picture, for front ends that show pictures.</summary>
+    public void Heading(string text, Pictures.Scene? scene) => _blocks.Add(new OutputBlock(OutputKind.Heading, text.Trim()) { Scene = scene });
 
     /// <summary>Adds a map, said in words for front ends that don't draw it.</summary>
     public void Map(Mapping.GameMap map) => _blocks.Add(new OutputBlock(OutputKind.Map, Mapping.MapText.Describe(map)) { Map = map });

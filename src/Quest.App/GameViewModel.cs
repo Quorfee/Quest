@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using Quest.Engine.Mapping;
 using Quest.Engine.Packs;
+using Quest.Engine.Pictures;
 using Quest.Engine.Runtime;
 
 namespace Quest.App;
@@ -36,6 +37,8 @@ public sealed class GameViewModel : INotifyPropertyChanged
     private GameMap? _map;
     private bool _showMap;
     private MapScale _mapScale;
+    private Scene? _picture;
+    private bool _showPictures = true;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -96,6 +99,36 @@ public sealed class GameViewModel : INotifyPropertyChanged
     public double CommandSize => Math.Max(SmallestText, TextSize - 2);
 
     public bool IsOver => _game?.Over ?? false;
+
+    /// <summary>The picture of the place the player last came to, while pictures are on.</summary>
+    public Scene? Picture
+    {
+        get => _picture;
+        private set
+        {
+            Set(ref _picture, value);
+            OnPropertyChanged(nameof(HasPicture));
+        }
+    }
+
+    public bool HasPicture => Picture is not null;
+
+    /// <summary>Location pictures on or off: a setting, kept between runs, and the PICTURES command.</summary>
+    public bool ShowPictures
+    {
+        get => _showPictures;
+        set
+        {
+            Set(ref _showPictures, value);
+            if (_game is not null)
+            {
+                _game.Pictures.Enabled = value;
+            }
+
+            Picture = value ? _game?.Pictures.Current() : null;
+            SaveSettings();
+        }
+    }
 
     /// <summary>The map as it stands, kept up to date while it is showing.</summary>
     public GameMap? Map
@@ -183,6 +216,7 @@ public sealed class GameViewModel : INotifyPropertyChanged
         }
 
         _game.DebugMode = debug;
+        _game.Pictures.Enabled = _showPictures;
         Title = _game.Title;
         OnPropertyChanged(nameof(Title));
         Show(_game.Resume() ?? _game.Begin());
@@ -318,6 +352,11 @@ public sealed class GameViewModel : INotifyPropertyChanged
         foreach (var block in output.Blocks.Where(b => b.Text.Length > 0))
         {
             Show(block.Text, block.Kind.ToString());
+            if (block.Kind == OutputKind.Heading && _showPictures)
+            {
+                Picture = block.Scene;
+            }
+
             if (block.Map is { } map)
             {
                 _mapScale = map.Scale;
@@ -327,6 +366,11 @@ public sealed class GameViewModel : INotifyPropertyChanged
         }
 
         RefreshMap();
+        if (_game is not null && _game.Pictures.Enabled != _showPictures)
+        {
+            // PICTURES ON or OFF was typed.
+            ShowPictures = _game.Pictures.Enabled;
+        }
 
         if (_game is not null)
         {
@@ -387,6 +431,10 @@ public sealed class GameViewModel : INotifyPropertyChanged
             {
                 TextSize = points;
             }
+            else if (parts is ["pictures", var on])
+            {
+                _showPictures = on != "off";
+            }
         }
     }
 
@@ -400,7 +448,7 @@ public sealed class GameViewModel : INotifyPropertyChanged
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, $"text-size = {TextSize.ToString(CultureInfo.InvariantCulture)}\n");
+            File.WriteAllText(path, $"text-size = {TextSize.ToString(CultureInfo.InvariantCulture)}\npictures = {(_showPictures ? "on" : "off")}\n");
         }
         catch (IOException)
         {
