@@ -4,7 +4,9 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using Quest.Engine.Mapping;
 using Quest.Engine.Packs;
+using Quest.App.Audio;
 using Quest.Engine.Pictures;
+using Quest.Engine.Sounds;
 using Quest.Engine.Runtime;
 
 namespace Quest.App;
@@ -42,6 +44,9 @@ public sealed class GameViewModel : INotifyPropertyChanged
     private bool _show3D;
     private double _facing;
     private int _turn;
+    private SoundLibrary? _sounds;
+    private IAudioOutput? _audio;
+    private bool _soundOn = true;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -133,6 +138,69 @@ public sealed class GameViewModel : INotifyPropertyChanged
             SaveSettings();
         }
     }
+
+    /// <summary>Ambience and effects, mixed for whichever audio output the front end gives it.</summary>
+    public Mixer Mixer { get; private set; } = new(_ => null);
+
+    /// <summary>Sound on or off, remembered between runs.</summary>
+    public bool SoundOn
+    {
+        get => _soundOn;
+        set
+        {
+            Set(ref _soundOn, value);
+            Mixer.Enabled = value;
+            SaveSettings();
+        }
+    }
+
+    /// <summary>Overall loudness, 0 to 1.</summary>
+    public double Volume
+    {
+        get => Mixer.Master;
+        set
+        {
+            Mixer.Master = Math.Clamp(value, 0, 1);
+            OnPropertyChanged(nameof(Volume));
+            SaveSettings();
+        }
+    }
+
+    /// <summary>Loudness of the weather, water, birds and voices around you, 0 to 1.</summary>
+    public double AmbienceVolume
+    {
+        get => Mixer.Ambience;
+        set
+        {
+            Mixer.Ambience = Math.Clamp(value, 0, 1);
+            OnPropertyChanged(nameof(AmbienceVolume));
+            SaveSettings();
+        }
+    }
+
+    /// <summary>Loudness of doors, footsteps, coins and blows, 0 to 1.</summary>
+    public double EffectsVolume
+    {
+        get => Mixer.Effects;
+        set
+        {
+            Mixer.Effects = Math.Clamp(value, 0, 1);
+            OnPropertyChanged(nameof(EffectsVolume));
+            SaveSettings();
+        }
+    }
+
+    /// <summary>Plays sound through <paramref name="output"/> (the front end's), starting now if a game is running.</summary>
+    public void UseAudio(IAudioOutput output)
+    {
+        _audio = output;
+        _audio.Open(buffer => Mixer.Fill(buffer), SoundSynth.SampleRate);
+    }
+
+    /// <summary>Stops sound, as when the app goes into the background; <see cref="ResumeAudio"/> starts it again.</summary>
+    public void PauseAudio() => _audio?.Close();
+
+    public void ResumeAudio() => _audio?.Open(buffer => Mixer.Fill(buffer), SoundSynth.SampleRate);
 
     /// <summary>The optional 3D view of the block world, in place of the picture while it is on.</summary>
     public bool Show3D
@@ -252,6 +320,9 @@ public sealed class GameViewModel : INotifyPropertyChanged
 
         _game.DebugMode = debug;
         OnPropertyChanged(nameof(Game));
+        _sounds = new SoundLibrary(_game.Content.Packs);
+        var library = _sounds;
+        Mixer = new Mixer(library.Get) { Master = Mixer.Master, Ambience = Mixer.Ambience, Effects = Mixer.Effects, Enabled = _soundOn };
         _game.Pictures.Enabled = _showPictures;
         Title = _game.Title;
         OnPropertyChanged(nameof(Title));
@@ -409,6 +480,20 @@ public sealed class GameViewModel : INotifyPropertyChanged
         }
 
         RefreshMap();
+        if (_game is not null)
+        {
+            Mixer.SetAmbience(Soundscape.For(_game));
+            foreach (var effect in output.Sounds)
+            {
+                Mixer.Play(effect);
+            }
+
+            if (output.Blocks.Any(b => b.Kind == OutputKind.Score))
+            {
+                Mixer.Play("chime");
+            }
+        }
+
         if (_game is not null && _game.Pictures.Enabled != _showPictures)
         {
             // PICTURES ON or OFF was typed.
@@ -478,6 +563,22 @@ public sealed class GameViewModel : INotifyPropertyChanged
             {
                 _showPictures = on != "off";
             }
+            else if (parts is ["sound", var sound])
+            {
+                _soundOn = sound != "off";
+                Mixer.Enabled = _soundOn;
+            }
+            else if (parts is [var name and ("volume" or "ambience-volume" or "effects-volume"), var level] &&
+                     double.TryParse(level, NumberStyles.Float, CultureInfo.InvariantCulture, out var loud))
+            {
+                loud = Math.Clamp(loud, 0, 1);
+                _ = name switch
+                {
+                    "volume" => Mixer.Master = loud,
+                    "ambience-volume" => Mixer.Ambience = loud,
+                    _ => Mixer.Effects = loud,
+                };
+            }
         }
     }
 
@@ -491,7 +592,8 @@ public sealed class GameViewModel : INotifyPropertyChanged
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, $"text-size = {TextSize.ToString(CultureInfo.InvariantCulture)}\npictures = {(_showPictures ? "on" : "off")}\n");
+            File.WriteAllText(path, string.Create(CultureInfo.InvariantCulture,
+                $"text-size = {TextSize}\npictures = {(_showPictures ? "on" : "off")}\nsound = {(_soundOn ? "on" : "off")}\nvolume = {Mixer.Master}\nambience-volume = {Mixer.Ambience}\neffects-volume = {Mixer.Effects}\n"));
         }
         catch (IOException)
         {

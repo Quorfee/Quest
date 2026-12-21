@@ -49,6 +49,11 @@ terminal.
 The apps also have an optional 3D view (the 3D button) of the same block world from your own eyes.
 It faces the way you last went; drag it, or use the arrows, to look around.
 
+The apps play sound too: wind, rain, rivers, the sea, birdsong, a crackling fire and voices in the
+inn, and doors, footsteps and coins as you play. The Sound button sets the volume for each. All of
+it is made by the game, so there are no recordings to ship, but a pack can add its own (see
+[docs/PACKS.md](docs/PACKS.md)).
+
 `dotnet run --project src/Quest.Desktop` opens the desktop window. Add `-- --touch` to try the phone
 layout (chips, topic tiles, text size) in a phone-sized window, and resize it to try other screens.
 To build the Android app:

@@ -51,6 +51,21 @@
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Text="{Binding Status}" FontSize="14" Foreground="#D0D8DE" VerticalAlignment="Center" />
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <Button Content="Sound" ToolTip.Tip="Sound on or off, and how loud" AutomationProperties.Name="Sound settings">
+          <Button.Flyout>
+            <Flyout>
+              <StackPanel Width="240" Spacing="6">
+                <CheckBox Content="Sound" IsChecked="{Binding SoundOn}" />
+                <TextBlock Text="Volume" />
+                <Slider Minimum="0" Maximum="1" Value="{Binding Volume}" AutomationProperties.Name="Volume" />
+                <TextBlock Text="Weather and surroundings" />
+                <Slider Minimum="0" Maximum="1" Value="{Binding AmbienceVolume}" AutomationProperties.Name="Ambience volume" />
+                <TextBlock Text="Effects" />
+                <Slider Minimum="0" Maximum="1" Value="{Binding EffectsVolume}" AutomationProperties.Name="Effects volume" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+          </Button>
           <ToggleButton Content="Pictures" IsChecked="{Binding ShowPictures}" ToolTip.Tip="Show a picture of each place"
                         AutomationProperties.Name="Show pictures" />
           <ToggleButton Content="3D" IsChecked="{Binding Show3D}" ToolTip.Tip="See the world in 3D (drag to look around)"

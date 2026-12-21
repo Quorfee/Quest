@@ -73,8 +73,23 @@
   <Grid x:Name="Root" RowDefinitions="Auto,*,Auto,Auto">
     <!-- Status, with the text size controls at hand. -->
     <Border Grid.Row="0" Background="#1F2A33" Padding="12,4">
-      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto">
         <TextBlock Text="{Binding Status}" FontSize="13" Foreground="#D0D8DE" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="6" Classes="tool" Content="♪" AutomationProperties.Name="Sound settings">
+          <Button.Flyout>
+          <Flyout>
+            <StackPanel Width="240" Spacing="6">
+              <CheckBox Content="Sound" IsChecked="{Binding SoundOn}" />
+              <TextBlock Text="Volume" />
+              <Slider Minimum="0" Maximum="1" Value="{Binding Volume}" AutomationProperties.Name="Volume" />
+              <TextBlock Text="Weather and surroundings" />
+              <Slider Minimum="0" Maximum="1" Value="{Binding AmbienceVolume}" AutomationProperties.Name="Ambience volume" />
+              <TextBlock Text="Effects" />
+              <Slider Minimum="0" Maximum="1" Value="{Binding EffectsVolume}" AutomationProperties.Name="Effects volume" />
+            </StackPanel>
+          </Flyout>
+        </Button.Flyout>
+        </Button>
         <ToggleButton Grid.Column="1" Classes="tool" Content="Pic" IsChecked="{Binding ShowPictures}" AutomationProperties.Name="Show pictures" />
         <ToggleButton Grid.Column="2" Classes="tool" Content="3D" IsChecked="{Binding Show3D}" AutomationProperties.Name="Show the 3D view" />
         <ToggleButton Grid.Column="3" Classes="tool" Content="Map" IsChecked="{Binding ShowMap}" AutomationProperties.Name="Show map" />

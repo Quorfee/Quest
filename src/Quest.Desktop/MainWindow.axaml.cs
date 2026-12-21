@@ -28,10 +28,14 @@ public sealed partial class MainWindow : Window
             }
         };
         _model.Story.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(() => StoryScroller.ScrollToEnd(), DispatcherPriority.Background);
+        // Sound plays through OpenAL for as long as the window is open.
+        var audio = new OpenAlOutput();
+        Closed += (_, _) => audio.Dispose();
         Opened += (_, _) =>
         {
             var args = Environment.GetCommandLineArgs();
             _model.Start(debug: args.Contains("--debug", StringComparer.Ordinal), noMainQuest: args.Contains("--no-quest", StringComparer.Ordinal));
+            _model.UseAudio(audio);
             CommandBox.Focus();
         };
     }
