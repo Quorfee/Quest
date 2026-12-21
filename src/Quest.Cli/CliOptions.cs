@@ -33,6 +33,9 @@ internal sealed record CliOptions
 
     public bool Help { get; init; }
 
+    /// <summary>How MAP draws: box (box-drawing lines), ascii, or text (said in words). Null: box, or text with --plain.</summary>
+    public string? Map { get; init; }
+
     public string? AiEndpoint { get; init; }
 
     public string? AiModel { get; init; }
@@ -48,6 +51,7 @@ internal sealed record CliOptions
           --survival <name>  peaceful, realistic or brutal (default: the story's choice)
           --combat <name>    dice-roll or hit-parry-avoid (default: the story's choice)
           --plain            no colour or cursor tricks: best for screen readers and logs
+          --map <style>      how MAP shows the map: box, ascii or text (default: box, or text with --plain)
           --width <columns>  wrap text at this width (default: the terminal's)
           --script <file>    play the commands in a file, echoing each, then stop
           --debug            allow slash commands such as /dump, /goto and /undo
@@ -85,6 +89,7 @@ internal sealed record CliOptions
                     "--survival" => options with { Survival = Value() },
                     "--combat" => options with { Combat = Value() },
                     "--plain" => options with { Plain = true },
+                    "--map" => options with { Map = Value() is var style && style is "box" or "ascii" or "text" ? style : throw new FormatException("--map takes box, ascii or text.") },
                     "--width" => options with { Width = int.Parse(Value(), CultureInfo.InvariantCulture) },
                     "--script" => options with { Script = Value() },
                     "--debug" => options with { Debug = true },

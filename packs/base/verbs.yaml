@@ -67,6 +67,7 @@ verbs:
   - { id: repay, words: [repay, settle up with, settle up, settle, pay back, pay off], takes: optional, usage: "repay the innkeeper", for: [person] }
   - { id: give, words: [give, offer, hand, pay], takes: required, usage: "give the bread to the miller", for: [carried], with: to, with-for: [person] }
   - { id: score, words: [score], takes: none, meta: true }
+  - { id: map, words: [map, chart, where am i], takes: topic, meta: true, usage: "map (or map island)" }
   - { id: journal, words: [journal, quests, quest log, tasks, notes], takes: none, meta: true }
   - { id: skills, words: [skills, abilities, training], takes: none, meta: true }
   - { id: perks, words: [perks, perk, talents], takes: none, meta: true }

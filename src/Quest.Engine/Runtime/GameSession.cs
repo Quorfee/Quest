@@ -142,6 +142,7 @@ public sealed class GameSession
         Light = new LightModel(this);
         Weather = new WeatherService(this);
         Overland = new Overland(this);
+        Maps = new Mapping.Cartographer(this);
         Purse = new Purse(this);
         Transport = new Transport(this);
         Chips = new Chips(this);
@@ -213,6 +214,9 @@ public sealed class GameSession
 
     /// <summary>Journeys, landmarks and signposts across a generated island.</summary>
     public Overland Overland { get; }
+
+    /// <summary>What the player has seen, drawn up as a map.</summary>
+    public Mapping.Cartographer Maps { get; }
 
     /// <summary>Coins as money: totals, paying with change, and saying sums.</summary>
     public Purse Purse { get; }
@@ -733,6 +737,11 @@ public sealed class GameSession
         if (Overland.Active && Player.Position is { } at && Overland.SettlementAt(at) is { } town)
         {
             Overland.Learn(Player, Overland.Signposted(town).Append(town), Cause.Of($"you reach {town.Name}"));
+        }
+
+        if (Overland.Active && Player.Position is { } here)
+        {
+            Maps.Explore(here, Mapping.Cartographer.SightCells, Cause.Of("you look about you"));
         }
 
         Arrive();

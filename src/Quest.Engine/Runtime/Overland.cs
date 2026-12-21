@@ -450,6 +450,7 @@ public sealed class Overland(GameSession game)
             elapsed += TimeSpan.FromMinutes(minutes);
             var hours = minutes / 60;
             var biome = plan.BiomeAt(b).ToString();
+            game.Maps.Explore(Mapping.Cartographer.Around(plan, b, 1), c.Cause("you pass that way"));
             Remark(c, told, a, b, road);
 
             // A ferry over a lake wants its fare, once each crossing.

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using Quest.Engine.Mapping;
 using Quest.Engine.Packs;
 using Quest.Engine.Runtime;
 
@@ -32,6 +33,9 @@ public sealed class GameViewModel : INotifyPropertyChanged
     private string _input = string.Empty;
     private string _chipHeading = string.Empty;
     private double _textSize = 17;
+    private GameMap? _map;
+    private bool _showMap;
+    private MapScale _mapScale;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -92,6 +96,42 @@ public sealed class GameViewModel : INotifyPropertyChanged
     public double CommandSize => Math.Max(SmallestText, TextSize - 2);
 
     public bool IsOver => _game?.Over ?? false;
+
+    /// <summary>The map as it stands, kept up to date while it is showing.</summary>
+    public GameMap? Map
+    {
+        get => _map;
+        private set => Set(ref _map, value);
+    }
+
+    /// <summary>Whether the map panel is open. MAP opens it; the front ends can toggle it too.</summary>
+    public bool ShowMap
+    {
+        get => _showMap;
+        set
+        {
+            Set(ref _showMap, value);
+            RefreshMap();
+        }
+    }
+
+    /// <summary>The story has an island, so the map can switch between here and the whole island.</summary>
+    public bool HasIsland => Map?.Overland is not null;
+
+    public void ToggleMap() => ShowMap = !ShowMap;
+
+    /// <summary>Shows the whole island, or (if it is showing) the places around the player.</summary>
+    public void SwitchMapScale()
+    {
+        _mapScale = _mapScale == MapScale.Local ? MapScale.Overland : MapScale.Local;
+        RefreshMap();
+    }
+
+    private void RefreshMap()
+    {
+        Map = _showMap ? _game?.Maps.Build(_mapScale) : null;
+        OnPropertyChanged(nameof(HasIsland));
+    }
 
     /// <summary>The running game, for front ends and tests that need more than the bindings.</summary>
     public GameSession? Game => _game;
@@ -278,7 +318,15 @@ public sealed class GameViewModel : INotifyPropertyChanged
         foreach (var block in output.Blocks.Where(b => b.Text.Length > 0))
         {
             Show(block.Text, block.Kind.ToString());
+            if (block.Map is { } map)
+            {
+                _mapScale = map.Scale;
+                _showMap = true;
+                OnPropertyChanged(nameof(ShowMap));
+            }
         }
+
+        RefreshMap();
 
         if (_game is not null)
         {

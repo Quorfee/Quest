@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Quest.App;
 
@@ -18,6 +19,14 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         DataContext = _model;
         CommandBox.KeyDown += OnCommandKey;
+        KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.M && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            {
+                _model.ToggleMap();
+                e.Handled = true;
+            }
+        };
         _model.Story.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(() => StoryScroller.ScrollToEnd(), DispatcherPriority.Background);
         Opened += (_, _) =>
         {
@@ -25,6 +34,14 @@ public sealed partial class MainWindow : Window
             _model.Start(debug: args.Contains("--debug", StringComparer.Ordinal), noMainQuest: args.Contains("--no-quest", StringComparer.Ordinal));
             CommandBox.Focus();
         };
+    }
+
+    private void OnMapScale(object? sender, RoutedEventArgs e) => _model.SwitchMapScale();
+
+    private void OnCloseMap(object? sender, RoutedEventArgs e)
+    {
+        _model.ShowMap = false;
+        CommandBox.Focus();
     }
 
     private void OnCommandKey(object? sender, KeyEventArgs e)

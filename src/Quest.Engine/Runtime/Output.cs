@@ -26,9 +26,16 @@ public enum OutputKind
 
     /// <summary>Score and progress.</summary>
     Score,
+
+    /// <summary>A map: the text says it in words, and <see cref="OutputBlock.Map"/> carries it for drawing.</summary>
+    Map,
 }
 
-public sealed record OutputBlock(OutputKind Kind, string Text);
+public sealed record OutputBlock(OutputKind Kind, string Text)
+{
+    /// <summary>For a <see cref="OutputKind.Map"/> block, the map to draw.</summary>
+    public Mapping.GameMap? Map { get; init; }
+}
 
 /// <summary>Everything one turn produced, in order.</summary>
 public sealed class GameOutput
@@ -54,6 +61,9 @@ public sealed class GameOutput
     }
 
     public void Say(string text) => Add(OutputKind.Message, text);
+
+    /// <summary>Adds a map, said in words for front ends that don't draw it.</summary>
+    public void Map(Mapping.GameMap map) => _blocks.Add(new OutputBlock(OutputKind.Map, Mapping.MapText.Describe(map)) { Map = map });
 
     public void Error(string text) => Add(OutputKind.Error, text);
 

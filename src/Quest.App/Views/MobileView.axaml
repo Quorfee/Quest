@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:Quest.App"
+             xmlns:views="clr-namespace:Quest.App.Views"
              xmlns:engine="clr-namespace:Quest.Engine.Runtime;assembly=Quest.Engine"
              x:Class="Quest.App.Views.MobileView"
              x:DataType="app:GameViewModel"
@@ -72,24 +73,35 @@
   <Grid x:Name="Root" RowDefinitions="Auto,*,Auto,Auto">
     <!-- Status, with the text size controls at hand. -->
     <Border Grid.Row="0" Background="#1F2A33" Padding="12,4">
-      <Grid ColumnDefinitions="*,Auto,Auto">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
         <TextBlock Text="{Binding Status}" FontSize="13" Foreground="#D0D8DE" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <Button Grid.Column="1" Classes="tool" Content="A−" Click="OnSmaller" AutomationProperties.Name="Smaller text" />
-        <Button Grid.Column="2" Classes="tool" Content="A+" Click="OnBigger" AutomationProperties.Name="Larger text" />
+        <ToggleButton Grid.Column="1" Classes="tool" Content="Map" IsChecked="{Binding ShowMap}" AutomationProperties.Name="Show map" />
+        <Button Grid.Column="2" Classes="tool" Content="A−" Click="OnSmaller" AutomationProperties.Name="Smaller text" />
+        <Button Grid.Column="3" Classes="tool" Content="A+" Click="OnBigger" AutomationProperties.Name="Larger text" />
       </Grid>
     </Border>
 
-    <ScrollViewer Grid.Row="1" x:Name="StoryScroller" Padding="16,12">
-      <ItemsControl ItemsSource="{Binding Story}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="app:StoryBlock">
-            <SelectableTextBlock Text="{Binding Text}" Classes="story" app:KindClass.Kind="{Binding Kind}"
-                                 FontSize="{Binding $parent[UserControl].((app:GameViewModel)DataContext).TextSize}"
-                                 LineHeight="{Binding $parent[UserControl].((app:GameViewModel)DataContext).LineHeight}" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </ScrollViewer>
+    <!-- The map, when open, takes the top of the story's room; the story keeps the rest. -->
+    <Grid Grid.Row="1" RowDefinitions="Auto,*">
+      <Border Grid.Row="0" Height="300" IsVisible="{Binding ShowMap}" BorderBrush="#24313A" BorderThickness="0,0,0,1">
+        <Grid>
+          <views:MapView Map="{Binding Map}" />
+          <Button Classes="tool" Content="Here / Island" Click="OnMapScale" IsVisible="{Binding HasIsland}"
+                  HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6" AutomationProperties.Name="Switch between the local map and the island" />
+        </Grid>
+      </Border>
+      <ScrollViewer Grid.Row="1" x:Name="StoryScroller" Padding="16,12">
+        <ItemsControl ItemsSource="{Binding Story}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="app:StoryBlock">
+              <SelectableTextBlock Text="{Binding Text}" Classes="story" app:KindClass.Kind="{Binding Kind}"
+                                   FontSize="{Binding $parent[UserControl].((app:GameViewModel)DataContext).TextSize}"
+                                   LineHeight="{Binding $parent[UserControl].((app:GameViewModel)DataContext).LineHeight}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
 
     <!-- Chips build commands without typing. A thing opens its verbs; a person also gets topic tiles. -->
     <Border Grid.Row="2" Background="#171E23" Padding="10,8,4,2">

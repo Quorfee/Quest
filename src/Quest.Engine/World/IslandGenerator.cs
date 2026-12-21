@@ -51,6 +51,9 @@ public sealed class IslandGenerator : IWorldLayout
 
     public IslandPlan Plan { get; }
 
+    /// <summary>Blocks along each side of a plan cell.</summary>
+    public int CellSize => _cell;
+
     public BlockBounds Bounds { get; }
 
     /// <summary>The named settlements and set pieces, as areas the place graph can name.</summary>

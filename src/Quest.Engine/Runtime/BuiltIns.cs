@@ -18,6 +18,7 @@ public static class BuiltIns
         new PeopleVerbs(),
         new MarketVerbs(),
         new StandingVerbs(),
+        new MapVerbs(),
         new SkillVerbs(),
         new EquipmentVerbs(),
         new CombatVerbs(),
