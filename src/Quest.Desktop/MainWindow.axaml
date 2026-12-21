@@ -53,6 +53,8 @@
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
           <ToggleButton Content="Pictures" IsChecked="{Binding ShowPictures}" ToolTip.Tip="Show a picture of each place"
                         AutomationProperties.Name="Show pictures" />
+          <ToggleButton Content="3D" IsChecked="{Binding Show3D}" ToolTip.Tip="See the world in 3D (drag to look around)"
+                        AutomationProperties.Name="Show the 3D view" />
           <ToggleButton Content="Map" IsChecked="{Binding ShowMap}" ToolTip.Tip="Show the map (Ctrl+M)"
                       AutomationProperties.Name="Show map" />
         </StackPanel>
@@ -81,9 +83,19 @@
     </Border>
 
     <!-- The picture of where you are, above the story, like the illustrated adventures of old. -->
-    <Border DockPanel.Dock="Top" Height="250" Background="Black" IsVisible="{Binding HasPicture}">
+    <Border DockPanel.Dock="Top" Height="250" Background="Black" IsVisible="{Binding ShowScene}">
       <views:SceneView Scene="{Binding Picture}" AutomationProperties.Name="Picture of this place" />
     </Border>
+
+    <!-- The 3D view of the same blocks, in the picture's place. Drag to look around. -->
+    <Grid DockPanel.Dock="Top" Height="320" IsVisible="{Binding Show3D}">
+      <views:WorldView Game="{Binding Game}" Yaw="{Binding Facing}" Turn="{Binding Turn}"
+                       AutomationProperties.Name="3D view of where you are" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8" Spacing="6">
+        <Button Content="◀" Click="OnTurnLeft" AutomationProperties.Name="Turn the view left" />
+        <Button Content="▶" Click="OnTurnRight" AutomationProperties.Name="Turn the view right" />
+      </StackPanel>
+    </Grid>
 
     <ScrollViewer x:Name="StoryScroller" Padding="28,16">
       <ItemsControl ItemsSource="{Binding Story}" MaxWidth="760" HorizontalAlignment="Left">

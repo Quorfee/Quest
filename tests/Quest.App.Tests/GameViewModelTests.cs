@@ -195,4 +195,23 @@ public sealed class GameViewModelTests : IDisposable
 
         Assert.False(Start().ShowPictures);
     }
+
+    [Fact]
+    public void The_3D_view_takes_the_pictures_place_and_faces_the_way_you_went()
+    {
+        var model = Start();
+        Assert.True(model.ShowScene);
+
+        model.Show3D = true;
+        Assert.False(model.ShowScene);
+        var turn = model.Turn;
+        model.Input = "e";
+        model.Submit();
+
+        Assert.InRange(model.Facing, Math.PI / 4, Math.PI * 3 / 4);
+        Assert.True(model.Turn > turn);
+        var facing = model.Facing;
+        model.TurnView(-2);
+        Assert.Equal(facing - (Math.PI / 2), model.Facing, 6);
+    }
 }

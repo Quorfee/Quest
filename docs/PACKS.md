@@ -269,6 +269,16 @@ The path is looked for in the story's pack first, then the packs it depends on, 
 outside a pack. A 2:1 picture fits best. The desktop and phone apps show it; the command line keeps
 to the painted picture, which it draws in coloured half-blocks.
 
+## Block colours and the 3D view
+
+The apps' optional 3D view draws the blocks themselves, coloured by each material's `colour:`
+(`"#rrggbb"`; grey if left out). A pack that adds a material should give it one.
+
+```yaml
+materials:
+  - { id: slate, colour: "#4a525a", name: slate, hardness: 6, tool: pick, yields: stone }
+```
+
 ## Islands
 
 An `islands:` entry describes a generated island (plan decision 11). A story chooses one with the

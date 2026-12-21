@@ -39,6 +39,9 @@ public sealed class GameViewModel : INotifyPropertyChanged
     private MapScale _mapScale;
     private Scene? _picture;
     private bool _showPictures = true;
+    private bool _show3D;
+    private double _facing;
+    private int _turn;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -108,6 +111,7 @@ public sealed class GameViewModel : INotifyPropertyChanged
         {
             Set(ref _picture, value);
             OnPropertyChanged(nameof(HasPicture));
+            OnPropertyChanged(nameof(ShowScene));
         }
     }
 
@@ -129,6 +133,37 @@ public sealed class GameViewModel : INotifyPropertyChanged
             SaveSettings();
         }
     }
+
+    /// <summary>The optional 3D view of the block world, in place of the picture while it is on.</summary>
+    public bool Show3D
+    {
+        get => _show3D;
+        set
+        {
+            Set(ref _show3D, value);
+            OnPropertyChanged(nameof(ShowScene));
+        }
+    }
+
+    /// <summary>The picture shows when pictures are on, there is one, and the 3D view is off.</summary>
+    public bool ShowScene => HasPicture && !Show3D;
+
+    /// <summary>Where the 3D view faces, radians clockwise from north: the way the player last went.</summary>
+    public double Facing
+    {
+        get => _facing;
+        set => Set(ref _facing, value);
+    }
+
+    /// <summary>Goes up each turn so the 3D view redraws.</summary>
+    public int Turn
+    {
+        get => _turn;
+        private set => Set(ref _turn, value);
+    }
+
+    /// <summary>Turns the 3D view by an eighth of a circle: -1 left, +1 right.</summary>
+    public void TurnView(int eighths) => Facing += eighths * Math.PI / 4;
 
     /// <summary>The map as it stands, kept up to date while it is showing.</summary>
     public GameMap? Map
@@ -216,6 +251,7 @@ public sealed class GameViewModel : INotifyPropertyChanged
         }
 
         _game.DebugMode = debug;
+        OnPropertyChanged(nameof(Game));
         _game.Pictures.Enabled = _showPictures;
         Title = _game.Title;
         OnPropertyChanged(nameof(Title));
@@ -341,7 +377,14 @@ public sealed class GameViewModel : INotifyPropertyChanged
 
         _recall = _history.Count;
         Show($"> {line}", "Command");
+        var before = _game.Player.Position;
         var result = _game.Submit(line);
+        if (before is { } a && _game.Player.Position is { } b && (a.X != b.X || a.Y != b.Y))
+        {
+            Facing = Math.Atan2(b.X - a.X, b.Y - a.Y);
+        }
+
+        Turn++;
         Show(result);
         _quit |= result.Quit;
         return !result.Quit;
