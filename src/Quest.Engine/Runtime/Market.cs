@@ -136,6 +136,7 @@ public sealed class Market(GameSession game)
         factor *= regard >= 30 ? 0.9 : regard <= -20 ? 1.25 : 1;
         factor *= 1 - Math.Min(0.15, Math.Max(0, trade) * 0.01);
         factor *= 1 - Math.Min(0.2, skill * 0.01);
+        factor *= 1 - Math.Min(0.3, game.Perks.Bonus(customer.Id, "trade-price"));
         return factor;
     }
 

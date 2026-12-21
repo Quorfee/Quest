@@ -62,6 +62,8 @@ public sealed class GameSession
     private readonly InputNormaliser _normaliser;
     private readonly CommandParser _parser;
     private readonly Queue<string> _recent = new();
+    private readonly List<SkillImproved> _progress = [];
+    private int _earnedSeen;
     private PendingQuestion? _pending;
     private IReadOnlyList<TalkOption>? _menu;
     private string? _lastLine;
@@ -105,6 +107,7 @@ public sealed class GameSession
         Ledger = new Ledger.Ledger(World, new StatCatalogue(content.Stats.Values));
         Stats = new StatService(World, Ledger.Stats, Handlers);
         Skills = new SkillService(Ledger, Stats, content.Skills);
+        Perks = new PerkService(Ledger, Skills, Stats);
         Areas = [.. content.Places.Values.Where(p => p.Bounds is not null).Select(ToArea), .. Layout.Areas];
         Places = new PlaceGraph(Blocks, Areas, Layout.Streamed ? WindowAround(Layout.Start) : null);
         Recogniser = new FeatureRecogniser(Blocks);
@@ -145,6 +148,7 @@ public sealed class GameSession
         Lexicon.Learn(content.Faiths.Values.SelectMany(f => f.Nouns.Concat(f.Name.Split(' ')).Append(f.Follower)));
 
         Player = SetUp();
+        Events.Subscribe<SkillImproved>(Improved);
         Rename();
         foreach (var place in Places.Places)
         {
@@ -228,6 +232,9 @@ public sealed class GameSession
     public StatService Stats { get; }
 
     public SkillService Skills { get; }
+
+    /// <summary>Perks along the skill trees: chosen by the player, earned by everyone else.</summary>
+    public PerkService Perks { get; }
 
     public IReadOnlyList<AreaDefinition> Areas { get; }
 
@@ -764,6 +771,7 @@ public sealed class GameSession
         Settle();
         if (context.Failed)
         {
+            FlushProgress(output);
             return;
         }
 
@@ -788,6 +796,43 @@ public sealed class GameSession
 
         Describer.ReportChanges(before, Player, output, alreadyDescribed: false);
         MarkVisited();
+        FlushProgress(output);
+    }
+
+    /// <summary>Notes a skill the player has improved, to tell them once the action is told.</summary>
+    private void Improved(SkillImproved e)
+    {
+        if (e.Entity == Player.Id)
+        {
+            _progress.Add(e);
+        }
+    }
+
+    /// <summary>Tells the player which skills improved this turn, and when a perk is theirs to choose.</summary>
+    private void FlushProgress(GameOutput output)
+    {
+        if (_progress.Count == 0)
+        {
+            return;
+        }
+
+        var unspent = Perks.Unspent(Player.Id);
+        var earned = Perks.Earned(Player.Id);
+        foreach (var improved in _progress.GroupBy(p => p.Skill).Select(g => g.Last()))
+        {
+            var name = Content.Skills.GetValueOrDefault(improved.Skill)?.Name ?? improved.Skill.Name;
+            output.Notice($"[Your {name} has improved to {improved.Level.ToString(CultureInfo.InvariantCulture)}.]");
+        }
+
+        if (unspent > 0 && earned > _earnedSeen)
+        {
+            output.Notice(unspent == 1
+                ? "[You have earned a perk. Type PERKS to choose one.]"
+                : $"[You have {unspent.ToString(CultureInfo.InvariantCulture)} perks to choose. Type PERKS.]");
+        }
+
+        _earnedSeen = earned;
+        _progress.Clear();
     }
 
     private bool TryAnswer(PendingQuestion pending, string line, GameOutput output)

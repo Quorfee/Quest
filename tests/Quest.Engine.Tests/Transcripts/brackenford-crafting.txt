@@ -63,6 +63,8 @@ You gather three sticks.
 
 Grey cloud creeps across the sky.
 
+[Your woodcraft has improved to 1.]
+
 > go to the fields
 You make your way by Brackenford and the bridge to the south fields, about 34 minutes on foot.
 
@@ -84,6 +86,8 @@ You make a torch.
 
 > make planks
 You make four planks.
+
+[Your crafting has improved to 1.]
 
 > inventory
 You are carrying a hand axe, four logs, two sticks, some straw, a torch and four planks.

@@ -1,16 +1,172 @@
 # Skills grow by use. Their governing stats set how fast they are learned and how far they can go.
+# Each belongs to a tree (how SKILLS groups them) and may have perks: every five levels in any skill
+# earns the player a perk to choose from those their levels have opened. Perk 'stats' change for good;
+# 'bonuses' are named numbers the engine's systems read (see docs/PACKS.md for the list).
 skills:
-  - { id: digging, name: digging, governing-stats: [strength, stamina], xp-per-use: 2 }
-  - { id: building, name: building, governing-stats: [strength, intelligence], xp-per-use: 2 }
-  - { id: crafting, name: crafting, governing-stats: [dexterity, resourcefulness], xp-per-use: 3 }
-  - { id: melee, name: close combat, governing-stats: [strength, dexterity], xp-per-use: 2 }
-  - { id: evasion, name: evasion, governing-stats: [agility, dexterity], xp-per-use: 2 }
-  - { id: woodcraft, name: woodcraft, governing-stats: [stamina, wisdom], xp-per-use: 2 }
-  - { id: persuasion, name: persuasion, governing-stats: [wisdom, compassion], xp-per-use: 1 }
-  - { id: smithing, name: smithing, governing-stats: [strength, dexterity], xp-per-use: 2 }
-  - { id: farming, name: farming, governing-stats: [stamina, wisdom], xp-per-use: 2 }
-  - { id: fishing, name: fishing, governing-stats: [dexterity, peace], xp-per-use: 2 }
-  - { id: cooking, name: cooking, governing-stats: [resourcefulness, dexterity], xp-per-use: 2 }
-  - { id: trading, name: trading, governing-stats: [intelligence, wisdom], xp-per-use: 1 }
-  - { id: herding, name: herding, governing-stats: [stamina, compassion], xp-per-use: 2 }
-  - { id: lore, name: lore, governing-stats: [intelligence, wisdom], xp-per-use: 1 }
+  # Warrior
+  - id: melee
+    name: close combat
+    tree: warrior
+    governing-stats: [strength, dexterity]
+    xp-per-use: 2
+    description: Fighting hand to hand, with or without a weapon.
+    perks:
+      - { id: brawler, name: brawler, level: 5, description: Your fists and feet hit harder., bonuses: { unarmed-damage: 2 } }
+      - { id: sure-strike, name: sure strike, level: 10, description: Your blows land more often., bonuses: { melee-hit: 1 } }
+      - { id: heavy-blows, name: heavy blows, level: 20, requires: [sure-strike], needs: { strength: 12 }, description: Your weapon blows hit a quarter harder., bonuses: { melee-damage: 0.25 } }
+  - id: evasion
+    name: evasion
+    tree: warrior
+    governing-stats: [agility, dexterity]
+    xp-per-use: 2
+    description: Not being where the blow lands.
+    perks:
+      - { id: light-feet, name: light feet, level: 5, description: Blows find you less often., bonuses: { evasion: 1 } }
+      - { id: riposte, name: riposte, level: 15, requires: [light-feet], description: A parried blow leaves an opening you can use., bonuses: { parry: 1, riposte: 1 } }
+  - id: armour
+    name: armour
+    tree: warrior
+    governing-stats: [stamina, resilience]
+    xp-per-use: 1
+    description: Wearing armour well, so it turns blows and doesn't tire you.
+    perks:
+      - { id: toughened, name: toughened, level: 5, description: Your armour turns a tenth more of each blow., bonuses: { armour: 0.1 } }
+      - { id: iron-skin, name: iron skin, level: 20, requires: [toughened], description: Your body itself hardens to hard knocks., stats: { resilience: 2 } }
+  - id: archery
+    name: archery
+    tree: warrior
+    governing-stats: [dexterity, focus]
+    xp-per-use: 2
+    description: Bows, slings and anything thrown.
+    perks:
+      - { id: steady-aim, name: steady aim, level: 5, description: Your shots land more often., bonuses: { ranged-hit: 1 } }
+      - { id: eagle-eye, name: eagle eye, level: 15, requires: [steady-aim], description: Your shots hit a quarter harder., bonuses: { ranged-damage: 0.25 } }
+
+  # Thief
+  - id: sneaking
+    name: sneaking
+    tree: thief
+    governing-stats: [agility, focus]
+    xp-per-use: 2
+    description: Moving unseen and unheard.
+    perks:
+      - { id: soft-step, name: soft step, level: 5, description: You move more quietly., bonuses: { sneak: 2 } }
+      - { id: shadow, name: shadow, level: 15, requires: [soft-step], description: In darkness you are all but invisible., bonuses: { sneak-dark: 3 } }
+      - { id: backstab, name: backstab, level: 20, requires: [soft-step], description: A blow from hiding does triple harm., bonuses: { sneak-attack: 1 } }
+  - id: lockpicking
+    name: lockpicking
+    tree: thief
+    governing-stats: [dexterity, intelligence]
+    xp-per-use: 3
+    description: Opening locks without their keys.
+    perks:
+      - { id: deft-fingers, name: deft fingers, level: 5, description: Locks give way to you more readily., bonuses: { lockpick: 2 } }
+      - { id: light-touch, name: light touch, level: 15, requires: [deft-fingers], description: Your picks rarely snap., bonuses: { pick-care: 0.5 } }
+  - id: pickpocket
+    name: pickpocketing
+    tree: thief
+    governing-stats: [dexterity, agility]
+    xp-per-use: 3
+    description: Lifting things from people without their noticing.
+    perks:
+      - { id: nimble-hands, name: nimble hands, level: 5, description: Your hands go unnoticed more often., bonuses: { pickpocket: 2 } }
+  - id: awareness
+    name: awareness
+    tree: thief
+    governing-stats: [wisdom, intelligence]
+    xp-per-use: 1
+    description: Noticing what others would rather you didn't.
+    perks:
+      - { id: keen-ears, name: keen ears, level: 5, description: You notice those creeping about., bonuses: { perception: 2 } }
+
+  # Mage
+  - id: spellcraft
+    name: spellcraft
+    tree: mage
+    governing-stats: [focus, power]
+    xp-per-use: 2
+    description: Speaking the words that bend the world, and bearing the price.
+    perks:
+      - { id: frugal-caster, name: frugal caster, level: 5, description: Your spells cost less Focus., bonuses: { spell-cost: -0.15 } }
+      - { id: wide-weave, name: wide weave, level: 15, requires: [frugal-caster], description: You draw a spell's reaction from further away., bonuses: { spell-reach: 1 } }
+      - { id: deep-well, name: deep well, level: 25, requires: [frugal-caster], description: Your Focus runs deeper., stats: { focus: 2 } }
+  - id: herbalism
+    name: herbalism
+    tree: mage
+    governing-stats: [wisdom, intelligence]
+    xp-per-use: 2
+    description: Knowing plants, and making remedies and poisons of them.
+    perks:
+      - { id: green-thumb, name: green thumb, level: 5, description: You find more of every plant you gather., bonuses: { herb-yield: 1 } }
+      - { id: naturalist, name: naturalist, level: 10, description: Each tasting or reading tells you more., bonuses: { insight: 1 } }
+  - id: lore
+    name: lore
+    tree: mage
+    governing-stats: [intelligence, wisdom]
+    xp-per-use: 1
+    description: Books, histories and old knowledge.
+    perks:
+      - { id: well-read, name: well read, level: 5, description: Books and scrolls tell you more., bonuses: { insight: 1 } }
+
+  # Crafter
+  - id: crafting
+    name: crafting
+    tree: crafter
+    governing-stats: [dexterity, resourcefulness]
+    xp-per-use: 3
+    description: Making things by hand.
+    perks:
+      - { id: handy, name: handy, level: 5, description: What you make comes out a little better., bonuses: { craft-quality: 0.1 } }
+  - id: smithing
+    name: smithing
+    tree: crafter
+    governing-stats: [strength, dexterity]
+    xp-per-use: 2
+    description: Working metal, and mending tools, weapons and armour.
+    perks:
+      - { id: journeyman, name: journeyman, level: 10, description: Your repairs restore a quarter more., bonuses: { repair: 0.25 } }
+      - { id: armourer, name: armourer, level: 20, requires: [journeyman], description: The metal things you make come out better., bonuses: { craft-quality: 0.15 } }
+  - id: enchanting
+    name: enchanting
+    tree: crafter
+    governing-stats: [focus, intelligence]
+    xp-per-use: 2
+    description: Binding a lasting strengthening into a made thing.
+    perks:
+      - { id: steady-binding, name: steady binding, level: 10, description: Your enchantments come out a third stronger., bonuses: { enchant-power: 0.33 } }
+  - { id: digging, name: digging, tree: crafter, governing-stats: [strength, stamina], xp-per-use: 2, perks: [{ id: stout-arms, name: stout arms, level: 5, description: Hard digging has made you stronger., stats: { strength: 1 } }] }
+  - { id: building, name: building, tree: crafter, governing-stats: [strength, intelligence], xp-per-use: 2 }
+  - { id: cooking, name: cooking, tree: crafter, governing-stats: [resourcefulness, dexterity], xp-per-use: 2 }
+
+  # Wilds
+  - id: woodcraft
+    name: woodcraft
+    tree: wilds
+    governing-stats: [stamina, wisdom]
+    xp-per-use: 2
+    description: "Living off the land: gathering, felling, tracking."
+    perks:
+      - { id: forager, name: forager, level: 5, description: You find an extra handful whenever you gather., bonuses: { gather-yield: 1 } }
+      - { id: tracker, name: tracker, level: 10, description: You read the signs creatures leave., bonuses: { track: 1 } }
+  - { id: farming, name: farming, tree: wilds, governing-stats: [stamina, wisdom], xp-per-use: 2 }
+  - { id: fishing, name: fishing, tree: wilds, governing-stats: [dexterity, peace], xp-per-use: 2 }
+  - { id: herding, name: herding, tree: wilds, governing-stats: [stamina, compassion], xp-per-use: 2 }
+
+  # Social
+  - id: persuasion
+    name: persuasion
+    tree: social
+    governing-stats: [wisdom, compassion]
+    xp-per-use: 1
+    description: Bringing people round to your way of thinking.
+    perks:
+      - { id: silver-tongue, name: silver tongue, level: 5, description: People warm to you more readily., bonuses: { persuade: 2 } }
+  - id: trading
+    name: trading
+    tree: social
+    governing-stats: [intelligence, wisdom]
+    xp-per-use: 1
+    description: Buying low and selling high.
+    perks:
+      - { id: haggler, name: haggler, level: 5, description: Prices tip a little further your way., bonuses: { trade-price: 0.05 } }
+      - { id: merchant, name: merchant, level: 15, requires: [haggler], description: Prices tip further still., bonuses: { trade-price: 0.05 } }

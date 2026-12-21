@@ -18,6 +18,44 @@ public sealed record SkillDefinition : Content.IDefinition
     public IReadOnlyList<Id> GoverningStats { get; init; } = [];
 
     public double XpPerUse { get; init; } = 1.0;
+
+    /// <summary>The tree it belongs to (warrior, thief, mage...), which groups skills when they are listed.</summary>
+    public string Tree { get; init; } = "general";
+
+    /// <summary>What a short description says the skill is for.</summary>
+    public string Description { get; init; } = string.Empty;
+
+    /// <summary>Perks along the skill's tree, each opened by a level in it.</summary>
+    public IReadOnlyList<PerkDefinition> Perks { get; init; } = [];
+}
+
+/// <summary>
+/// A perk: a lasting edge opened by reaching a level in a skill (and any perks before it in the tree).
+/// Stats are permanent ledger modifiers; bonuses are named numbers the engine's systems ask for, such as
+/// <c>melee-hit</c> or <c>sneak</c>.
+/// </summary>
+public sealed record PerkDefinition
+{
+    public required Id Id { get; init; }
+
+    public required string Name { get; init; }
+
+    /// <summary>The level in its skill that opens it.</summary>
+    public int Level { get; init; } = 5;
+
+    /// <summary>Perks that must be held first.</summary>
+    public IReadOnlyList<Id> Requires { get; init; } = [];
+
+    /// <summary>Lowest attribute values needed, by stat.</summary>
+    public IReadOnlyDictionary<string, double> Needs { get; init; } = new Dictionary<string, double>();
+
+    public string Description { get; init; } = string.Empty;
+
+    /// <summary>Stats changed for good when the perk is taken.</summary>
+    public IReadOnlyDictionary<string, double> Stats { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>Named bonuses the engine's systems read.</summary>
+    public IReadOnlyDictionary<string, double> Bonuses { get; init; } = new Dictionary<string, double>();
 }
 
 /// <summary>Raised when practice takes a skill to a new level.</summary>
