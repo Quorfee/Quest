@@ -76,7 +76,7 @@ Further off you can see the west road to the north-west and the bridge to the no
 
 Exits: north and north-east to Brackenford and east, south-east, south, south-west, west and north-west to open country.
 
-A fox is here, trotting along a hedge line.
+You can see a fox earth here. A fox is here, trotting along a hedge line.
 
 > gather straw
 You gather some straw.
@@ -114,7 +114,7 @@ The South Fields
 
 Exits: north and north-east to Brackenford and east, south-east, south, south-west, west and north-west to open country.
 
-You can see four logs here. A fox is here, trotting along a hedge line.
+You can see four logs and a fox earth here. A fox is here, trotting along a hedge line.
 
 > wait
 Time passes.

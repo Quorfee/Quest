@@ -75,7 +75,8 @@ public sealed class Stealth(GameSession game)
 
         var asleep = observer.Flag(PeopleService.Asleep) ? 15 : 0;
         var place = game.PlaceOf(who);
-        var dark = place is not null && game.Light.Ambient(place) == LightLevel.Dark && !game.Items.AllCarried(who).Any(i => i.Flag(Props.Lit));
+        var dark = place is not null && game.Light.Ambient(place) == LightLevel.Dark && !game.Items.AllCarried(who).Any(i => i.Flag(Props.Lit))
+            && game.People.CreatureOf(observer) is not { Undead: true };
         if (!IsSneaking(who) && asleep == 0 && !dark)
         {
             // Someone making no effort to hide, in the light, is simply seen.

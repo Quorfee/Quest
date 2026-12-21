@@ -119,6 +119,37 @@ internal class DiceRollCombat : ICombatHandler
         }
 
         var style = weapon is null ? game.People.CreatureOf(attacker)?.AttackStyle ?? "unarmed" : weaponStyle;
+
+        // Some foes shrug off some blows: bones turn a blade, a wraith barely feels steel. Enchanted weapons bite regardless.
+        if (game.People.CreatureOf(defender) is { Resist.Count: > 0 } resistant)
+        {
+            var share = resistant.Resist.TryGetValue(style, out var r) ? r : resistant.Resist.GetValueOrDefault("all", 1);
+            if (share < 1 && weapon?.Property(Equipment.Enchanted) is not null)
+            {
+                share = 1;
+            }
+
+            damage = Math.Max(share > 0 ? 1 : 0, (int)Math.Round(damage * share));
+            if (player && share < 0.5)
+            {
+                context.Say($"Your blow barely troubles {game.Items.Definite(defender)}.");
+            }
+            else if (player && share > 1)
+            {
+                context.Say($"Your blow tells on {game.Items.Definite(defender)}.");
+            }
+        }
+
+        // Venom burns in a bite; the dead have no blood for it.
+        if (game.People.CreatureOf(attacker) is { Venom: > 0 } venomous && game.People.CreatureOf(defender) is not { Undead: true })
+        {
+            damage += venomous.Venom;
+            if (defender.Kind == EntityKind.Player)
+            {
+                context.Say("Venom burns in the wound.");
+            }
+        }
+
         var (through, broke) = game.Equipment.Absorb(defender, damage, cause, style);
         game.Ledger.Adjust(defender.Id, CoreStats.Health, -through, cause);
         context.Say(Hit(game, attacker, defender, weapon, roll == 20));
@@ -415,9 +446,20 @@ internal static class Morale
             return false;
         }
 
+        if (creature.Undead)
+        {
+            return false;
+        }
+
         if (creature.FleesAt is null && Temper(creature) == "timid")
         {
             return true;
+        }
+
+        // A beast at its own den stands and fights.
+        if (!creature.Den.IsEmpty && game.PlaceOf(being) is { } here && game.Items.ItemsIn(here).Any(i => i.Template == creature.Den))
+        {
+            return false;
         }
 
         var threshold = creature.FleesAt ?? Temper(creature) switch

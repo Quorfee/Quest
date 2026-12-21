@@ -185,6 +185,13 @@ public sealed partial class PeopleService
                 continue;
             }
 
+            // Night creatures sleep the day away out of sight, and day creatures the night.
+            var night = Game.Clock.Daylight.DaylightAt(Game.Clock.Now) < 0.2;
+            if ((creature.Active == "night" && !night) || (creature.Active == "day" && night))
+            {
+                continue;
+            }
+
             var (fewest, most) = Range(creature.Group);
             var count = random.Next(fewest, most + 1);
             var near = cells[random.Next(cells.Count)];
@@ -193,6 +200,16 @@ public sealed partial class PeopleService
                 var spawned = SpawnCreature(creature.Id, at, cause);
                 Game.Ledger.SetProperty(spawned.Id, HabitatProp, place.Key, cause);
                 made.Add(spawned);
+            }
+
+            // Where they live, they keep a den: made once, with whatever lies in it.
+            if (!creature.Den.IsEmpty && count > 0 && !Game.Items.ItemsIn(place).Any(i => i.Template == creature.Den))
+            {
+                var den = Game.Items.Spawn(creature.Den, cause, position: near);
+                foreach (var loot in creature.DenLoot)
+                {
+                    Game.Items.Spawn(loot, cause, den.Id);
+                }
             }
         }
 
