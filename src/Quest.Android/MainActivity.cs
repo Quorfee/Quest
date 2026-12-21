@@ -30,6 +30,7 @@ public sealed class MainActivity : AvaloniaMainActivity
     protected override void OnPause()
     {
         App.Model.Suspend();
+        App.Model.PauseAudio();
         base.OnPause();
     }
 
@@ -37,6 +38,7 @@ public sealed class MainActivity : AvaloniaMainActivity
     {
         base.OnResume();
         App.Model.Unsuspend();
+        App.Model.ResumeAudio();
     }
 
     protected override void OnDestroy()

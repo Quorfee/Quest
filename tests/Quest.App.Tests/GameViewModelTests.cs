@@ -214,4 +214,61 @@ public sealed class GameViewModelTests : IDisposable
         model.TurnView(-2);
         Assert.Equal(facing - (Math.PI / 2), model.Facing, 6);
     }
+
+    [Fact]
+    public void Sound_follows_the_story_and_its_settings_are_remembered()
+    {
+        var model = Start();
+        Assert.Contains("wind", model.Mixer.Targets.Keys);
+
+        model.Input = "n";
+        model.Submit();
+        Assert.Contains("fire", model.Mixer.Targets.Keys);
+        Assert.Equal(1, model.Mixer.Playing);
+
+        model.Volume = 0.3;
+        model.EffectsVolume = 0.2;
+        model.SoundOn = false;
+        var again = Start();
+        Assert.False(again.SoundOn);
+        Assert.Equal(0.3, again.Volume, 3);
+        Assert.Equal(0.2, again.EffectsVolume, 3);
+    }
+
+    [Fact]
+    public void The_mixer_fades_between_scenes_and_plays_effects_once()
+    {
+        // Steady sounds, so loudness is exact.
+        var mixer = new Quest.App.Audio.Mixer(_ => Enumerable.Repeat((short)10000, 4410).ToArray()) { Master = 1, Ambience = 1, Effects = 1 };
+        var buffer = new short[Quest.Engine.Sounds.SoundSynth.SampleRate / 10];
+
+        mixer.SetAmbience([new("wind", 0.5)]);
+        mixer.Fill(buffer);
+        Assert.InRange((int)buffer[0], 0, 10);
+        for (var i = 0; i < 10; i++)
+        {
+            mixer.Fill(buffer);
+        }
+
+        Assert.Equal(5000, buffer[^1]);
+
+        mixer.SetAmbience([]);
+        for (var i = 0; i < 20; i++)
+        {
+            mixer.Fill(buffer);
+        }
+
+        Assert.All(buffer, s => Assert.Equal(0, s));
+
+        mixer.Play("coins");
+        Assert.Equal(1, mixer.Playing);
+        mixer.Fill(buffer);
+        Assert.Equal(10000, buffer[0]);
+        mixer.Fill(buffer);
+        Assert.Equal(0, mixer.Playing);
+
+        mixer.Enabled = false;
+        mixer.Play("coins");
+        Assert.Equal(0, mixer.Playing);
+    }
 }

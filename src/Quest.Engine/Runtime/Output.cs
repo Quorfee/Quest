@@ -44,8 +44,12 @@ public sealed record OutputBlock(OutputKind Kind, string Text)
 public sealed class GameOutput
 {
     private readonly List<OutputBlock> _blocks = [];
+    private readonly List<string> _sounds = [];
 
     public IReadOnlyList<OutputBlock> Blocks => _blocks;
+
+    /// <summary>Sound effects for front ends that play them, in order: "door", "steps", "coins".</summary>
+    public IReadOnlyList<string> Sounds => _sounds;
 
     /// <summary>The player asked to stop.</summary>
     public bool Quit { get; internal set; }
@@ -64,6 +68,8 @@ public sealed class GameOutput
     }
 
     public void Say(string text) => Add(OutputKind.Message, text);
+
+    public void Sound(string id) => _sounds.Add(id);
 
     /// <summary>Adds a place's heading with its picture, for front ends that show pictures.</summary>
     public void Heading(string text, Pictures.Scene? scene) => _blocks.Add(new OutputBlock(OutputKind.Heading, text.Trim()) { Scene = scene });

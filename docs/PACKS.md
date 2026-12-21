@@ -269,6 +269,26 @@ The path is looked for in the story's pack first, then the packs it depends on, 
 outside a pack. A 2:1 picture fits best. The desktop and phone apps show it; the command line keeps
 to the painted picture, which it draws in coloured half-blocks.
 
+## Sounds
+
+The apps play the sounds of where you are and what you do. Ambience is worked out from the same
+scene as the picture: `wind`, `rain`, `storm` (with thunder now and then), `river`, `sea`, `birds`
+(by day, not in rain), `night` (insects), `fire` (a hearth), `crowd` (people about, or an inn) and
+`drips` (caves). Effects come from verbs: give a verb `sound:` and it plays when the verb succeeds.
+
+```yaml
+verbs:
+  - { id: ring, sound: chime, words: [ring], takes: required }
+```
+
+The base pack's effects are `steps`, `hooves`, `pickup`, `door`, `lock`, `eat`, `drink`, `fire`,
+`dig`, `craft`, `chop`, `hit`, `parry`, `spell`, `coins`, `chime` (also played when the score goes up),
+`sleep` and `thunder`.
+
+Every one of them is made by the game itself, so nothing needs recording. A pack can replace any
+sound, or add one for its own verbs, by putting `sounds/<name>.wav` in the pack (uncompressed 8- or
+16-bit WAV, any rate, mono or stereo). Ambient sounds loop, so record them to loop cleanly.
+
 ## Block colours and the 3D view
 
 The apps' optional 3D view draws the blocks themselves, coloured by each material's `colour:`

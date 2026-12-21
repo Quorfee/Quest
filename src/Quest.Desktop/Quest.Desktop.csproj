@@ -4,12 +4,16 @@
     <RootNamespace>Quest.Desktop</RootNamespace>
     <AssemblyName>Quest</AssemblyName>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <!-- OpenAL hands out native device and context pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Silk.NET.OpenAL" />
+    <PackageReference Include="Silk.NET.OpenAL.Soft.Native" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Quest.App\Quest.App.csproj" />

@@ -6,66 +6,66 @@ verbs:
   - { id: look, words: [look, l, look around], takes: none, quick: true }
   - { id: examine, words: [examine, x, inspect, look at, check, search], takes: required, usage: "examine the lamp", for: [any] }
   - { id: inventory, words: [inventory, i, inv], takes: none, quick: true }
-  - { id: go, words: [go, walk, run, head, travel, climb, move], takes: direction, usage: "go north (or n, s, e, w, u, d)" }
-  - { id: enter, words: [enter, go into, go in], takes: optional }
-  - { id: leave, words: [leave, exit, go out, out], takes: optional }
-  - { id: continue, words: [continue, carry on, press on, resume, keep going, go on], takes: none, usage: "continue (an interrupted journey)", quick: true }
-  - { id: ride, words: [ride, catch, board, book passage on, travel by], takes: optional, usage: "ride the cart to Penford" }
+  - { id: go, sound: steps, words: [go, walk, run, head, travel, climb, move], takes: direction, usage: "go north (or n, s, e, w, u, d)" }
+  - { id: enter, sound: steps, words: [enter, go into, go in], takes: optional }
+  - { id: leave, sound: steps, words: [leave, exit, go out, out], takes: optional }
+  - { id: continue, sound: steps, words: [continue, carry on, press on, resume, keep going, go on], takes: none, usage: "continue (an interrupted journey)", quick: true }
+  - { id: ride, sound: hooves, words: [ride, catch, board, book passage on, travel by], takes: optional, usage: "ride the cart to Penford" }
   - { id: fares, words: [fares, timetable, timetables, departures], takes: none, meta: true }
   - { id: name, words: [name, call, christen, dub], takes: topic, usage: "name this place Mossgate" }
   - { id: wait, words: [wait, z, rest], takes: none, quick: true }
-  - { id: sleep, words: [sleep, nap, doze, lie down, go to bed, slumber], takes: none, quick: true }
-  - { id: take, words: [take, get, pick up, grab, collect, lift], takes: required, usage: "take the lamp", for: [takeable] }
-  - { id: drop, words: [drop, put down, discard, leave behind], takes: required, usage: "drop the rope", for: [carried] }
-  - { id: put, words: [put, place, insert, stow, pack], takes: required, usage: "put the key in the chest", for: [carried], with: in, with-for: [container] }
-  - { id: open, words: [open, unlatch], takes: required, for: [shut] }
-  - { id: close, words: [close, shut], takes: required, for: [open] }
-  - { id: lock, words: [lock, bolt, bar], takes: required, usage: "lock the door with the key", for: [lockable, door], with: with, with-for: [key] }
-  - { id: unlock, words: [unlock, unbolt, unbar], takes: required, usage: "unlock the chest with the key", for: [lockable, door], with: with, with-for: [key] }
-  - { id: eat, words: [eat, devour, munch, consume, nibble], takes: required, for: [edible] }
-  - { id: drink, words: [drink, sip, quaff, swig], takes: required, for: [drinkable] }
+  - { id: sleep, sound: sleep, words: [sleep, nap, doze, lie down, go to bed, slumber], takes: none, quick: true }
+  - { id: take, sound: pickup, words: [take, get, pick up, grab, collect, lift], takes: required, usage: "take the lamp", for: [takeable] }
+  - { id: drop, sound: pickup, words: [drop, put down, discard, leave behind], takes: required, usage: "drop the rope", for: [carried] }
+  - { id: put, sound: pickup, words: [put, place, insert, stow, pack], takes: required, usage: "put the key in the chest", for: [carried], with: in, with-for: [container] }
+  - { id: open, sound: door, words: [open, unlatch], takes: required, for: [shut] }
+  - { id: close, sound: door, words: [close, shut], takes: required, for: [open] }
+  - { id: lock, sound: lock, words: [lock, bolt, bar], takes: required, usage: "lock the door with the key", for: [lockable, door], with: with, with-for: [key] }
+  - { id: unlock, sound: lock, words: [unlock, unbolt, unbar], takes: required, usage: "unlock the chest with the key", for: [lockable, door], with: with, with-for: [key] }
+  - { id: eat, sound: eat, words: [eat, devour, munch, consume, nibble], takes: required, for: [edible] }
+  - { id: drink, sound: drink, words: [drink, sip, quaff, swig], takes: required, for: [drinkable] }
   - { id: wear, words: [wear, put on, don], takes: required, for: [wearable] }
   - { id: remove, words: [remove, take off, doff], takes: required, for: [worn] }
   - { id: wield, words: [wield, equip, ready, draw, brandish, take up], takes: required, usage: "wield the sword", for: [weapon] }
   - { id: sheathe, words: [sheathe, sheath, put away, unwield, lower], takes: optional, usage: "sheathe (whatever is in your hand)" }
   - { id: equipment, words: [equipment, gear, kit, armour, armor, worn], takes: none, meta: true }
   - { id: enchant, words: [enchant, imbue, bind], takes: required, usage: "enchant the knife with the garnet", for: [carried], with: with, with-for: [essence] }
-  - { id: light, words: [light, ignite, kindle, switch on], takes: required, usage: "light the lamp", for: [unlit] }
+  - { id: light, sound: fire, words: [light, ignite, kindle, switch on], takes: required, usage: "light the lamp", for: [unlit] }
   - { id: extinguish, words: [extinguish, put out, douse, snuff, blow out], takes: required, for: [lit] }
-  - { id: dig, words: [dig, tunnel, excavate, mine, burrow], takes: direction, usage: "dig north (or dig down)" }
-  - { id: build, words: [build, construct, raise, wall up, brick up], takes: optional, usage: "build a stone wall east" }
-  - { id: repair, words: [repair, mend, fix, sharpen, patch], takes: required, usage: "repair the axe", for: [repairable] }
+  - { id: dig, sound: dig, words: [dig, tunnel, excavate, mine, burrow], takes: direction, usage: "dig north (or dig down)" }
+  - { id: build, sound: dig, words: [build, construct, raise, wall up, brick up], takes: optional, usage: "build a stone wall east" }
+  - { id: repair, sound: craft, words: [repair, mend, fix, sharpen, patch], takes: required, usage: "repair the axe", for: [repairable] }
   - { id: recipes, words: [recipes, crafts, what can i make], takes: none, meta: true }
-  - { id: make, words: [make, craft, fashion, create], takes: required, usage: "make a torch" }
-  - { id: chop, words: [chop, fell, cut down, hew], takes: optional, usage: "chop tree" }
-  - { id: gather, words: [gather, forage, pick], takes: optional, usage: "gather sticks", for: [gatherable] }
-  - { id: hit, words: [hit, attack, strike, stab, impale, whack, smite, slash, punch, kick, kill, fight, thrust, bash, club], takes: required, usage: "hit the wolf with the axe", for: [person, creature], with: with, with-for: [weapon] }
-  - { id: parry, words: [parry, block, guard, fend off], takes: optional, usage: "parry (the next blow, with the hit-parry-avoid rules)", quick: true }
+  - { id: make, sound: craft, words: [make, craft, fashion, create], takes: required, usage: "make a torch" }
+  - { id: chop, sound: chop, words: [chop, fell, cut down, hew], takes: optional, usage: "chop tree" }
+  - { id: gather, sound: pickup, words: [gather, forage, pick], takes: optional, usage: "gather sticks", for: [gatherable] }
+  - { id: hit, sound: hit, words: [hit, attack, strike, stab, impale, whack, smite, slash, punch, kick, kill, fight, thrust, bash, club], takes: required, usage: "hit the wolf with the axe", for: [person, creature], with: with, with-for: [weapon] }
+  - { id: parry, sound: parry, words: [parry, block, guard, fend off], takes: optional, usage: "parry (the next blow, with the hit-parry-avoid rules)", quick: true }
   - { id: avoid, words: [avoid, dodge, duck, sidestep, evade, leap aside], takes: optional, usage: "avoid (the next blow)" }
   - { id: flee, words: [flee, run away, escape, retreat], takes: optional, usage: "flee (from a fight)" }
   - { id: surrender, words: [surrender, yield, give up, beg for mercy], takes: none }
   - { id: spare, words: [spare, show mercy to, show mercy, let live], takes: optional, usage: "spare the bandit (who has yielded)", for: [person] }
-  - { id: sneak, words: [sneak, creep, crouch, tiptoe, skulk, stop sneaking, stand up, stand tall, walk normally], takes: none, quick: true }
-  - { id: picklock, words: [pick the lock on, pick the lock of, pick lock, lockpick, jimmy], takes: required, usage: "pick the lock on the chest", for: [lockable, door] }
+  - { id: sneak, sound: steps, words: [sneak, creep, crouch, tiptoe, skulk, stop sneaking, stand up, stand tall, walk normally], takes: none, quick: true }
+  - { id: picklock, sound: lock, words: [pick the lock on, pick the lock of, pick lock, lockpick, jimmy], takes: required, usage: "pick the lock on the chest", for: [lockable, door] }
   - { id: steal, words: [steal, pickpocket, pinch, filch, nick], takes: required, usage: "steal the key from the miller (or pickpocket the miller)", for: [person] }
   - { id: fine, words: [pay fine, pay the fine, pay my fine, pay bounty, pay the bounty], takes: none, usage: "pay fine (to a guard, when you're wanted)" }
   - { id: jail, words: [submit, go to jail, turn myself in, hand myself in], takes: none }
   - { id: read, words: [read, peruse, leaf through, consult, study], takes: required, usage: "read the herbal", for: [book] }
-  - { id: brew, words: [brew, steep, prepare, distil, decoct], takes: required, usage: "brew the yarrow (by a fire)", for: [herb] }
+  - { id: brew, sound: craft, words: [brew, steep, prepare, distil, decoct], takes: required, usage: "brew the yarrow (by a fire)", for: [herb] }
   - { id: study, words: [study with, study under, be taught by, take lessons from, learn from], takes: required, usage: "study with the herbalist", for: [person] }
   - { id: knowledge, words: [knowledge, lore, what do i know], takes: none, meta: true }
-  - { id: cast, words: [cast, intone, chant, invoke, incant], takes: topic, usage: "cast <words of power> on the wolf (your JOURNAL keeps the words you know)" }
+  - { id: cast, sound: spell, words: [cast, intone, chant, invoke, incant], takes: topic, usage: "cast <words of power> on the wolf (your JOURNAL keeps the words you know)" }
   - { id: ask, words: [ask, question, quiz], takes: required, usage: "ask the miller about the cave" }
   - { id: talk, words: [talk to, talk, speak to, speak with, greet, hello, hail], takes: optional, for: [person] }
   - { id: say, words: [say, tell, shout, whisper, reply], takes: topic, usage: "say how's the harvest? (to whoever you're talking to)" }
   - { id: compliment, words: [compliment, flatter, praise], takes: required, usage: "compliment the innkeeper", for: [person] }
   - { id: insult, words: [insult, mock, taunt, abuse], takes: required, usage: "insult the guard", for: [person] }
   - { id: goodbye, words: [say goodbye to, say farewell to, goodbye, bye, farewell], takes: optional, for: [person] }
-  - { id: buy, words: [buy, purchase], takes: required, usage: "buy the rope (from the merchant, or on credit)" }
-  - { id: sell, words: [sell, flog, trade], takes: required, usage: "sell the knife to the smith", for: [carried], with: to, with-for: [person] }
+  - { id: buy, sound: coins, words: [buy, purchase], takes: required, usage: "buy the rope (from the merchant, or on credit)" }
+  - { id: sell, sound: coins, words: [sell, flog, trade], takes: required, usage: "sell the knife to the smith", for: [carried], with: to, with-for: [person] }
   - { id: wares, words: [wares, list, goods, what's for sale, prices, shop], takes: none, quick: true }
-  - { id: repay, words: [repay, settle up with, settle up, settle, pay back, pay off], takes: optional, usage: "repay the innkeeper", for: [person] }
-  - { id: give, words: [give, offer, hand, pay], takes: required, usage: "give the bread to the miller", for: [carried], with: to, with-for: [person] }
+  - { id: repay, sound: coins, words: [repay, settle up with, settle up, settle, pay back, pay off], takes: optional, usage: "repay the innkeeper", for: [person] }
+  - { id: give, sound: pickup, words: [give, offer, hand, pay], takes: required, usage: "give the bread to the miller", for: [carried], with: to, with-for: [person] }
   - { id: score, words: [score], takes: none, meta: true }
   - { id: map, words: [map, chart, where am i], takes: topic, meta: true, usage: "map (or map island)" }
   - { id: pictures, words: [pictures, picture, graphics, illustrations], takes: topic, meta: true, usage: "pictures on (or pictures off)" }
@@ -74,7 +74,7 @@ verbs:
   - { id: perks, words: [perks, perk, talents], takes: none, meta: true }
   - { id: learn, words: [learn, master, take perk, choose perk, pick perk], takes: topic, usage: "learn soft step (a perk from PERKS)" }
   - { id: reputation, words: [reputation, standing, rep, factions], takes: none, meta: true }
-  - { id: pray, words: [pray, worship, kneel], takes: optional, usage: "pray (at a shrine)" }
+  - { id: pray, sound: chime, words: [pray, worship, kneel], takes: optional, usage: "pray (at a shrine)" }
   - { id: save, words: [save], takes: topic, meta: true, usage: "save (or save my-name)" }
   - { id: restore, words: [restore, load], takes: topic, meta: true, usage: "restore (or restore my-name)" }
   - { id: undo, words: [undo, oops], takes: none, meta: true }

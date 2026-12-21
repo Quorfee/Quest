@@ -812,6 +812,11 @@ public sealed class GameSession
             return;
         }
 
+        if (verb.Sound is { Length: > 0 } sound)
+        {
+            output.Sound(sound);
+        }
+
         // Narrate what the action changed (a new place, light) before the world answers it.
         Describer.ReportChanges(before, Player, output, context.Described);
         MarkVisited();

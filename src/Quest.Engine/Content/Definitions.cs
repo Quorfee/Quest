@@ -146,6 +146,9 @@ public sealed record VerbDefinition : IDefinition
 {
     public required Id Id { get; init; }
 
+    /// <summary>The sound effect a front end plays when it is done ("door", "steps"), if any.</summary>
+    public string? Sound { get; init; }
+
     /// <summary>Words and phrases that mean this verb ("take", "pick up", "grab").</summary>
     public IReadOnlyList<string> Words { get; init; } = [];
 

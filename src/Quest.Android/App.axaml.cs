@@ -41,6 +41,7 @@ public sealed partial class App : Avalonia.Application
         if (Model.Game is null)
         {
             Model.Start(packsFolder: PacksFolder, dataFolder: DataFolder);
+            Model.UseAudio(new AudioTrackOutput());
         }
 
         var view = new MobileView { DataContext = Model };
