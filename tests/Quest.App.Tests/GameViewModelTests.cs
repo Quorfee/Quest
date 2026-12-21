@@ -155,4 +155,25 @@ public sealed class GameViewModelTests : IDisposable
 
         Assert.Equal(GameViewModel.SmallestText, model.TextSize);
     }
+
+    [Fact]
+    public void MAP_opens_the_map_and_it_follows_the_player()
+    {
+        var model = Start();
+        Assert.False(model.ShowMap);
+        Assert.Null(model.Map);
+
+        model.Input = "map";
+        model.Submit();
+
+        Assert.True(model.ShowMap);
+        var first = model.Map!.Local!.Here.Key;
+        Assert.False(model.HasIsland);
+        model.Input = "e";
+        model.Submit();
+        Assert.NotEqual(first, model.Map!.Local!.Here.Key);
+
+        model.ToggleMap();
+        Assert.Null(model.Map);
+    }
 }

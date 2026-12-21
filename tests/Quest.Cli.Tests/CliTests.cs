@@ -83,6 +83,50 @@ public class RendererTests
     }
 }
 
+public class MapRenderingTests
+{
+    private static GameSession NewGame()
+    {
+        var game = new GameSession(Engine.Packs.PackLoader.Load(Engine.Packs.DirectoryPackSource.FindAll(Launcher.FindPacks()!), "brackenford"), 1);
+        game.Begin();
+        return game;
+    }
+
+    [Theory]
+    [InlineData("box", '╔')]
+    [InlineData("ascii", '#')]
+    public void MAP_is_drawn_in_the_chosen_style(string style, char mark)
+    {
+        var output = new StringWriter();
+        var renderer = new Renderer(output, plain: true, () => 100, style);
+
+        renderer.Write(NewGame().Submit("map"));
+
+        Assert.Contains(mark, output.ToString());
+        Assert.DoesNotContain("Ways out:", output.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_text_style_says_the_map_in_words()
+    {
+        var output = new StringWriter();
+        var renderer = new Renderer(output, plain: true, () => 100, "text");
+
+        renderer.Write(NewGame().Submit("map"));
+
+        Assert.Contains("Ways out:", output.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain('╔', output.ToString());
+    }
+
+    [Fact]
+    public void Map_style_is_an_option()
+    {
+        Assert.Equal("ascii", CliOptions.Parse(["--map", "ascii"], out _).Map);
+        Assert.True(CliOptions.Parse(["--map", "fancy"], out var error).Help);
+        Assert.Contains("box, ascii or text", error, StringComparison.Ordinal);
+    }
+}
+
 public class LauncherTests
 {
     [Fact]

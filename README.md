@@ -36,6 +36,11 @@ Broken Oath, and `--story brackenford` the small sample; `--list` shows them all
 colour for screen readers and logs, `--seed` picks another world, and `--script file.txt` plays a
 list of commands. Type HELP in the game for the verbs.
 
+MAP draws the places around you, and MAP ISLAND the island as far as you've explored it. The
+command line draws it in box-drawing characters; `--map ascii` uses plain ASCII and `--map text`
+says it in words (the default with `--plain`). The desktop and phone apps have a Map button
+(Ctrl+M on the desktop) that keeps a drawn map beside the story.
+
 `dotnet run --project src/Quest.Desktop` opens the desktop window. Add `-- --touch` to try the phone
 layout (chips, topic tiles, text size) in a phone-sized window, and resize it to try other screens.
 To build the Android app:

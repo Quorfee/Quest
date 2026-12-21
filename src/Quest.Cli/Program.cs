@@ -102,7 +102,8 @@ catch (ArgumentException e)
 game.DebugMode = options.Debug;
 
 var plain = options.Plain || Console.IsOutputRedirected || Environment.GetEnvironmentVariable("NO_COLOR") is not null;
-var renderer = new Renderer(Console.Out, plain, () => options.Width ?? Launcher.TerminalWidth());
+var mapStyle = options.Map ?? (options.Plain ? "text" : "box");
+var renderer = new Renderer(Console.Out, plain, () => options.Width ?? Launcher.TerminalWidth(), mapStyle);
 renderer.Write(game.Begin());
 
 if (options.Script is { } script)

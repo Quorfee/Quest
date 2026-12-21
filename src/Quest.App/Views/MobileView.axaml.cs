@@ -128,6 +128,8 @@ public sealed partial class MobileView : UserControl
         CommandBox.CaretIndex = Model?.Input.Length ?? 0;
     }
 
+    private void OnMapScale(object? sender, RoutedEventArgs e) => Model?.SwitchMapScale();
+
     private void OnBigger(object? sender, RoutedEventArgs e) => Model?.Bigger();
 
     private void OnSmaller(object? sender, RoutedEventArgs e) => Model?.Smaller();
