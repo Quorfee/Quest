@@ -10,12 +10,15 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A run on main publishes a build, so let it finish; only superseded PR runs are dropped.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
   AVALONIA_TELEMETRY_OPTOUT: "1"
+  # Beta builds are numbered by CI run, so each one installs over the last.
+  BUILD_VERSION: 0.5.${{ github.run_number }}
 
 jobs:
   build-and-test:
@@ -76,12 +79,101 @@ jobs:
       - name: Install the Android workload
         run: dotnet workload install android
 
+      # Android only installs an update signed with the same key as the app already on the phone.
+      # Without the secret (pull requests, forks) the SDK signs with a throwaway debug key.
       - name: Build
-        run: dotnet build src/Quest.Android/Quest.Android.csproj --configuration Release -p:AndroidSdkDirectory="$ANDROID_HOME"
+        env:
+          KEYSTORE_BASE64: ${{ github.event_name == 'push' && secrets.ANDROID_BETA_KEYSTORE || '' }}
+        run: |
+          signing=()
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            keystore="$RUNNER_TEMP/quest-beta.keystore"
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+            # The keystore is the secret; its password only has to match.
+            signing=(-p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$keystore"
+              -p:AndroidSigningKeyAlias=quest-beta
+              -p:AndroidSigningKeyPass=quest-beta -p:AndroidSigningStorePass=quest-beta)
+          else
+            echo "::notice::No ANDROID_BETA_KEYSTORE secret, so this APK has a throwaway signature."
+          fi
+          dotnet build src/Quest.Android/Quest.Android.csproj --configuration Release \
+            -p:AndroidSdkDirectory="$ANDROID_HOME" \
+            -p:ApplicationVersion=${{ github.run_number }} \
+            -p:ApplicationDisplayVersion="$BUILD_VERSION" \
+            "${signing[@]}"
 
       - name: Keep the APK
         uses: actions/upload-artifact@v4
         with:
           name: quest-android
           path: src/Quest.Android/bin/Release/net10.0-android/*-Signed.apk
-          if-no-files-found: warn
+          if-no-files-found: error
+
+  desktop:
+    name: Package desktop (${{ matrix.rid }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [win-x64, linux-x64]
+    steps:
+      - name: Check out
+        shell: bash
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}"
+          git fetch --quiet --depth=1 --no-tags origin "${{ github.ref }}"
+          git checkout --quiet --detach FETCH_HEAD
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # Self-contained, so whoever plays it doesn't need .NET installed.
+      - name: Publish
+        run: >
+          dotnet publish src/Quest.Desktop --configuration Release --runtime ${{ matrix.rid }}
+          --self-contained -p:DebugType=none -p:GenerateDocumentationFile=false
+          -p:Version="$BUILD_VERSION" --output out/Quest
+
+      # The native libraries bring about 100 MB of debug symbols on Windows.
+      - name: Zip
+        run: |
+          find out/Quest -name '*.pdb' -delete
+          cd out && zip --quiet --recurse-paths "../Quest-${{ matrix.rid }}.zip" Quest
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quest-${{ matrix.rid }}
+          path: Quest-${{ matrix.rid }}.zip
+          if-no-files-found: error
+
+  release:
+    # Every merge to main that builds and passes its tests becomes the latest beta to download.
+    name: Publish the beta
+    if: github.event_name == 'push'
+    needs: [build-and-test, android, desktop]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: builds
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir files
+          mv builds/quest-android/*-Signed.apk files/Quest-android.apk
+          mv builds/quest-*/Quest-*.zip files/
+          cat > notes.md <<'NOTES'
+          - **Android**: open `Quest-android.apk` on the phone and allow installs from your browser or file app.
+          - **Windows**: unzip `Quest-win-x64.zip` and run `Quest.exe`.
+          - **Linux**: unzip `Quest-linux-x64.zip` and run `./Quest`.
+          NOTES
+          gh release create "beta-$BUILD_VERSION" files/* --latest \
+            --target "$GITHUB_SHA" --title "Quest beta $BUILD_VERSION" \
+            --notes-file notes.md --generate-notes
