@@ -109,6 +109,37 @@ jobs:
           path: src/Quest.Android/bin/Release/net10.0-android/*-Signed.apk
           if-no-files-found: error
 
+  android-smoke:
+    # Building doesn't show that the app opens, so open it.
+    name: Open the Android app
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        shell: bash
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}"
+          git fetch --quiet --depth=1 --no-tags origin "${{ github.ref }}"
+          git checkout --quiet --detach FETCH_HEAD
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: quest-android
+          path: apk
+
+      - name: Open it on an emulator
+        run: .github/scripts/android-smoke.sh apk/*-Signed.apk smoke
+
+      - name: Keep the screenshot and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-smoke
+          path: smoke
+          if-no-files-found: ignore
+
   desktop:
     name: Package desktop (${{ matrix.rid }})
     runs-on: ubuntu-latest
@@ -152,7 +183,7 @@ jobs:
     # Every merge to main that builds and passes its tests becomes the latest beta to download.
     name: Publish the beta
     if: github.event_name == 'push'
-    needs: [build-and-test, android, desktop]
+    needs: [build-and-test, android, android-smoke, desktop]
     runs-on: ubuntu-latest
     permissions:
       contents: write
