@@ -1,6 +1,22 @@
 # Quest
 Quest (aka VaxVox) is a time-travel experiment in gaming. It asks "what would happen if we mashed voxel, procedurally generated 100% manipulatable engines and AAA open world adventure games... with 1980s text only adventure games"?
 
+## Download the latest beta
+
+Every merge to `main` that passes its tests is published on the
+[latest release](https://github.com/Quorfee/Quest/releases/latest) page:
+
+- [Android](https://github.com/Quorfee/Quest/releases/latest/download/Quest-android.apk): open the
+  APK on your phone and allow the install.
+- [Windows](https://github.com/Quorfee/Quest/releases/latest/download/Quest-win-x64.zip): unzip it
+  and run `Quest.exe`. Windows may warn that it's from an unknown publisher.
+- [Linux](https://github.com/Quorfee/Quest/releases/latest/download/Quest-linux-x64.zip): unzip it
+  and run `./Quest`.
+
+The Android builds update in place when the repository has an `ANDROID_BETA_KEYSTORE` secret: a
+base64 keystore whose alias and passwords are `quest-beta`. Without it each build is signed with a
+new key, and the old one has to be uninstalled first.
+
 ## Building
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
