@@ -86,15 +86,17 @@ jobs:
           KEYSTORE_BASE64: ${{ github.event_name == 'push' && secrets.ANDROID_BETA_KEYSTORE || '' }}
         run: |
           signing=()
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            keystore="$RUNNER_TEMP/quest-beta.keystore"
-            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          keystore="$RUNNER_TEMP/quest-beta.keystore"
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::notice::No ANDROID_BETA_KEYSTORE secret, so this APK has a throwaway signature."
+          elif printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$keystore" 2> /dev/null &&
+            keytool -list -keystore "$keystore" -storepass quest-beta -alias quest-beta > /dev/null 2>&1; then
             # The keystore is the secret; its password only has to match.
             signing=(-p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$keystore"
               -p:AndroidSigningKeyAlias=quest-beta
               -p:AndroidSigningKeyPass=quest-beta -p:AndroidSigningStorePass=quest-beta)
           else
-            echo "::notice::No ANDROID_BETA_KEYSTORE secret, so this APK has a throwaway signature."
+            echo "::warning::ANDROID_BETA_KEYSTORE isn't the keystore's base64 text, so this APK has a throwaway signature."
           fi
           dotnet build src/Quest.Android/Quest.Android.csproj --configuration Release \
             -p:AndroidSdkDirectory="$ANDROID_HOME" \
