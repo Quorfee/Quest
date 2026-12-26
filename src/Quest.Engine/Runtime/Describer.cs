@@ -33,7 +33,7 @@ public sealed class Describer(GameSession game)
             place?.Key,
             light,
             place is null || !canSee ? new Dictionary<Direction, string>() : place.Portals.GroupBy(p => p.Direction).ToDictionary(g => g.Key, g => g.First().To.Key),
-            canSee ? game.VisiblePlaces(actor).Where(p => place?.Portals.All(x => x.To != p) != false).ToDictionary(p => p.Key, p => p.Name) : [],
+            canSee ? game.VisiblePlaces(actor).Where(p => place?.Portals.All(x => x.To != p) != false && !SameTown(place, p)).ToDictionary(p => p.Key, p => p.Name) : [],
             canSee && place is not null ? game.FeaturesOf(place).Where(f => SalientKinds.Contains(f.Kind.Name)).GroupBy(f => f.Key).ToDictionary(g => g.Key, g => g.First().Name) : [],
             game.Weather.Current.Id.ToString(),
             game.Clock.Phase,
@@ -189,9 +189,27 @@ public sealed class Describer(GameSession game)
             PlaceKind.Room => Text.Sentence($"{(place.Cells.Count <= 9 ? "A cramped room" : "A room")}{(walls is null ? string.Empty : $" with {walls}")}") + (roof is null ? string.Empty : $" Overhead is {roof}."),
             PlaceKind.Tunnel => Text.Sentence($"A narrow tunnel{(walls is null ? string.Empty : $", {walls} pressing close on either side")}"),
             PlaceKind.Cave => Text.Sentence($"A cave{(walls is null ? string.Empty : $" of {walls}")}") + (roof is null ? string.Empty : $" Above you is {roof}."),
+            _ when place.TownPart is { } part => Townscape(part),
             _ => "Open country, rough grass and scattered stones under a wide sky.",
         };
     }
+
+    private static readonly string[] Townscapes =
+    [
+        "Houses stand close along a rutted lane, their doors opening straight onto the mud.",
+        "Garden walls and woodpiles line the way, with a footpath squeezed between them.",
+        "The buildings thin out here, and vegetable plots fill the gaps between them.",
+        "Narrow alleys twist off between leaning gables and low thatched eaves.",
+        "A broad, trampled verge runs beside the houses, scored by years of cartwheels.",
+        "Sheds and lean-tos huddle against the backs of the houses.",
+        "Wattle fences mark off yards and pigsties on either side of the track.",
+        "Old stone footings show through the grass where the settlement has been built and rebuilt.",
+    ];
+
+    /// <summary>What a part of a town looks like. Each side of one town gets a different line.</summary>
+    private static string Townscape(TownPart part) => part.Side is { } side
+        ? Townscapes[((int)side + part.Town.Name.Sum(c => c)) % Townscapes.Length]
+        : "The ways through the settlement meet here, the ground worn bare by feet and cartwheels.";
 
     private string Atmosphere(Place place)
     {
@@ -228,27 +246,32 @@ public sealed class Describer(GameSession game)
     {
         var adjacent = place.Portals.Select(p => p.To).ToHashSet();
         // One mention per name: an area split by a river or a building is still one place to the eye.
-        var adjacentNames = adjacent.Select(p => p.Name).Append(place.Name).ToHashSet(StringComparer.Ordinal);
+        var adjacentNames = adjacent.Append(place).SelectMany(p => new[] { p.Name, SeenAs(p) }).ToHashSet(StringComparer.Ordinal);
         var distant = game.VisiblePlaces(actor)
             .Where(p => !adjacent.Contains(p) && !adjacentNames.Contains(p.Name))
             .DistinctBy(p => p.Name)
             .ToList();
+        // The rest of the town you're standing in, and ground nobody has named, go without saying.
+        var worthNaming = distant
+            .Where(p => !SameTown(place, p) && p.Name != PlaceGraph.OpenCountry && !adjacentNames.Contains(SeenAs(p)))
+            .DistinctBy(SeenAs)
+            .ToList();
         var lines = new List<string>();
-        if (full && distant.Count > 0 && actor.Position is { } at)
+        if (full && worthNaming.Count > 0 && actor.Position is { } at)
         {
             // Near things are "further off"; far ones are "in the distance", and from high ground you
             // are told why you can see so much.
-            var near = distant.Where(p => p.Anchor.HorizontalDistanceTo(at) <= FarAway).Take(4).ToList();
-            var far = distant.Where(p => p.Anchor.HorizontalDistanceTo(at) > FarAway).Take(3).ToList();
+            var near = worthNaming.Where(p => p.Anchor.HorizontalDistanceTo(at) <= FarAway).Take(4).ToList();
+            var far = worthNaming.Where(p => p.Anchor.HorizontalDistanceTo(at) > FarAway).Take(3).ToList();
             var high = game.Light.HeightAboveGround(actor) >= 4;
             if (near.Count > 0)
             {
-                lines.Add($"Further off you can see {Text.List(near.Select(p => $"{p.Name} {Towards(actor, p)}".Trim()))}.");
+                lines.Add($"Further off you can see {Sightings(at, near)}.");
             }
 
             if (far.Count > 0)
             {
-                var list = Text.List(far.Select(p => $"{p.Name} {Towards(actor, p)}".Trim()));
+                var list = Sightings(at, far);
                 lines.Add(high ? $"From up here the land opens out, and in the distance you can make out {list}." : $"In the distance you can make out {list}.");
             }
         }
@@ -287,18 +310,68 @@ public sealed class Describer(GameSession game)
         }
 
         // Ways to the same kind of somewhere go together: "north-east and west to open country".
-        var exits = place.Portals
+        var groups = place.Portals
             .OrderBy(p => p.Direction)
-            // Grouped by name, so both banks of a village split by its river read as one place.
-            .GroupBy(p => (p.Kind == PortalKind.Door, p.To.Name))
-            .Select(g =>
-            {
-                var directions = Text.List(g.Select(p => p.Direction.Name()));
-                var first = g.First();
-                return first.Kind == PortalKind.Door ? $"{directions} through a doorway {Into(first.To)}" : $"{directions} {Into(first.To)}";
-            });
-        return $"Exits: {Text.List(exits)}.";
+            // Grouped by what's said of them, so both banks of a village split by its river, and all
+            // the sides of a town, read as one place.
+            .GroupBy(p => p.Kind == PortalKind.Door ? $"through a doorway {Leading(place, p.To)}" : Leading(place, p.To))
+            .Select(g => (Where: g.Key, Directions: g.Select(p => p.Direction).ToList()))
+            .ToList();
+
+        // With a way out at every point of the compass, the commonest needn't be spelled out.
+        var everyWay = place.Portals.Select(p => p.Direction).Where(Directions.IsCompass).Distinct().Count() == 8;
+        var rest = groups.FindIndex(g => everyWay && g.Directions.Count >= 5 && g.Directions.All(Directions.IsCompass));
+        var exits = groups.Where((_, i) => i != rest).Select(g => $"{Text.List(g.Directions.Select(d => d.Name()))} {g.Where}").ToList();
+        if (rest >= 0)
+        {
+            exits.Add($"{(groups[rest].Directions.Count == 8 ? "every way" : "every other way")} {groups[rest].Where}");
+        }
+
+        // Once a group lists several directions, commas alone can't show where it ends.
+        var list = groups.Any(g => g.Directions.Count > 1) ? string.Join("; ", exits) : Text.List(exits);
+        return $"Exits: {list}.";
     }
+
+    /// <summary>
+    /// Where a way leads, as said by someone standing in <paramref name="from"/>. Within a town the
+    /// direction already says which side you'd reach, so the side isn't named again.
+    /// </summary>
+    private static string Leading(Place from, Place to)
+    {
+        if (!SameTown(from, to))
+        {
+            return IsTownPart(to) ? $"into {SeenAs(to)}" : Into(to);
+        }
+
+        var tags = to.TownPart!.Town.Tags;
+        var kind = tags.Contains("city") ? "city" : tags.Contains("village") ? "village" : "town";
+        return to.TownPart.Side is null ? $"to the middle of the {kind}"
+            : from.TownPart!.Side is not null ? $"round the edge of the {kind}"
+            : kind == "village" ? "along the lanes"
+            : "along the streets";
+    }
+
+    /// <summary>Whether a place is part of a quartered town and still goes by that part's name, not one the player gave it.</summary>
+    private static bool IsTownPart(Place place) => place.TownPart is { } part && place.Name == part.Name;
+
+    private static bool SameTown(Place? a, Place b) =>
+        a?.TownPart is { } part && IsTownPart(b) && part.Town.Id == b.TownPart!.Town.Id;
+
+    /// <summary>What to call a place from outside it: any side of a town is just the town.</summary>
+    private static string SeenAs(Place place) => IsTownPart(place) ? place.TownPart!.Town.Name : place.Name;
+
+    /// <summary>
+    /// Places with their directions, sharing one direction between those that lie the same way:
+    /// "the mill and the bridge to the east". A name that says its own direction isn't given it twice,
+    /// so it's "the south fields", not "the south fields to the south".
+    /// </summary>
+    private static string Sightings(BlockPos eye, IEnumerable<Place> places) =>
+        Text.List(places
+            .Select(p => (Name: SeenAs(p), Direction: Directions.FromOffset(p.Anchor.X - eye.X, p.Anchor.Y - eye.Y).Name()))
+            .GroupBy(p => p.Name.Split(' ').Contains(p.Direction, StringComparer.OrdinalIgnoreCase) ? string.Empty : $" to the {p.Direction}", p => p.Name)
+            // Last, or it would seem to share the direction of whatever follows.
+            .OrderBy(g => g.Key.Length == 0)
+            .Select(g => $"{Text.List(g)}{g.Key}"));
 
     /// <summary>
     /// Why the ways that aren't exits are closed: "Buildings crowd in close, hemming you in to the
