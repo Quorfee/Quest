@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72">
-  <!-- The app icon: a command prompt whose cursor is a block. -->
-  <rect x="18" y="18" width="72" height="72" rx="14" fill="#16384A"/>
-  <path fill="#F4EAD0" d="M24,36.5h14v7h-14zM31,43.5h14v7h-14zM38,50.5h14v7h-14zM31,57.5h14v7h-14zM24,64.5h14v7h-14z"/>
-  <path fill="#FFD98A" d="M70,41.5l14,7l-14,7l-14,-7z"/>
-  <path fill="#DDA645" d="M56,48.5l14,7v16l-14,-7z"/>
-  <path fill="#A8712C" d="M84,48.5l-14,7v16l14,-7z"/>
-</svg>
