@@ -453,6 +453,9 @@ residents:
     household: 1-3
 ```
 
+One trade fills a building: once a household has someone with `premises` (below), anyone else in it
+whose trade needs premises takes up the same one. Houses the author has put people in are left to them.
+
 Everyone gets an age, leanings, a regard for the player (`opinions: { player: 20 }` on an NPC sets
 it) and a short history. `events:` are things that happened before the story; anyone old enough
 lived through them, can be asked about them, and may have a history tied to one (an NPC's
@@ -487,6 +490,37 @@ itself unless nothing else fits; if the island has none of that kind, the neares
 stands in. Households take the houses nearest the middle of their settlement, in the order of
 their names, so in the start the first household lives right where the story begins. People
 answer to their first name as well as their whole one.
+
+### Looks and names
+
+People are strangers until the player learns who they are. The first time someone is seen, and on
+LOOK or EXAMINE, their looks are described; the rest of the time they are "the burly innkeeper"
+until their name is known. An authored NPC's looks are its `description`, with an `epithet` for the
+word that marks them out. Everyone else's are drawn from their layers:
+
+```yaml
+species:
+  - id: human
+    builds: ["tall, burly", "lean, wiry"]     # the last word marks them out: "the burly innkeeper"
+    faces: [a florid face, a broken nose]     # follows "with"
+cultures:
+  - id: skerrifolk
+    faces: [fair hair in a long braid]        # added to the species' own
+occupations:
+  - id: innkeeper
+    wears: [a beer-soaked apron]              # "with a florid face and a beer-soaked apron"
+npcs:
+  - id: brannagh
+    epithet: red-faced
+    description: A broad, red-faced woman with flour on her sleeves and a sharp eye for coin.
+```
+
+Within a settlement no two people of a trade share a build while there are enough to go round.
+A name is learned when they introduce themselves (the chatty do, unasked), when they are asked
+(`ask the weaver her name`, `who are you?`; not if they dislike the player), or when somebody else
+uses it: calling across the room, telling news, or answering `ask the smith about the weaver`.
+Calling someone by the right name works too, and they answer to it. Phrases with `use:`
+`introduction`, `called-over`, `name` and `name-refused` reword it all, with `{name}` filled in.
 
 ## Wildlife by habitat
 
@@ -538,7 +572,7 @@ keep the ordinary working day (asleep 21-6, breakfast at home, work 7-18, then l
 ```yaml
 occupations:
   - id: fisher
-    works: outdoors           # or indoors: where generated folk work (by their door, or at home)
+    works: waterside          # where generated folk work: see below
     schedule:
       - { hours: 20-4, at: home, sleep: true }    # hours can run past midnight
       - { hours: 4-14, at: work }
@@ -548,6 +582,24 @@ occupations:
 Places are `home`, `work`, `inn` and `leisure`. An authored NPC works at their `place` and lives
 at their `home:` (the same place if left out); generated townsfolk live in their house. The inn
 is the place tagged `inn`, or on an island the innkeeper's house.
+
+On an island an occupation's `works` says where the work is done, and `premises` what a house
+becomes when it is done indoors:
+
+- `indoors`: in their own house, which takes the name and description of their `premises`.
+- `market`: the middle of the settlement.
+- `fields`: open ground past the last houses.
+- `waterside`: the nearest water's edge away from the middle, or the fields if there is none.
+- `outdoors` (the default): in the street by their door. Best kept for guards and the like.
+
+```yaml
+occupations:
+  - id: smith
+    works: indoors
+    premises:
+      name: a smithy
+      description: Heat rolls off the forge, and the anvil gleams where it is struck most.
+```
 
 Core needs (hunger, thirst, rest, warmth, safety and company) come before the schedule: hungry
 folk go to eat, the timid hide from danger, people caught outdoors in heavy weather go home, and

@@ -32,7 +32,7 @@ Flour dust hangs in the air and coats every surface. Sacks are stacked against t
 
 Exits: south through a doorway to Brackenford.
 
-You can see a hand axe and an iron-bound strongbox here. Oswy the miller is here, shouldering a sack of flour.
+You can see a hand axe and an iron-bound strongbox here. A miller is here, shouldering a sack of flour: a lean, stooped man, grey with flour from his eyebrows down.
 
 > ask oswy about the wood
 Oswy says, “Why d'you want to know? ... Fine. Hollin Wood's east of the river.”

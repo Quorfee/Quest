@@ -205,6 +205,8 @@ public sealed class NpcGenerationTests : IDisposable
             .ToList();
         var oswy = game.World.Entities.Single(e => e.Name == "Oswy");
 
+        game.People.LearnName(oswy, PeopleService.Learned.Asked, cause);
+
         var lines = game.People.Presences([oswy, .. crowd]);
 
         Assert.Contains(lines, l => l.StartsWith("Oswy the miller is here", StringComparison.Ordinal));

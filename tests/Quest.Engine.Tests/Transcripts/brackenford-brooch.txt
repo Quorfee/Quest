@@ -21,7 +21,7 @@ Heat rolls off the forge. Tongs and hammers hang in rows, and the anvil gleams w
 
 Exits: south through a doorway to the west road.
 
-You can see a pick and a shovel here. Tamsin the smith is here, hammering a bent hinge straight.
+You can see a pick and a shovel here. A smith is here, hammering a bent hinge straight: a stocky smith with a leather apron and forearms scarred by sparks.
 
 > take pick
 Taken.
@@ -50,10 +50,10 @@ Low beams, a smoky fire and benches worn smooth. The Drowned Lantern smells of a
 
 Exits: north through a doorway into the back room and south through a doorway to Brackenford.
 
-You can see a brass lamp and a loaf of bread here. Brannagh the innkeeper is here, stirring a pot over the fire.
+You can see a brass lamp and a loaf of bread here. An innkeeper is here, stirring a pot over the fire: a broad, red-faced woman with flour on her sleeves and a sharp eye for coin.
 
 > talk
-Brannagh says, “Well met. I'm Brannagh. Folk ask me about brooch, cave and ale, mostly.”
+The red-faced innkeeper says, “Well met. I'm Brannagh. Folk ask me about brooch, cave and ale, mostly.”
 
 1. “Can I have a drink?”
 2. “Can I buy some food?”

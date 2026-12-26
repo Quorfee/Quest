@@ -166,7 +166,7 @@ internal sealed class StealthVerbs : IEngineModule
             var match = game.Resolver.Resolve(wanted, [.. carried.Select(i => Referent.ForEntity(i, items.Nouns(i), items.Adjectives(i)))]);
             if (match is not Resolution.Found { Referents.Count: > 0 } f || c.EntityOf(f.Referents[0]) is not { } chosen)
             {
-                c.Fail($"{victim.Name} doesn't seem to have that about them.");
+                c.Fail($"{c.Game.People.Subject(victim)} doesn't seem to have that about them.");
                 return;
             }
 
@@ -183,7 +183,7 @@ internal sealed class StealthVerbs : IEngineModule
 
         if (item is null && coins < 1)
         {
-            c.Fail($"{victim.Name} has nothing worth taking.");
+            c.Fail($"{c.Game.People.Subject(victim)} has nothing worth taking.");
             return;
         }
 
@@ -203,8 +203,8 @@ internal sealed class StealthVerbs : IEngineModule
         if (roll < guard)
         {
             c.Say(victim.Flag(PeopleService.Asleep)
-                ? $"{victim.Name} stirs and wakes with a start. “Thief!”"
-                : $"{victim.Name} catches your wrist. “Thief! Get your hands off me!”");
+                ? $"{game.People.Subject(victim)} stirs and wakes with a start. “Thief!”"
+                : $"{game.People.Subject(victim)} catches your wrist. “Thief! Get your hands off me!”");
             c.Ledger.SetFlag(victim.Id, PeopleService.Asleep, false, cause);
             c.Ledger.Adjust(victim.Id, new StatKey(PeopleService.Regard, c.Actor.Id), -25, cause);
             game.Stealth.Crime("theft", victim, cause, victimSaw: true);
@@ -234,7 +234,7 @@ internal sealed class StealthVerbs : IEngineModule
             took = game.Purse.Describe(coins);
         }
 
-        c.Say($"Deftly, you lift {took} from {victim.Name} without their noticing.");
+        c.Say($"Deftly, you lift {took} from {c.Game.People.Called(victim)} without their noticing.");
         if (game.Stealth.Crime("theft", victim, cause, worth).Count > 0)
         {
             c.Say("But someone else saw you do it.");
@@ -271,7 +271,7 @@ internal sealed class StealthVerbs : IEngineModule
         game.Purse.Give(guard, bounty, cause);
         c.Ledger.SetProperty(c.Actor.Id, LawSystem.Arrest, null, cause);
         var taken = game.Stealth.Settle(c.Actor, cause);
-        c.Say($"You count out {game.Purse.Describe(bounty)} into {guard.Name}'s hand."
+        c.Say($"You count out {game.Purse.Describe(bounty)} into {c.Game.People.Called(guard)}'s hand."
             + (taken.Count > 0 ? $" “And I'll have {items(taken)} back, thank you.”" : string.Empty)
             + " “That's an end of it. Keep out of trouble.”");
 
@@ -295,7 +295,7 @@ internal sealed class StealthVerbs : IEngineModule
         var days = Math.Clamp((int)Math.Ceiling(bounty / 50.0), 1, 7);
         c.Ledger.Advance(TimeSpan.FromDays(days), cause);
         c.Elapsed = TimeSpan.FromMinutes(10);
-        c.Say($"{guard.Name} takes your arm and marches you to the lock-up."
+        c.Say($"{c.Game.People.Subject(guard)} takes your arm and marches you to the lock-up."
             + (taken.Count > 0 ? " What you stole is taken back." : string.Empty)
             + $" You spend {(days == 1 ? "a day and a night" : $"{days.ToString(CultureInfo.InvariantCulture)} days")} on bread and water before they turn you out, your debt paid.");
     }

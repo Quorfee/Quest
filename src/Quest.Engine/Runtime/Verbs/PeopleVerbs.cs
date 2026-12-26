@@ -12,6 +12,7 @@ internal sealed class PeopleVerbs : IEngineModule
         registry.Register<IVerbHandler>(BuiltIns.Base("talk"), new Verb(Talk));
         registry.Register<IVerbHandler>(BuiltIns.Base("hit"), new Verb(Hit));
         registry.Register<IVerbHandler>(BuiltIns.Base("say"), new Verb(Say));
+        registry.Register<IVerbHandler>(BuiltIns.Base("ask-name"), new Verb(AskName));
         registry.Register<IVerbHandler>(BuiltIns.Base("compliment"), new Verb(c => { if (Person(c, "Compliment whom?") is { } npc) c.Game.Talk.Flatter(c, npc); }));
         registry.Register<IVerbHandler>(BuiltIns.Base("insult"), new Verb(c => { if (Person(c, "Insult whom?") is { } npc) c.Game.Talk.Insult(c, npc); }));
         registry.Register<IVerbHandler>(BuiltIns.Base("goodbye"), new Verb(c => { if (Person(c, "Say goodbye to whom?") is { } npc) c.Game.Talk.Farewell(c, npc); }));
@@ -27,7 +28,7 @@ internal sealed class PeopleVerbs : IEngineModule
 
         if (string.IsNullOrWhiteSpace(c.Frame.Topic))
         {
-            c.Fail($"What do you want to ask {npc.Name} about?");
+            c.Fail($"What do you want to ask {c.Game.People.Called(npc)} about?");
             return;
         }
 
@@ -38,6 +39,19 @@ internal sealed class PeopleVerbs : IEngineModule
         }
 
         c.Game.Conversation.Ask(c, npc, c.Frame.Topic);
+    }
+
+    /// <summary>"Who are you?", to whoever is meant: the one named, the one you were talking to, or the only one there.</summary>
+    private static void AskName(ActionContext c)
+    {
+        var game = c.Game;
+        var partner = c.Frame.DirectObject is null && game.CurrentPlace is { } place
+            ? game.BeingsIn(place).FirstOrDefault(b => b.Id == game.Conversation.LastPartner && b.Kind == EntityKind.Npc && !b.Flag(Props.Dead) && !b.Flag(PeopleService.Asleep))
+            : null;
+        if ((partner ?? Person(c, "Ask whom?")) is { } npc)
+        {
+            game.Conversation.Ask(c, npc, "name");
+        }
     }
 
     /// <summary>
@@ -66,14 +80,15 @@ internal sealed class PeopleVerbs : IEngineModule
 
         if (npc.Flag(PeopleService.Asleep))
         {
-            c.Fail($"{npc.Name} is fast asleep.");
+            c.Fail($"{c.Game.People.Subject(npc)} is fast asleep.");
             return;
         }
 
         if (game.Ai.Reply(npc, said) is { } reply)
         {
             game.Conversation.LastPartner = npc.Id;
-            c.Say($"{npc.Name} says, “{reply}”");
+            c.Say($"{c.Game.People.Subject(npc)} says, “{reply}”");
+            game.People.Overhear(reply, c.Cause($"{npc.Name} mentions them"));
             return;
         }
 
@@ -165,7 +180,7 @@ internal sealed class PeopleVerbs : IEngineModule
                 game.Gossip.Deed("attack", defender, cause, defender.Name);
                 foreach (var kin in game.People.Wronged(defender, 40, cause))
                 {
-                    c.Say($"{kin.Name} rounds on you: “Get away from {game.People.CallsThem(kin, defender) ?? defender.Name}!”");
+                    c.Say($"{c.Game.People.Subject(kin)} rounds on you: “Get away from {game.People.CallsThem(kin, defender) ?? game.People.Called(defender)}!”");
                 }
             }
         }
@@ -222,7 +237,7 @@ internal sealed class PeopleVerbs : IEngineModule
 
         if (being.Flag(PeopleService.Asleep))
         {
-            c.Fail($"{being.Name} is fast asleep.");
+            c.Fail($"{c.Game.People.Subject(being)} is fast asleep.");
             return null;
         }
 

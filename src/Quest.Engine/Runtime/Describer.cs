@@ -95,7 +95,7 @@ public sealed class Describer(GameSession game)
         output.Add(OutputKind.Prose, string.Join(' ', prose.Where(p => p.Length > 0)));
         output.Add(OutputKind.Prose, Views(actor, place, full));
         output.Add(OutputKind.Prose, Exits(place));
-        output.Add(OutputKind.Prose, Contents(actor, place));
+        output.Add(OutputKind.Prose, Contents(actor, place, full));
     }
 
     public void ReportChanges(Perception before, Entity actor, GameOutput output, bool alreadyDescribed)
@@ -180,6 +180,11 @@ public sealed class Describer(GameSession game)
 
     private string Generated(Place place)
     {
+        if (place.IsCovered && game.People.PremisesOf(place)?.Description is { } premises)
+        {
+            return premises;
+        }
+
         var features = game.FeaturesOf(place);
         string? Find(string kind) => features.FirstOrDefault(f => f.Kind.Name == kind)?.Name;
         var walls = Find("walls");
@@ -332,7 +337,7 @@ public sealed class Describer(GameSession game)
 
     private static string Into(Place place) => place.IsCovered ? $"into {place.Name}" : $"to {place.Name}";
 
-    private string Contents(Entity actor, Place place)
+    private string Contents(Entity actor, Place place, bool full)
     {
         var parts = new List<string>();
         var items = game.Items.ItemsIn(place).ToList();
@@ -341,7 +346,7 @@ public sealed class Describer(GameSession game)
             parts.Add($"You can see {game.Items.List(items)} here.");
         }
 
-        parts.AddRange(game.People.Presences([.. game.BeingsIn(place).Where(b => b != actor)]));
+        parts.AddRange(game.People.Presences([.. game.BeingsIn(place).Where(b => b != actor)], full));
 
         return string.Join(' ', parts);
     }

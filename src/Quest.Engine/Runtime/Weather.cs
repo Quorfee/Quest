@@ -213,7 +213,7 @@ internal sealed class ShelterSystem : ITurnSystem
             game.Ledger.SetProperty(npc.Id, Props.Doing, $"sheltering from the {weather.Name}", cause);
             if (outside == here && game.Light.CanSee(game.Player))
             {
-                output.Notice($"{npc.Name} pulls up a collar and hurries off to get out of the {weather.Name}.");
+                output.Notice($"{game.People.Subject(npc)} pulls up a collar and hurries off to get out of the {weather.Name}.");
             }
         }
     }

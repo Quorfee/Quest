@@ -495,6 +495,11 @@ public static partial class PackLoader
 
         foreach (var occupation in content.Occupations.Values)
         {
+            if (!Runtime.PeopleService.WorkSites.Contains(occupation.Works))
+            {
+                errors.Add($"Occupation '{occupation.Id}' works '{occupation.Works}'. Use {string.Join(", ", Runtime.PeopleService.WorkSites)}.");
+            }
+
             foreach (var item in occupation.Items)
             {
                 Check<ItemDefinition>(item, $"Occupation '{occupation.Id}'");

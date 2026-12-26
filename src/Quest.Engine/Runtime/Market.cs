@@ -198,7 +198,7 @@ public sealed class Market(GameSession game)
         var owed = Owed(creditor);
         if (owed <= 0)
         {
-            c.Fail($"You don't owe {creditor.Name} anything.");
+            c.Fail($"You don't owe {game.People.Called(creditor)} anything.");
             return;
         }
 
@@ -236,7 +236,7 @@ public sealed class Market(GameSession game)
                 .ToList();
             if (stock.Count > 0)
             {
-                lines.Add($"{seller.Name} has {Text.List(stock)}.");
+                lines.Add($"{game.People.Subject(seller)} has {Text.List(stock)}.");
             }
         }
 
@@ -248,7 +248,7 @@ public sealed class Market(GameSession game)
         c.Ledger.SetProperty(item.Id, StockProp, null, cause);
         c.Ledger.Move(item.Id, c.Actor.Id, cause);
         Traded(c, seller, cause);
-        c.Say($"{seller.Name} hands you {game.Items.Definite(item)}.");
+        c.Say($"{game.People.Subject(seller)} hands you {game.Items.Definite(item)}.");
     }
 
     private void Traded(ActionContext c, Entity other, Cause cause)
@@ -260,5 +260,5 @@ public sealed class Market(GameSession game)
         }
     }
 
-    private static void Reply(ActionContext c, Entity npc, string line) => c.Say($"{npc.Name} says, “{line}”");
+    private void Reply(ActionContext c, Entity npc, string line) => c.Say($"{game.People.Subject(npc)} says, “{line}”");
 }

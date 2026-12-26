@@ -116,7 +116,7 @@ internal sealed class ItemVerbs : IEngineModule
                 var worth = (int)(items.Definition(entity)?.Value ?? 0);
                 if (c.Game.Stealth.Crime("theft", owner!, c.Cause($"you steal {items.Definite(entity)}"), worth, ownerSaw).Count > 0)
                 {
-                    c.Say(ownerSaw ? $"{owner!.Name} sees you take it. “That's mine! Thief!”" : "Someone saw you take it. That wasn't yours.");
+                    c.Say(ownerSaw ? $"{c.Game.People.Subject(owner!)} sees you take it. “That's mine! Thief!”" : "Someone saw you take it. That wasn't yours.");
                 }
             }
             took++;
@@ -263,7 +263,7 @@ internal sealed class ItemVerbs : IEngineModule
         c.Ledger.Adjust(npc.Id, new StatKey(CoreStats.Obligation, c.Actor.Id), 1, cause);
         c.Ledger.SetFact(new FactKey(Id.Of("base", "gave"), c.Actor.Id, npc.Id), entity.Template.ToString(), cause);
         c.Game.Gossip.Deed("kindness", npc, cause, npc.Name, items.Indefinite(entity));
-        c.Say($"{npc.Name} takes {items.Definite(entity)}{(c.Game.People.Leans(npc, "generous") ? " with a warm smile" : string.Empty)}.");
+        c.Say($"{c.Game.People.Subject(npc)} takes {items.Definite(entity)}{(c.Game.People.Leans(npc, "generous") ? " with a warm smile" : string.Empty)}.");
         c.Game.Radiant.Gave(c, npc, entity);
     }
 }

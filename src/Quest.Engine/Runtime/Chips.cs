@@ -138,7 +138,7 @@ public sealed class Chips(GameSession game)
 
         var name = Noun(thing.Referent);
         return game.Conversation.KnowledgeOf(npc)
-            .Where(k => k.Keywords.Count > 0)
+            .Where(k => k.Keywords.Count > 0 && (k.Topic != Conversation.NameTopic || !game.People.KnowsName(npc)))
             .OrderBy(k => Rank(k.Topic))
             .Select(k => (Label: Label(k), Keyword: k.Keywords[0]))
             .DistinctBy(t => t.Label, StringComparer.OrdinalIgnoreCase)
@@ -148,7 +148,8 @@ public sealed class Chips(GameSession game)
 
         string Label(KnowledgeDefinition k) =>
             k.Topic == "self" ? "Themselves"
-            : k.Topic.StartsWith("person-", StringComparison.Ordinal) && long.TryParse(k.Topic["person-".Length..], out var id) && game.World.Find(new EntityId(id)) is { } other ? other.Name
+            : k.Topic == Conversation.NameTopic ? "Their name"
+            : k.Topic.StartsWith("person-", StringComparison.Ordinal) && long.TryParse(k.Topic["person-".Length..], out var id) && game.World.Find(new EntityId(id)) is { } other ? Capital(game.People.Called(other))
             : k.Topic.StartsWith("place-", StringComparison.Ordinal) && game.Content.Places.Values.FirstOrDefault(p => $"place-{p.Id.Name}" == k.Topic) is { } place ? Capital(place.Name)
             : Capital(k.Keywords[0]);
 
@@ -253,9 +254,7 @@ public sealed class Chips(GameSession game)
 
     /// <summary>How the thing is named in a command: "the lamp", or a person's own name.</summary>
     private string Noun(Referent referent) =>
-        game.World.Find(referent.Entity) is { } entity && (entity.Kind is EntityKind.Npc || entity.Flag(Props.Proper))
-            ? referent.Name
-            : $"the {referent.Name}";
+        referent.Definite;
 
     private static string Capital(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 }

@@ -108,7 +108,7 @@ internal sealed class CombatVerbs : IEngineModule
         {
             if (game.People.Leans(foe, "relentless"))
             {
-                c.Say($"“No quarter,” says {foe.Name}, and comes on.");
+                c.Say($"“No quarter,” says {c.Game.People.Called(foe)}, and comes on.");
                 continue;
             }
 
@@ -120,11 +120,11 @@ internal sealed class CombatVerbs : IEngineModule
             {
                 game.Purse.Pay(c.Actor, toll, cause);
                 game.Purse.Give(foe, toll, cause);
-                c.Say($"{foe.Name} lowers their guard. “Wise. I'll have {game.Purse.Describe(toll)} for my trouble.” You hand it over.");
+                c.Say($"{c.Game.People.Subject(foe)} lowers their guard. “Wise. I'll have {game.Purse.Describe(toll)} for my trouble.” You hand it over.");
             }
             else
             {
-                c.Say($"{foe.Name} lowers their guard, looking you up and down. “Not worth the bother. Go on, then.”");
+                c.Say($"{c.Game.People.Subject(foe)} lowers their guard, looking you up and down. “Not worth the bother. Go on, then.”");
             }
         }
     }
@@ -161,6 +161,6 @@ internal sealed class CombatVerbs : IEngineModule
         c.Ledger.SetProperty(who.Id, Props.Doing, null, cause);
         c.Ledger.Adjust(who.Id, new StatKey(CoreStats.Obligation, c.Actor.Id), 10, cause);
         game.Gossip.Deed("mercy", who, cause, who.Name);
-        c.Say($"You lower your weapon. {who.Name} stares at you, then nods slowly. “I won't forget this.”");
+        c.Say($"You lower your weapon. {c.Game.People.Subject(who)} stares at you, then nods slowly. “I won't forget this.”");
     }
 }

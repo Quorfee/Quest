@@ -230,7 +230,7 @@ internal sealed class LawSystem : ITurnSystem
                 {
                     game.Ledger.SetFlag(guard.Id, Props.Hostile, true, cause);
                     game.Ledger.SetProperty(player.Id, Stealth.Bounty, (stealth.BountyOf(player) + 20).ToString(CultureInfo.InvariantCulture), cause);
-                    output.Say($"“Resisting, are we?” {guard.Name} draws a weapon and comes for you.");
+                    output.Say($"“Resisting, are we?” {game.People.Subject(guard)} draws a weapon and comes for you.");
                 }
             }
 
@@ -243,7 +243,7 @@ internal sealed class LawSystem : ITurnSystem
         }
 
         game.Ledger.SetProperty(player.Id, Arrest, $"{law.Id.Value.ToString(CultureInfo.InvariantCulture)}|{game.Turns.ToString(CultureInfo.InvariantCulture)}", Cause.Of($"{law.Name} recognises you"));
-        output.Say($"{law.Name} steps into your path. “Stop right there. You're wanted, and the fine stands at {game.Purse.Describe(stealth.BountyOf(player))}. Pay it, or come quietly.”");
+        output.Say($"{game.People.Subject(law)} steps into your path. “Stop right there. You're wanted, and the fine stands at {game.Purse.Describe(stealth.BountyOf(player))}. Pay it, or come quietly.”");
         output.Notice("[PAY FINE, SUBMIT, or take your chances.]");
     }
 }

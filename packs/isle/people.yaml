@@ -13,6 +13,7 @@ cultures:
       - Grew up in {place}, the youngest of six, and came here for the work.
       - Lost a {relative} to a fever as a child, and has looked after others ever since.
     pastimes: [fishing, woodcraft, lore, cooking]
+    faces: [a cloud of dark curls, a bronze pin at the throat, grey streaks in the hair]
     regard: 5
     faiths: { hearth: 4, green: 2, sky: 2, deep: 1, none: 1 }
     factions: { clans: 2, guild: 1, circle: 1, none: 6 }
@@ -27,6 +28,7 @@ cultures:
       - Their people came over the sea to {place} long ago, and they still keep the old songs.
       - Worked the boats out of {place} until a storm took the boat and a {relative} with it.
     pastimes: [fishing, melee, woodcraft]
+    faces: [fair hair in a long braid, knotwork inked up one arm, sea-grey eyes, a silver ring in one ear]
     stats: { stamina: 1, compassion: -1 }
     regard: -5
     faiths: { tide: 5, sky: 1, none: 1 }

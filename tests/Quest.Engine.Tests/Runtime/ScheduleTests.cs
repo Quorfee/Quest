@@ -100,7 +100,7 @@ public class ScheduleTests
         var text = game.Submit("wait").Text;
 
         // A chatty smith eats at the inn; anyone else eats at home.
-        Assert.Equal(chatty, text.Contains("Tamsin comes along.", StringComparison.Ordinal));
+        Assert.Equal(chatty, text.Contains("A smith comes along: a stocky smith", StringComparison.Ordinal));
         Assert.Equal(chatty, game.PlaceOf(tamsin) == game.CurrentPlace);
     }
 

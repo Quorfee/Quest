@@ -9,14 +9,30 @@ public sealed partial class PeopleService(GameSession game)
     public GameSession Game { get; } = game;
 
     public IReadOnlyList<string> Nouns(Entity being) =>
-        [.. (being.Property(NounsProp)?.Split(',') ?? []).Append(being.Name.Split(' ')[^1]).Distinct()];
+        [.. (being.Property(NounsProp)?.Split(',') ?? []).Append(being.Name.Split(' ')[^1]).Select(w => w.ToLowerInvariant()).Distinct()];
 
     public IReadOnlyList<string> Adjectives(Entity being) =>
-        [.. (being.Property(AdjectivesProp)?.Split(',') ?? []).Concat(being.Name.Split(' ')[..^1]).Distinct()];
+        [.. (being.Property(AdjectivesProp)?.Split(',') ?? []).Concat(being.Name.Split(' ')[..^1]).Concat(being.Property(TitleProp)?.Split(' ')[..^1] ?? []).Select(w => w.ToLowerInvariant()).Distinct()];
 
-    /// <summary>"Aldric the miller is here, sweeping flour." or "A grey wolf is here."</summary>
-    public string Presence(Entity being)
+    /// <summary>
+    /// "Aldric the miller is here, sweeping flour.", "The stooped miller is here..." while his name isn't
+    /// known, or "A grey wolf is here." <paramref name="full"/> describes a person's looks as well, and
+    /// <paramref name="index"/> is where they come in a list, so a roomful doesn't all read alike.
+    /// </summary>
+    public string Presence(Entity being, bool full = false, int index = 0)
     {
+        if (being.Kind == EntityKind.Npc && being.Flag(Props.Proper) && !being.Flag(Props.Dead))
+        {
+            var (who, after) = full ? FirstSight(being) : (KnowsName(being) ? Introduced(being) : $"the {Label(being)}", ".");
+            return being.Property(Props.Doing) is not { } busy ? $"{Text.Capitalise(who)} is here{after}"
+                : index switch
+                {
+                    0 => $"{Text.Capitalise(who)} is here, {busy}{after}",
+                    1 => $"Nearby, {who} is {busy}{after}",
+                    _ => $"{Text.Capitalise(who)} is {busy}{after}",
+                };
+        }
+
         var name = being.Flag(Props.Proper) ? being.Name : Text.Capitalise(Game.Items.Indefinite(being));
         if (being.Flag(Props.Dead))
         {
@@ -33,15 +49,17 @@ public sealed partial class PeopleService(GameSession game)
 
     /// <summary>
     /// Sentences for everyone present: alike creatures together ("Three crows are here..."), and in a
-    /// crowd the people who matter by name and the rest summed up by trade.
+    /// crowd the people who matter one by one and the rest summed up by trade. People the player hasn't
+    /// seen before are described, and everyone is if <paramref name="full"/>.
     /// </summary>
-    public IReadOnlyList<string> Presences(IReadOnlyList<Entity> beings)
+    public IReadOnlyList<string> Presences(IReadOnlyList<Entity> beings, bool full = false)
     {
         var lines = new List<string>();
         var people = beings.Where(b => b.Kind == EntityKind.Npc && !b.Flag(Props.Dead)).ToList();
         var named = people.Count <= CrowdSize
             ? people
-            : [.. people.Where(p => TierOf(p) != Tiers.Template || p.Flag(Props.Hostile)).Concat(people.Where(p => TierOf(p) == Tiers.Template && !p.Flag(Props.Hostile)).Take(3))];
+            : [.. people.Where(p => TierOf(p) != Tiers.Template || p.Flag(Props.Hostile)).Concat(people.Where(p => TierOf(p) == Tiers.Template && !p.Flag(Props.Hostile)).OrderBy(p => KnowsName(p) ? 0 : 1).Take(3))];
+        var listed = 0;
         var herds = beings
             .Where(b => b.Kind == EntityKind.Creature && !b.Flag(Props.Dead) && !b.Flag(Props.Proper))
             .GroupBy(b => (b.Name, Doing: b.Property(Props.Doing), Hostile: b.Flag(Props.Hostile)))
@@ -60,7 +78,15 @@ public sealed partial class PeopleService(GameSession game)
             }
             else if (being.Kind != EntityKind.Creature || being.Flag(Props.Dead) || being.Flag(Props.Proper) || herds.ContainsKey(being))
             {
-                lines.Add(Presence(being));
+                if (being.Kind == EntityKind.Npc && !being.Flag(Props.Dead))
+                {
+                    lines.Add(Presence(being, full || !HasSeen(being), listed++));
+                    See(being);
+                }
+                else
+                {
+                    lines.Add(Presence(being));
+                }
             }
         }
 
@@ -82,7 +108,8 @@ public sealed partial class PeopleService(GameSession game)
 
     /// <summary>What you see when you examine them.</summary>
     public string Describe(Entity being) =>
-        being.Property(DescriptionProp) ?? $"You see nothing unusual about {Game.Items.Definite(being)}.";
+        being.Kind == EntityKind.Npc && being.Flag(Props.Proper) ? DescribePerson(being)
+        : being.Property(DescriptionProp) ?? $"You see nothing unusual about {Game.Items.Definite(being)}.";
 
     internal static readonly Quest.Engine.Core.Id DescriptionProp = Quest.Engine.Core.Id.Of("base", "description");
     internal static readonly Quest.Engine.Core.Id NounsProp = Quest.Engine.Core.Id.Of("base", "nouns");

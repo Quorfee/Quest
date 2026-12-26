@@ -64,9 +64,19 @@ public sealed partial class PeopleService
         var (fewest, most) = Range(residents.Household);
         var names = Game.World.Entities.Where(e => e.Kind == EntityKind.Npc).Select(e => e.Name).ToHashSet(StringComparer.Ordinal);
         var made = new List<Entity>();
+        // Houses the author has put people in are theirs alone.
+        var lived = Game.World.Entities
+            .Where(e => e.Kind == EntityKind.Npc && e.Property(HouseholdProp) == $"{settlement.Name}#authored")
+            .Select(HomeOf)
+            .ToHashSet();
         for (var h = 0; h < houses.Count; h++)
         {
             var house = houses[h];
+            if (lived.Contains(house.Inside))
+            {
+                continue;
+            }
+
             var size = random.Next(fewest, most + 1);
             var species = Weighted(residents.Species, random) ?? "human";
             var culture = Weighted(residents.Cultures, random);
@@ -76,6 +86,7 @@ public sealed partial class PeopleService
             }
 
             string? trade = null;
+            string? premises = null;
             for (var m = 0; m < size; m++)
             {
                 // The first of a household takes a job the place still needs; the rest mostly follow the family trade.
@@ -89,6 +100,12 @@ public sealed partial class PeopleService
 
                 trade ??= occupation;
                 var pack = residents.Id.Namespace;
+                if (Game.Content.Get<OccupationDefinition>(Id.Qualify(occupation, pack)).Premises is not null)
+                {
+                    // One trade to a building: a weaver's daughter at the smithy is a smith.
+                    occupation = premises ??= occupation;
+                }
+
                 var pronoun = random.NextDouble() switch { < 0.46 => "he", < 0.92 => "she", _ => "they" };
                 var cultureDefinition = Game.Content.Get<CultureDefinition>(Id.Qualify(culture, pack));
                 string? name = null;
@@ -110,15 +127,28 @@ public sealed partial class PeopleService
                 };
                 var npc = Generate(definition, cause, random, Tiers.Template);
                 Game.Ledger.SetProperty(npc.Id, HomeProp, FormatPos(house.Inside), cause);
-                var works = Game.Content.Get<OccupationDefinition>(definition.Occupation).Works;
-                Game.Ledger.SetProperty(npc.Id, WorkProp, FormatPos(works == "indoors" ? house.Inside : OutsideDoor(house)), cause);
+                var work = Game.Content.Get<OccupationDefinition>(definition.Occupation);
+                Game.Ledger.SetProperty(npc.Id, WorkProp, FormatPos(WorkSite(island, settlement, house, work, (int)npc.Id.Value)), cause);
+                OpenPremises(house, work, cause);
                 Game.Ledger.SetProperty(npc.Id, HouseholdProp, $"{settlement.Name}#{h.ToString(CultureInfo.InvariantCulture)}", cause);
 
-                // Until they keep hours, about half are out by their door and the rest at home.
-                var at = random.NextDouble() < 0.5 ? OutsideDoor(house) : house.Inside;
-                Game.Ledger.SetPosition(npc.Id, at, cause);
+                Game.Ledger.SetPosition(npc.Id, house.Inside, cause);
                 made.Add(npc);
             }
+        }
+
+        var taken = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var npc in made)
+        {
+            GiveLooks(npc, taken, cause);
+        }
+
+        // They are already about their day when the player comes upon them.
+        var dangerous = DangerousPlaces();
+        foreach (var npc in made)
+        {
+            Rested(npc, cause);
+            TakeUp(npc, Decide(npc, dangerous), cause);
         }
 
         Cluster(made, settlement.Name, cause);
@@ -219,6 +249,7 @@ public sealed partial class PeopleService
     /// <summary>Puts names back in the parser's vocabulary after a restore, for people made as the player went.</summary>
     internal void Relearn()
     {
+        BringUpToDate();
         foreach (var being in Game.World.Entities.Where(e => e.Kind is EntityKind.Npc or EntityKind.Creature))
         {
             Learn([being.Name, .. Nouns(being), .. Adjectives(being), .. being.Property(TitleProp) is { } t ? [t] : Array.Empty<string>()]);

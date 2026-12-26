@@ -503,7 +503,7 @@ internal static class Morale
         game.Ledger.SetFlag(being.Id, Props.Hostile, false, cause);
         game.Ledger.SetFlag(being.Id, Yielded, true, cause);
         game.Ledger.SetProperty(being.Id, Props.Doing, "on their knees, hands raised", cause);
-        output.Say($"{being.Name} drops to their knees, hands raised. “Enough! I yield. Mercy!”");
+        output.Say($"{game.People.Subject(being)} drops to their knees, hands raised. “Enough! I yield. Mercy!”");
         output.Notice("[You can SPARE them, or not.]");
     }
 }
