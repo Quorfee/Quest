@@ -3,6 +3,7 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>Quest.Desktop</RootNamespace>
     <AssemblyName>Quest</AssemblyName>
+    <ApplicationIcon>quest.ico</ApplicationIcon>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <!-- OpenAL hands out native device and context pointers. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -17,6 +18,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Quest.App\Quest.App.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="quest.ico" />
   </ItemGroup>
   <!-- The packs travel with the program, so it runs from its output folder. -->
   <ItemGroup>
