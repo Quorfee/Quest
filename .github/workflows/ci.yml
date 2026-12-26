@@ -80,23 +80,24 @@ jobs:
         run: dotnet workload install android
 
       # Android only installs an update signed with the same key as the app already on the phone.
-      # Without the secret (pull requests, forks) the SDK signs with a throwaway debug key.
+      # Without the secret (as in pull requests from forks) the SDK signs with a throwaway debug key.
       - name: Build
         env:
-          KEYSTORE_BASE64: ${{ github.event_name == 'push' && secrets.ANDROID_BETA_KEYSTORE || '' }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_BETA_KEYSTORE }}
         run: |
           signing=()
           keystore="$RUNNER_TEMP/quest-beta.keystore"
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::notice::No ANDROID_BETA_KEYSTORE secret, so this APK has a throwaway signature."
-          elif printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$keystore" 2> /dev/null &&
-            keytool -list -keystore "$keystore" -storepass quest-beta -alias quest-beta > /dev/null 2>&1; then
+          elif ! printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$keystore" 2> /dev/null; then
+            echo "::warning::ANDROID_BETA_KEYSTORE isn't base64 text (it has ${#KEYSTORE_BASE64} characters), so this APK has a throwaway signature."
+          elif ! problem=$(keytool -list -keystore "$keystore" -storepass quest-beta -alias quest-beta 2>&1); then
+            echo "::warning::ANDROID_BETA_KEYSTORE (${#KEYSTORE_BASE64} characters) isn't a usable keystore, so this APK has a throwaway signature: $(tail -n 1 <<< "$problem")"
+          else
             # The keystore is the secret; its password only has to match.
             signing=(-p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$keystore"
               -p:AndroidSigningKeyAlias=quest-beta
               -p:AndroidSigningKeyPass=quest-beta -p:AndroidSigningStorePass=quest-beta)
-          else
-            echo "::warning::ANDROID_BETA_KEYSTORE isn't the keystore's base64 text, so this APK has a throwaway signature."
           fi
           dotnet build src/Quest.Android/Quest.Android.csproj --configuration Release \
             -p:AndroidSdkDirectory="$ANDROID_HOME" \
