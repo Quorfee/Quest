@@ -65,6 +65,16 @@ public sealed record AreaDefinition
     public int Quarters { get; init; } = 1;
 }
 
+/// <summary>
+/// The part of a quartered town that an outdoor place covers: one of its sides, or its middle when
+/// <paramref name="Side"/> is null.
+/// </summary>
+public sealed record TownPart(AreaDefinition Town, Direction? Side)
+{
+    /// <summary>"the north side of Oakhithe", or just "Oakhithe" for the middle.</summary>
+    public string Name => Side is { } side ? $"the {side.Name()} side of {Town.Name}" : Town.Name;
+}
+
 /// <summary>An opening between two places: a door, a gap, a path, a tunnel mouth.</summary>
 public enum PortalKind
 {
@@ -136,6 +146,9 @@ public sealed class Place
     public Place? Parent { get; internal set; }
 
     public AreaDefinition? Area { get; internal set; }
+
+    /// <summary>Which part of a quartered town this is, or null for anywhere else.</summary>
+    public TownPart? TownPart { get; internal init; }
 
     /// <summary>Cells you can stand in: open at foot and head height, with a floor below.</summary>
     public IReadOnlySet<BlockPos> Cells { get; }

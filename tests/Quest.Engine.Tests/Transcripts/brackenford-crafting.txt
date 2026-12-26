@@ -10,9 +10,9 @@ The West Road
 
 The west road runs muddy between hawthorn hedges, rutted by cartwheels. Ahead, roofs of thatch and stone cluster where the road meets the river. Walls and buildings block the way to the north-east. A lid of grey cloud sits low over everything.
 
-Further off you can see the south fields to the south and the bridge to the east.
+Further off you can see the bridge to the east and the south fields.
 
-Exits: north through a doorway into the smithy, east, south-east and south to Brackenford and south-west, west and north-west to open country.
+Exits: north through a doorway into the smithy; east, south-east and south to Brackenford; south-west, west and north-west to open country.
 
 > xyzzy
 I don't know how to "xyzzy". Try a verb such as look, examine, take, go, inventory, or type HELP.
@@ -47,7 +47,7 @@ Hollin Wood
 
 Oak and holly crowd together, and the light comes down green. The bracken is waist-high and the paths are made by deer. To the north, north-east and east the land gives out into trackless wild. Fallen leaves lie deep and russet between the trunks. A lid of grey cloud sits low over everything.
 
-Exits: south-east to Brackenford and south, south-west, west and north-west to open country.
+Exits: south-east to Brackenford; south, south-west, west and north-west to open country.
 
 A fine drizzle begins to fall.
 
@@ -74,7 +74,7 @@ Strip fields of barley stubble run down towards the river, divided by low banks.
 
 Further off you can see the west road to the north-west and the bridge to the north-east. In the distance you can make out Hollin Wood to the north-east and Crow Hill to the north.
 
-Exits: north and north-east to Brackenford and east, south-east, south, south-west, west and north-west to open country.
+Exits: north and north-east to Brackenford; every other way to open country.
 
 You can see a fox earth here. A fox is here, trotting along a hedge line.
 
@@ -112,7 +112,7 @@ It is afternoon on the 1st of Leaffall, in mid-autumn, year 412 of the Settlemen
 
 The South Fields
 
-Exits: north and north-east to Brackenford and east, south-east, south, south-west, west and north-west to open country.
+Exits: north and north-east to Brackenford; every other way to open country.
 
 You can see four logs and a fox earth here. A fox is here, trotting along a hedge line.
 

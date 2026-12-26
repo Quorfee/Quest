@@ -315,7 +315,7 @@ public sealed class PlaceGraph
 
         // 2. Covered places, and outdoor places split by authored area.
         var oldPlaces = _places.Values.ToList();
-        var groups = new List<(HashSet<BlockPos> Cells, PlaceKind Kind, AreaDefinition? Area, string? Quarter)>();
+        var groups = new List<(HashSet<BlockPos> Cells, PlaceKind Kind, AreaDefinition? Area, TownPart? Part)>();
         var covered = cells.Values.Where(c => c.Covered && !doors.Contains(c.Pos)).Select(c => c.Pos).ToHashSet();
         // An authored covered area (a cave chamber) is its own place even where nothing narrows at
         // its edge, so cells are grouped by the area whose bounds hold them before joining up.
@@ -335,7 +335,7 @@ public sealed class PlaceGraph
         foreach (var byArea in outdoor.GroupBy(OutdoorKey))
         {
             var area = byArea.Key.Area;
-            var quarter = area is { Quarters: > 1 } ? QuarterName(area, byArea.Key.TileX, byArea.Key.TileY) : null;
+            var townPart = area is { Quarters: > 1 } ? PartOf(area, byArea.Key.TileX, byArea.Key.TileY) : null;
             var set = byArea.ToHashSet();
             var parts = Components(set, p => Neighbours(p, cells).Where(set.Contains)).OrderByDescending(c => c.Count).ToList();
             foreach (var part in parts)
@@ -343,7 +343,7 @@ public sealed class PlaceGraph
                 // Tiny fragments (a gap behind a barrel) are not worth naming: fold them in later as unplaced.
                 if (part.Count >= 2 || parts.Count == 1)
                 {
-                    groups.Add((part, PlaceKind.Outdoor, area, quarter));
+                    groups.Add((part, PlaceKind.Outdoor, area, townPart));
                 }
             }
         }
@@ -353,19 +353,20 @@ public sealed class PlaceGraph
         _placeByCell.Clear();
         var claimedAreas = new HashSet<string>(StringComparer.Ordinal);
         var pieces = new Dictionary<Place, AreaDefinition>();
-        foreach (var (groupCells, kind, area, quarter) in groups.OrderByDescending(g => g.Quarter is null).ThenByDescending(g => g.Cells.Count))
+        foreach (var (groupCells, kind, area, townPart) in groups.OrderByDescending(g => g.Part?.Side is null).ThenByDescending(g => g.Cells.Count))
         {
             // A quartered area (a town) is claimed by its middle; the other quarters hang off it.
-            var key = area is not null && quarter is null && claimedAreas.Add(area.Id.ToString())
+            var key = area is not null && townPart?.Side is null && claimedAreas.Add(area.Id.ToString())
                 ? area.Id.ToString()
                 : StableKey(groupCells, oldPlaces);
             var place = new Place(key, area?.Name ?? DefaultName(kind, groupCells), kind, groupCells)
             {
                 Area = key == area?.Id.ToString() ? area : null,
+                TownPart = townPart,
             };
             if (place.Area is null && area is not null)
             {
-                place.Name = kind == PlaceKind.Outdoor ? quarter ?? area.Name : DefaultName(kind, groupCells);
+                place.Name = kind == PlaceKind.Outdoor ? townPart?.Name ?? area.Name : DefaultName(kind, groupCells);
                 pieces[place] = area;
             }
 
@@ -405,17 +406,12 @@ public sealed class PlaceGraph
             : (null, (int)Math.Floor(p.X / (double)CountryTile), (int)Math.Floor(p.Y / (double)CountryTile));
     }
 
-    /// <summary>"the north side of Oakhithe", or null for the middle quarter, which is the place itself.</summary>
-    private static string? QuarterName(AreaDefinition area, int tileX, int tileY)
+    /// <summary>Which side of a quartered area a tile is, or its middle, which is the place itself.</summary>
+    private static TownPart PartOf(AreaDefinition area, int tileX, int tileY)
     {
         var middle = (area.Quarters - 1) / 2.0;
         double dx = tileX - middle, dy = tileY - middle;
-        if (Math.Abs(dx) < 0.5 && Math.Abs(dy) < 0.5)
-        {
-            return null;
-        }
-
-        return $"the {Directions.FromOffset(dx, dy).Name()} side of {area.Name}";
+        return new TownPart(area, Math.Abs(dx) < 0.5 && Math.Abs(dy) < 0.5 ? null : Directions.FromOffset(dx, dy));
     }
 
     private AreaDefinition? AuthoredCoveredArea(BlockPos p) =>
@@ -467,12 +463,15 @@ public sealed class PlaceGraph
         return best?.Key ?? $"recognised-{_nextKey++}";
     }
 
+    /// <summary>The name of outdoor ground that nobody has named.</summary>
+    public const string OpenCountry = "open country";
+
     private static string DefaultName(PlaceKind kind, HashSet<BlockPos> cells) => kind switch
     {
         PlaceKind.Room => cells.Count <= 9 ? "a small room" : "a room",
         PlaceKind.Tunnel => "a narrow tunnel",
         PlaceKind.Cave => cells.Count <= 6 ? "a hollow" : "a cave",
-        _ => "open country",
+        _ => OpenCountry,
     };
 
     private void AssignParents()
