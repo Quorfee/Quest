@@ -16,7 +16,6 @@ namespace Quest.App.Views;
 public sealed partial class MobileView : UserControl
 {
     private IInputPane? _inputPane;
-    private IInsetsManager? _insets;
 
     public MobileView()
     {
@@ -44,16 +43,14 @@ public sealed partial class MobileView : UserControl
         base.OnAttachedToVisualTree(e);
         var top = TopLevel.GetTopLevel(this);
         _inputPane = top?.InputPane;
-        _insets = top?.InsetsManager;
         if (_inputPane is not null)
         {
             _inputPane.StateChanged += OnInputPaneChanged;
         }
 
-        if (_insets is not null)
+        if (top?.InsetsManager is { } insets)
         {
-            _insets.DisplayEdgeToEdgePreference = true;
-            _insets.SafeAreaChanged += OnSafeAreaChanged;
+            insets.DisplayEdgeToEdgePreference = true;
         }
 
         Pad();
@@ -66,24 +63,19 @@ public sealed partial class MobileView : UserControl
             _inputPane.StateChanged -= OnInputPaneChanged;
         }
 
-        if (_insets is not null)
-        {
-            _insets.SafeAreaChanged -= OnSafeAreaChanged;
-        }
-
         base.OnDetachedFromVisualTree(e);
     }
 
     private void OnInputPaneChanged(object? sender, InputPaneStateEventArgs e) => Pad();
 
-    private void OnSafeAreaChanged(object? sender, SafeAreaChangedArgs e) => Pad();
-
-    /// <summary>Pads the view by the system bars, and at the bottom by the keyboard when it is up.</summary>
+    /// <summary>
+    /// Lifts the view clear of the keyboard when it is up. Avalonia already pads the page by the system
+    /// bars (TopLevel.AutoSafeAreaPadding), and the keyboard's height is measured from above the bottom one.
+    /// </summary>
     private void Pad()
     {
-        var safe = _insets?.SafeAreaPadding ?? default;
         var keyboard = _inputPane is { State: InputPaneState.Open } pane ? pane.OccludedRect.Height : 0;
-        Root.Margin = new Thickness(safe.Left, safe.Top, safe.Right, Math.Max(safe.Bottom, keyboard));
+        Root.Margin = new Thickness(0, 0, 0, keyboard);
         ScrollToEnd();
     }
 

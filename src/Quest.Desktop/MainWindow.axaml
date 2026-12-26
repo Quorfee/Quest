@@ -5,6 +5,7 @@
         xmlns:views="clr-namespace:Quest.App.Views;assembly=Quest.App"
         x:Class="Quest.Desktop.MainWindow"
         x:DataType="app:GameViewModel"
+        Icon="/quest.ico"
         Title="{Binding Title}" Width="900" Height="680" MinWidth="480" MinHeight="360">
   <Window.Styles>
     <Style Selector="SelectableTextBlock.story">

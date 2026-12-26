@@ -13,7 +13,7 @@ namespace Quest.Android;
 /// </summary>
 [Activity(
     Label = "Quest",
-    Theme = "@android:style/Theme.Material.NoActionBar",
+    Theme = "@style/QuestTheme",
     MainLauncher = true,
     WindowSoftInputMode = SoftInput.AdjustResize,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.UiMode | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden)]
