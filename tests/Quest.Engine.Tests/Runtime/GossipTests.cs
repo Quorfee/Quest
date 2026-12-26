@@ -92,8 +92,8 @@ public class GossipTests
         game.Ledger.SetBase(brannagh.Id, new StatKey(PeopleService.Regard, game.Player.Id), -60, Test);
         var cold = game.Submit("talk to brannagh").Text;
 
-        Assert.Contains("I'm Brannagh", first, StringComparison.Ordinal);
-        Assert.DoesNotContain("I'm Brannagh", second, StringComparison.Ordinal);
+        Assert.StartsWith("Brannagh says, “", first, StringComparison.Ordinal);
+        Assert.DoesNotContain("Folk ask me", second, StringComparison.Ordinal);
         Assert.Equal(3, game.Gossip.Meetings(brannagh));
         Assert.Contains(cold.Split('\n')[0], ColdGreetings.Select(g => $"Brannagh says, “{g}”"));
     }

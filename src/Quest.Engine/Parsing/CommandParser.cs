@@ -70,6 +70,25 @@ public sealed class CommandParser(Lexicon lexicon)
             rest = rest.Take(about).ToList();
         }
 
+        // "ask her name", "ask the smith's name", "ask the smith for their name".
+        else if (verb.Id.Name == "ask" && rest.Count > 1 && rest[^1] == "name")
+        {
+            rest.RemoveAt(rest.Count - 1);
+            if (rest.Count > 1 && Possessives.ContainsKey(rest[^1]))
+            {
+                rest.RemoveAt(rest.Count - 1);
+            }
+
+            if (rest.Count > 1 && rest[^1] == "for")
+            {
+                rest.RemoveAt(rest.Count - 1);
+            }
+
+            rest[^1] = Possessives.GetValueOrDefault(rest[^1])
+                ?? (rest[^1].EndsWith("'s", StringComparison.Ordinal) || rest[^1].EndsWith("’s", StringComparison.Ordinal) ? rest[^1][..^2] : rest[^1]);
+            frame = frame with { Topic = "name" };
+        }
+
         if (TakeDirection(rest, verb) is { } direction)
         {
             frame = frame with { Direction = direction };
@@ -114,6 +133,14 @@ public sealed class CommandParser(Lexicon lexicon)
 
         return Check(frame, verb);
     }
+
+    private static readonly Dictionary<string, string> Possessives = new(StringComparer.Ordinal)
+    {
+        ["his"] = "him",
+        ["her"] = "her",
+        ["their"] = "them",
+        ["its"] = "it",
+    };
 
     private static ParseResult Check(CommandFrame frame, VerbDefinition verb)
     {

@@ -47,8 +47,13 @@ public sealed class ScopeBuilder(GameSession game)
 
         foreach (var being in game.BeingsIn(place).Where(b => b != actor))
         {
-            referents.Add(new Referent($"e{being.Id.Value}", being.Name, game.People.Nouns(being), game.People.Adjectives(being))
+            referents.Add(new Referent(
+                $"e{being.Id.Value}",
+                being.Kind == EntityKind.Npc && being.Flag(Props.Proper) && !game.People.KnowsName(being) ? game.People.Label(being) : being.Name,
+                game.People.Nouns(being),
+                game.People.Adjectives(being))
             {
+                Proper = being.Flag(Props.Proper) && (being.Kind != EntityKind.Npc || game.People.KnowsName(being)),
                 Entity = being.Id,
                 Animate = true,
                 Salience = 1,

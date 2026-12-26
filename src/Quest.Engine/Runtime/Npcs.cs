@@ -244,8 +244,14 @@ public sealed partial class PeopleService
                 : houses[extra.Next(houses.Count)];
             ledger.SetPosition(npc.Id, house.Inside, cause);
             Set(HomeProp, FormatPos(house.Inside));
-            Set(WorkProp, FormatPos(occupation.Works == "indoors" ? house.Inside : OutsideDoor(house)));
+            Set(WorkProp, FormatPos(WorkSite(island, settlement, house, occupation, (int)npc.Id.Value)));
             Set(HouseholdProp, $"{settlement.Name}#authored");
+            OpenPremises(house, occupation, cause);
+        }
+
+        if (tier != Tiers.Template)
+        {
+            GiveLooks(npc, new HashSet<string>(StringComparer.Ordinal), cause);
         }
 
         foreach (var item in occupation.Items.Concat(definition.Items))

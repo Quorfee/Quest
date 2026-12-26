@@ -20,6 +20,9 @@ public sealed class Conversation(GameSession game)
     /// <summary>The topic for asking if there's anything you can do for them.</summary>
     internal const string ErrandTopic = "job-errand";
 
+    /// <summary>The topic for asking someone who they are.</summary>
+    internal const string NameTopic = "self-name";
+
     private int _uses;
 
     private static readonly Dictionary<string, string[]> Defaults = new(StringComparer.Ordinal)
@@ -29,6 +32,10 @@ public sealed class Conversation(GameSession game)
         ["greeting-again"] = ["Back again?", "Oh, it's you.", "Hello again."],
         ["greeting-warm"] = ["Hello, my friend!", "There you are! Good to see you.", "Well, if it isn't my favourite traveller."],
         ["greeting-cold"] = ["Ah, you again...", "What do you want now?", "You've a nerve, showing your face."],
+        ["introduction"] = ["I don't think we've met. I'm {name}."],
+        ["called-over"] = ["Give us a hand, {name}."],
+        ["name"] = ["The name's {name}."],
+        ["name-refused"] = ["What's it to you?"],
         ["unknown"] = ["I can't tell you anything about {topic}.", "{topic}? No idea, I'm afraid.", "Never heard of it."],
     };
 
@@ -60,12 +67,13 @@ public sealed class Conversation(GameSession game)
         }
 
         // Themselves.
+        knowledge.Add(new KnowledgeDefinition { Topic = NameTopic, Keywords = ["name", "who are you"], Says = $"I'm {npc.Name}." });
         var title = npc.Property(PeopleService.TitleProp);
         var history = npc.Property(PeopleService.HistoryProp);
         knowledge.Add(new KnowledgeDefinition
         {
             Topic = "self",
-            Keywords = ["yourself", "you", "your life", "self", "name", npc.Name.ToLowerInvariant(), "work", "job", title ?? "work"],
+            Keywords = ["yourself", "you", "your life", "self", npc.Name.ToLowerInvariant(), "work", "job", title ?? "work"],
             Says = $"I'm {npc.Name}{(title is null ? string.Empty : $", the {title} hereabouts")}.{(history is null ? string.Empty : " " + history)}",
         });
 
@@ -123,7 +131,9 @@ public sealed class Conversation(GameSession game)
             knowledge.Add(new KnowledgeDefinition
             {
                 Topic = $"person-{other.Id.Value}",
-                Keywords = [other.Name.ToLowerInvariant(), .. otherTitle is null ? Array.Empty<string>() : [otherTitle]],
+                Keywords = people.KnowsName(other)
+                    ? [other.Name.ToLowerInvariant(), .. otherTitle is null ? Array.Empty<string>() : [otherTitle]]
+                    : [people.Label(other).ToLowerInvariant(), .. otherTitle is null ? Array.Empty<string>() : [otherTitle], other.Name.ToLowerInvariant()],
                 Says = $"{other.Name}? {Pronoun(other)} {Relation(npc, other, otherTitle)}{(home is null ? string.Empty : $"; you'll find {Object(other)} at {home.Name}")}.",
             });
         }
@@ -173,6 +183,19 @@ public sealed class Conversation(GameSession game)
             return;
         }
 
+        var who = game.People.Subject(npc);
+        if (knowledge?.Topic == NameTopic)
+        {
+            var refuses = game.People.RegardFor(npc, c.Actor) <= PeopleService.Unfriendly;
+            c.Say($"{who} says, “{Phrase(npc, refuses ? "name-refused" : "name")}”");
+            if (!refuses)
+            {
+                game.People.LearnName(npc, PeopleService.Learned.Asked, c.Cause($"{npc.Name} tells you their name"));
+            }
+
+            return;
+        }
+
         string line;
         if (knowledge is null)
         {
@@ -195,12 +218,19 @@ public sealed class Conversation(GameSession game)
             }
         }
 
-        c.Say($"{npc.Name} says, “{Text.Sentence(line.Replace("{name}", npc.Name, StringComparison.Ordinal))}”");
+        c.Say($"{who} says, “{Text.Sentence(line)}”");
+        if (knowledge?.Topic == "self")
+        {
+            game.People.LearnName(npc, PeopleService.Learned.Asked, c.Cause($"{npc.Name} tells you about themselves"));
+        }
+
+        game.People.Overhear(line, c.Cause($"{npc.Name} mentions them"));
     }
 
     public void Greet(ActionContext c, Entity npc)
     {
         LastPartner = npc.Id;
+        var who = game.People.Subject(npc);
         var culture = game.People.CultureOf(npc);
         var regard = game.People.RegardFor(npc, c.Actor);
         var met = game.Gossip.Meetings(npc);
@@ -218,15 +248,26 @@ public sealed class Conversation(GameSession game)
             c.Ledger.SetProperty(npc.Id, ToldProp, string.Join(',', told.Order(StringComparer.Ordinal)), c.Cause($"{npc.Name} brings it up"));
         }
         var topics = KnowledgeOf(npc)
-            .Where(k => !k.Topic.StartsWith("person-", StringComparison.Ordinal) && !k.Topic.StartsWith("place-", StringComparison.Ordinal) && !k.Topic.StartsWith("event-", StringComparison.Ordinal) && !k.Topic.StartsWith("faction-", StringComparison.Ordinal) && !k.Topic.StartsWith("faith-", StringComparison.Ordinal) && k.Topic != ErrandTopic && k.Topic is not ("self" or "news"))
+            .Where(k => !k.Topic.StartsWith("person-", StringComparison.Ordinal) && !k.Topic.StartsWith("place-", StringComparison.Ordinal) && !k.Topic.StartsWith("event-", StringComparison.Ordinal) && !k.Topic.StartsWith("faction-", StringComparison.Ordinal) && !k.Topic.StartsWith("faith-", StringComparison.Ordinal) && k.Topic is not (ErrandTopic or NameTopic) && k.Topic is not ("self" or "news"))
             .Select(k => k.Keywords.Count > 0 ? k.Keywords[0] : k.Topic)
             .Take(3)
             .ToList();
         var hint = topics.Count == 0 || game.People.Leans(npc, "terse") ? string.Empty : $" Folk ask me about {Text.List(topics)}, mostly.";
-        var name = met == 0 ? $" I'm {npc.Name}." : string.Empty;
+
+        // The gregarious give their name before they're asked for it, as does anyone who has taken to you.
+        var introduces = game.People.HowKnown(npc) is not (PeopleService.Learned.Introduced or PeopleService.Learned.Asked)
+            && (met == 0 || !game.People.KnowsName(npc))
+            && ((game.People.Leans(npc, "chatty") && regard > PeopleService.Unfriendly) || regard >= 20);
+        var name = introduces ? $" I'm {npc.Name}." : string.Empty;
         var nod = Nod(npc, c) is { } line ? " " + line : string.Empty;
 
-        c.Say($"{npc.Name} says, “{greeting}{name}{(met == 0 ? hint : string.Empty)}{nod}”");
+        c.Say($"{who} says, “{greeting}{name}{(met == 0 ? hint : string.Empty)}{nod}”");
+        if (introduces)
+        {
+            game.People.LearnName(npc, PeopleService.Learned.Introduced, c.Cause($"{npc.Name} introduces themselves"));
+        }
+
+        game.People.Overhear(greeting, c.Cause($"{npc.Name} mentions them"));
     }
 
     internal static readonly Id NodFact = Id.Of("base", "nod");
@@ -258,17 +299,18 @@ public sealed class Conversation(GameSession game)
             .Where(p => p.Use == "remark" && (p.Weather.IsEmpty || p.Weather == weather) && (p.Leaning is null || game.People.Leans(npc, p.Leaning)))
             .SelectMany(p => p.Variants)
             .ToList();
-        return options.Count == 0 ? null : $"{npc.Name} says, “{Pick(npc, "remark", options)}”";
+        return options.Count == 0 ? null : $"{game.People.Subject(npc)} says, “{Pick(npc, "remark", options)}”";
     }
 
-    private string Phrase(Entity npc, string use)
+    /// <summary>A line of theirs for some use, in their own voice if there is one for their leanings, with {name} filled in.</summary>
+    internal string Phrase(Entity npc, string use)
     {
         var variants = game.Content.Phrases.Values
             .Where(p => p.Use == use && (p.Leaning is null || game.People.Leans(npc, p.Leaning)))
             .OrderByDescending(p => p.Leaning is null ? 0 : 1)
             .SelectMany(p => p.Variants)
             .ToList();
-        return Pick(npc, use, variants.Count > 0 ? variants : Defaults[use]);
+        return Pick(npc, use, variants.Count > 0 ? variants : Defaults[use]).Replace("{name}", npc.Name, StringComparison.Ordinal);
     }
 
     /// <summary>Picks the variant used least recently by anyone, then by this NPC: the phrase cooldown.</summary>

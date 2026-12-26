@@ -55,7 +55,7 @@ public sealed class ItemService(GameSession game)
     {
         if (entity.Flag(Props.Proper))
         {
-            return entity.Name;
+            return entity.Kind == EntityKind.Npc && !game.People.KnowsName(entity) ? game.People.Stranger(entity) : entity.Name;
         }
 
         var name = ConditionWord(entity) is { } word ? $"{word} {entity.Name}" : entity.Name;
@@ -104,7 +104,9 @@ public sealed class ItemService(GameSession game)
         && ConditionWord(item) is null;
 
     /// <summary>"the brass lamp", "Aldric".</summary>
-    public string Definite(Entity entity) => entity.Flag(Props.Proper) ? entity.Name : $"the {entity.Name}";
+    public string Definite(Entity entity) =>
+        entity.Kind == EntityKind.Npc ? game.People.Called(entity)
+        : entity.Flag(Props.Proper) ? entity.Name : $"the {entity.Name}";
 
     public bool Has(Entity entity, string behaviour) => Definition(entity)?.Behaviours.ContainsKey(behaviour) == true;
 

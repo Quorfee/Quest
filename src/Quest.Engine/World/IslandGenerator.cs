@@ -126,6 +126,62 @@ public sealed class IslandGenerator : IWorldLayout
         return DryNear(x, y);
     }
 
+    /// <summary>
+    /// A dry cell on open ground past the last houses, on the side of the settlement a house is on, or
+    /// null if there is only water that way. <paramref name="variant"/> spreads neighbours' fields out.
+    /// </summary>
+    public BlockPos? FieldsBeyond(Settlement settlement, Dwelling house, int variant)
+    {
+        var (cx, cy) = Node(settlement.Cell);
+        var reach = SizeOf(settlement.Kind).Reach;
+        var angle = Math.Atan2(house.Door.Y - cy, house.Door.X - cx) + (((variant % 5) - 2) * 0.12);
+        for (var turn = 0; turn < 8; turn++)
+        {
+            // Their own side first, then a little further round each way.
+            var towards = angle + ((turn % 2 == 0 ? 1 : -1) * ((turn + 1) / 2) * 0.4);
+            // Past the corner of the settlement's square bounds, so the fields lie outside it whichever way they are.
+            var edge = reach / Math.Max(Math.Abs(Math.Cos(towards)), Math.Abs(Math.Sin(towards)));
+            for (var beyond = 4; beyond <= 20; beyond += 4)
+            {
+                var x = cx + (int)Math.Round(Math.Cos(towards) * (edge + beyond));
+                var y = cy + (int)Math.Round(Math.Sin(towards) * (edge + beyond));
+                if (WaterAt(x, y) is null && SurfaceAt(x, y) > 0 && !InHouse(x, y))
+                {
+                    return StandingAt(x, y);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// The nearest dry cell to a house with water beside it, clear of the middle of the settlement, or
+    /// null if there is none within a short walk.
+    /// </summary>
+    public BlockPos? WatersideNear(Settlement settlement, Dwelling house)
+    {
+        var (cx, cy) = Node(settlement.Cell);
+        var middle = (SizeOf(settlement.Kind).Reach / 3) + 1;
+        var (hx, hy) = (house.Door.X, house.Door.Y);
+        for (var r = 1; r <= 50; r++)
+        {
+            for (var i = -r; i <= r; i++)
+            {
+                foreach (var (x, y) in new[] { (hx + i, hy - r), (hx + i, hy + r), (hx - r, hy + i), (hx + r, hy + i) })
+                {
+                    if (Math.Max(Math.Abs(x - cx), Math.Abs(y - cy)) > middle && WaterAt(x, y) is null && SurfaceAt(x, y) > 0 && !InHouse(x, y)
+                        && (WaterAt(x + 1, y) ?? WaterAt(x - 1, y) ?? WaterAt(x, y + 1) ?? WaterAt(x, y - 1)) is not null)
+                    {
+                        return StandingAt(x, y);
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>The nearest dry standing cell outside any house, searching outwards from a column.</summary>
     public BlockPos DryNear(int x, int y)
     {
@@ -548,18 +604,21 @@ public sealed class IslandGenerator : IWorldLayout
 
     private bool InHouse(int x, int y) => _houses.TryGetValue(CellAt(x, y), out var houses) && houses.Any(h => x >= h.MinX && x <= h.MaxX && y >= h.MinY && y <= h.MaxY);
 
+    /// <summary>The green's half-width, how many houses, how far they reach from the middle, and how long it takes to cross.</summary>
+    private static (int Green, int Houses, int Reach, TimeSpan Crossing) SizeOf(SettlementKind kind) => kind switch
+    {
+        SettlementKind.City => (12, 32, 40, TimeSpan.FromHours(1.5)),
+        SettlementKind.Town => (9, 18, 30, TimeSpan.FromHours(1)),
+        SettlementKind.Village => (6, 8, 20, TimeSpan.FromMinutes(15)),
+        _ => (3, 3, 12, TimeSpan.FromMinutes(5)),
+    };
+
     private void BuildSettlements()
     {
         foreach (var settlement in Plan.Settlements)
         {
             var (cx, cy) = Node(settlement.Cell);
-            var (green, houses, reach, crossing) = settlement.Kind switch
-            {
-                SettlementKind.City => (12, 32, 40, TimeSpan.FromHours(1.5)),
-                SettlementKind.Town => (9, 18, 30, TimeSpan.FromHours(1)),
-                SettlementKind.Village => (6, 8, 20, TimeSpan.FromMinutes(15)),
-                _ => (3, 3, 12, TimeSpan.FromMinutes(5)),
-            };
+            var (green, houses, reach, crossing) = SizeOf(settlement.Kind);
             var stone = settlement.Kind >= SettlementKind.Town;
             var centreFloor = Math.Max(1, (int)Math.Round(Terrain(cx, cy)));
             // The green or square is levelled wherever it is dry; a river through it keeps its channel.

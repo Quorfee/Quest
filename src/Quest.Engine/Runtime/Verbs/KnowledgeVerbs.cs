@@ -200,7 +200,7 @@ internal sealed class KnowledgeVerbs : IEngineModule
 
         if (kinds.Count == 0)
         {
-            c.Fail($"{teacher.Name} shakes their head. “I've nothing to teach you, friend.”");
+            c.Fail($"{c.Game.People.Subject(teacher)} shakes their head. “I've nothing to teach you, friend.”");
             return;
         }
 
@@ -209,7 +209,7 @@ internal sealed class KnowledgeVerbs : IEngineModule
         var fee = obliged ? 0 : LessonFee;
         if (fee > 0 && !game.Purse.CanAfford(c.Actor, fee))
         {
-            c.Fail($"“My teaching's worth {game.Purse.Describe(fee)},” says {teacher.Name}. You haven't got it.");
+            c.Fail($"“My teaching's worth {game.Purse.Describe(fee)},” says {c.Game.People.Called(teacher)}. You haven't got it.");
             return;
         }
 
@@ -225,7 +225,7 @@ internal sealed class KnowledgeVerbs : IEngineModule
 
         if (lesson is null)
         {
-            c.Fail($"“You know all I could tell you,” says {teacher.Name}.");
+            c.Fail($"“You know all I could tell you,” says {c.Game.People.Called(teacher)}.");
             return;
         }
 
@@ -246,7 +246,7 @@ internal sealed class KnowledgeVerbs : IEngineModule
         }
 
         c.Elapsed = TimeSpan.FromHours(1);
-        c.Say($"{teacher.Name} {(obliged ? "teaches you for nothing, for the debt between you" : $"takes {game.Purse.Describe(fee)} and talks with you for an hour")}. You learn this: {lesson}");
+        c.Say($"{c.Game.People.Subject(teacher)} {(obliged ? "teaches you for nothing, for the debt between you" : $"takes {game.Purse.Describe(fee)} and talks with you for an hour")}. You learn this: {lesson}");
     }
 
     private static void Notes(ActionContext c)

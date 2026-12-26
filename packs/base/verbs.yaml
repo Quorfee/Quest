@@ -56,6 +56,7 @@ verbs:
   - { id: knowledge, words: [knowledge, lore, what do i know], takes: none, meta: true }
   - { id: cast, sound: spell, words: [cast, intone, chant, invoke, incant], takes: topic, usage: "cast <words of power> on the wolf (your JOURNAL keeps the words you know)" }
   - { id: ask, words: [ask, question, quiz], takes: required, usage: "ask the miller about the cave" }
+  - { id: ask-name, words: [who are you, what is your name, what's your name, introduce myself to, introduce myself], takes: optional }
   - { id: talk, words: [talk to, talk, speak to, speak with, greet, hello, hail], takes: optional, for: [person] }
   - { id: say, words: [say, tell, shout, whisper, reply], takes: topic, usage: "say how's the harvest? (to whoever you're talking to)" }
   - { id: compliment, words: [compliment, flatter, praise], takes: required, usage: "compliment the innkeeper", for: [person] }

@@ -615,8 +615,8 @@ public sealed class GameSession
         Over = over;
         Places.Reset();
         Follow(force: true);
-        Rename(force: true);
         People.Relearn();
+        Rename(force: true);
         _dirty.Clear();
         _features.Clear();
         _pending = null;
@@ -679,11 +679,19 @@ public sealed class GameSession
             return false;
         }
 
+        MarkPlace(where, name, cause);
+        Rename(force: true);
+        return true;
+    }
+
+    /// <summary>Leaves a marker that names whatever unauthored place it is in, from the next <see cref="Rename"/>.</summary>
+    internal Entity MarkPlace(BlockPos where, string name, Cause cause)
+    {
         var marker = Ledger.Spawn(EntityKind.Place, name, EntityId.None, cause);
         Ledger.SetPosition(marker.Id, where, cause);
         Ledger.SetProperty(marker.Id, GivenName, name, cause);
-        Rename(force: true);
-        return true;
+        _namedVersion = -1;
+        return marker;
     }
 
     /// <summary>
@@ -766,6 +774,8 @@ public sealed class GameSession
         {
             People.Populate(town, Cause.Of($"the folk of {town.Name}"));
         }
+
+        Rename();
 
         if (CurrentPlace is { } here)
         {

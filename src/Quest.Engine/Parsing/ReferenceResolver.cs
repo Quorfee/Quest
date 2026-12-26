@@ -14,6 +14,12 @@ public sealed record Referent(string Key, string Name, IReadOnlyList<string> Nou
 
     public bool Animate { get; init; }
 
+    /// <summary>Its name is a person's own, so it takes no "the".</summary>
+    public bool Proper { get; init; }
+
+    /// <summary>"the brass lamp", "Aldric".</summary>
+    public string Definite => Proper ? Name : $"the {Name}";
+
     /// <summary>Where it is held, if held: "left hand", "right hand", "worn".</summary>
     public string? Slot { get; init; }
 
@@ -53,7 +59,7 @@ public abstract record Resolution
         {
             get
             {
-                var names = Candidates.Select(c => "the " + c.Name).Distinct().ToList();
+                var names = Candidates.Select(c => c.Definite).Distinct().ToList();
                 var list = names.Count <= 2
                     ? string.Join(" or ", names)
                     : string.Join(", ", names.Take(names.Count - 1)) + " or " + names[^1];
@@ -165,7 +171,7 @@ public sealed class ReferenceResolver(ParserContext context)
             return new Resolution.Found([inHand]);
         }
 
-        if (candidates.Where(c => c.Name == item.Text).ToList() is [var exact])
+        if (candidates.Where(c => string.Equals(c.Name, item.Text, StringComparison.OrdinalIgnoreCase)).ToList() is [var exact])
         {
             return new Resolution.Found([exact]);
         }
@@ -203,7 +209,7 @@ public sealed class ReferenceResolver(ParserContext context)
 
         var present = meant.Where(m => scope.Any(s => s.Key == m.Key)).Select(m => scope.First(s => s.Key == m.Key)).ToList();
         return present.Count == 0
-            ? new Resolution.NotFound($"You can't see {(meant.Count == 1 ? "the " + meant[0].Name : "them")} here any more.")
+            ? new Resolution.NotFound($"You can't see {(meant.Count == 1 ? meant[0].Definite : "them")} here any more.")
             : new Resolution.Found(present);
     }
 }

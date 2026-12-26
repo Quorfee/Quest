@@ -87,6 +87,7 @@ public sealed class ActionContext(GameSession game, CommandFrame frame, Entity a
         {
             case Resolution.Found found:
                 Game.Resolver.Context.Remember(found.Referents);
+                Recognise(phrase, found.Referents);
                 return found.Referents;
             case Resolution.Ambiguous ambiguous:
                 Ask(ambiguous, phrase);
@@ -96,6 +97,16 @@ public sealed class ActionContext(GameSession game, CommandFrame frame, Entity a
                 return null;
             default:
                 return null;
+        }
+    }
+
+    /// <summary>Someone the player calls by name answers to it, so from then on it is known to be theirs.</summary>
+    private void Recognise(NounPhrase phrase, IReadOnlyList<Referent> found)
+    {
+        var words = phrase.Items.SelectMany(i => i.Text.Split(' ')).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var npc in found.Select(EntityOf).OfType<Entity>().Where(e => e.Kind == EntityKind.Npc && Actor == Game.Player && e.Name.Split(' ').Any(words.Contains)))
+        {
+            Game.People.LearnName(npc, PeopleService.Learned.Called, Cause($"you call {npc.Name} by name"));
         }
     }
 

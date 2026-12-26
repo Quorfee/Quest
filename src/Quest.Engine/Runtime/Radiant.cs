@@ -124,21 +124,21 @@ public sealed class Radiant(GameSession game)
     {
         if (OfferFor(npc) is not { } job)
         {
-            c.Say($"{npc.Name} says, “Kind of you to ask, but I'm managing.”");
+            c.Say($"{game.People.Subject(npc)} says, “Kind of you to ask, but I'm managing.”");
             return;
         }
 
         if (JobFrom(npc) is not null)
         {
             var left = job.Count - job.Progress;
-            c.Say($"{npc.Name} says, “{(job.Done ? "You've done it? Good." : $"Still waiting on {Thing(job, left)}.")}”");
+            c.Say($"{game.People.Subject(npc)} says, “{(job.Done ? "You've done it? Good." : $"Still waiting on {Thing(job, left)}.")}”");
             return;
         }
 
         var cause = c.Cause($"{npc.Name} asks a favour");
         c.Ledger.SetFact(new FactKey(OfferedFact, c.Actor.Id, npc.Id), job.Day.ToString(CultureInfo.InvariantCulture), cause);
         Save(job, cause);
-        c.Say($"{npc.Name} says, “{Fill(job, job.Template.Ask)}”");
+        c.Say($"{game.People.Subject(npc)} says, “{Fill(job, job.Template.Ask)}”");
         c.Output.Add(OutputKind.Notice, "(Your JOURNAL keeps track of it.)");
     }
 
@@ -159,7 +159,7 @@ public sealed class Radiant(GameSession game)
         else
         {
             Save(job, cause);
-            c.Say($"{npc.Name} says, “That's one. {Text.Capitalise(Thing(job, job.Count - job.Progress))} to go.”");
+            c.Say($"{game.People.Subject(npc)} says, “That's one. {Text.Capitalise(Thing(job, job.Count - job.Progress))} to go.”");
         }
 
         return true;
@@ -179,7 +179,7 @@ public sealed class Radiant(GameSession game)
             Save(next, cause);
             if (next.Done)
             {
-                output.Add(OutputKind.Notice, $"(That's the job done for {job.Giver.Name}, who'll want to hear of it.)");
+                output.Add(OutputKind.Notice, $"(That's the job done for {game.People.Called(job.Giver)}, who'll want to hear of it.)");
             }
         }
     }
@@ -207,16 +207,17 @@ public sealed class Radiant(GameSession game)
             game.Factions.Shift(faction, 3, cause);
         }
 
-        output.Say($"{job.Giver.Name} says, “{Fill(job, job.Template.Thanks)}”");
+        output.Say($"{game.People.Subject(job.Giver)} says, “{Fill(job, job.Template.Thanks)}”");
         game.Gossip.Deed("deed", player, cause, string.Empty, $"{job.Giver.Name}'s errand");
     }
 
     /// <summary>The journal lines for open errands.</summary>
     public IEnumerable<string> JournalLines() =>
-        Jobs().Select(j => $"An errand for {j.Giver.Name}: {Fill(j, j.Done ? "Go back to {giver} and tell them it's done." : j.Template.Journal ?? "{giver} wants {count}.")}");
+        Jobs().Select(j => $"An errand for {game.People.Called(j.Giver)}: {Fill(j, j.Done ? "Go back to {giver} and tell them it's done." : j.Template.Journal ?? "{giver} wants {count}.")}");
 
     private string Fill(Job job, string text) =>
-        text.Replace("{giver}", job.Giver.Name, StringComparison.Ordinal)
+        text.Replace(". {giver}", $". {game.People.Subject(job.Giver)}", StringComparison.Ordinal)
+            .Replace("{giver}", game.People.Called(job.Giver), StringComparison.Ordinal)
             .Replace("{count}", Thing(job, job.Count), StringComparison.Ordinal)
             .Replace("{item}", Name(job, plural: job.Count > 1), StringComparison.Ordinal)
             .Replace("{creature}", Name(job, plural: job.Count > 1), StringComparison.Ordinal)

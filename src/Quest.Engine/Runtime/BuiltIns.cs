@@ -48,6 +48,7 @@ internal sealed class SystemsModule : IEngineModule
         registry.Register<ITurnSystem>(BuiltIns.Base("lock-up"), new LockUpSystem());
         registry.Register<ITurnSystem>(BuiltIns.Base("law"), new LawSystem());
         registry.Register<ITurnSystem>(BuiltIns.Base("npc-life"), new NpcLifeSystem());
+        registry.Register<ITurnSystem>(BuiltIns.Base("npc-names"), new AcquaintanceSystem());
         registry.Register<IConditionHandler>(BuiltIns.Base("outdoors"), new OutdoorsCondition());
     }
 }

@@ -7,11 +7,61 @@ species:
     adult: 16
     skills: { persuasion: 1 }
     haunts: [home, work, inn]
+    # How people are built and what you notice about them. The last word of a build marks a stranger
+    # out until you know their name: "the burly innkeeper".
+    builds:
+      - tall, burly
+      - lean, wiry
+      - short, stocky
+      - tall, lanky
+      - small, slight
+      - broad, brawny
+      - thin, stooped
+      - short, plump
+      - tall, gaunt
+      - square, sturdy
+      - slim, willowy
+      - big, raw-boned
+      - small, spry
+      - tall, rangy
+      - heavy, thickset
+      - neat, trim
+      - thin, bony
+      - huge, hulking
+      - round, portly
+      - tall, upright
+      - short, bow-legged
+      - broad, big-bellied
+      - slim, sinewy
+      - tall, angular
+    faces:
+      - a florid face
+      - a weathered face
+      - a broken nose
+      - freckles from ear to ear
+      - a gap-toothed smile
+      - pale, watchful eyes
+      - a scar through one eyebrow
+      - close-cropped hair
+      - a mop of red hair
+      - dark hair tied back
+      - ears that stick out
+      - heavy eyebrows
+      - a pointed chin
+      - wind-burnt cheeks
+      - a squint
+      - a long jaw
+      - dimpled cheeks
+      - deep-set eyes
+      - a crooked grin
+      - a face full of laughter lines
 
 occupations:
   - id: farmer
     name: farmer
+    works: fields
     doing: [mending a hurdle, carrying a pail of milk, sharpening a sickle, looking at the sky and frowning]
+    wears: [mud to the knees, a straw hat, a patched smock]
     skills: { farming: 3, herding: 1 }
     stats: { stamina: 1 }
     sells: { bread: 2, apple: 4, straw: 4 }
@@ -20,14 +70,20 @@ occupations:
       - { topic: crops, keywords: [crops, harvest, field, fields, farm, farming], says: "Barley and oats, mostly. The ground's thin but it gives if you're patient with it." }
   - id: herder
     name: herder
+    works: fields
     doing: [counting sheep under their breath, whistling for a dog, leaning on a crook]
+    wears: [a sheepskin over the shoulders, a long crook, a hooded cloak]
     skills: { herding: 3, woodcraft: 1 }
     knowledge:
       - { topic: sheep, keywords: [sheep, flock, cattle, herd, wool], says: "Sheep on the high ground in summer, down in the folds come winter. They know the way better than I do." }
   - id: innkeeper
     name: innkeeper
     works: indoors
+    premises:
+      name: an inn
+      description: A low, warm room of benches and barrels, with a pot over the fire and the smell of ale in the boards.
     doing: [wiping down the tables, stirring a pot over the fire, rolling a barrel across the floor]
+    wears: [a beer-soaked apron, a cloth over one shoulder, sleeves rolled to the elbow]
     skills: { cooking: 3, trading: 2 }
     serves: { drink: 2, food: 4 }   # coppers across the counter
     sells: { bread: 3, apple: 3, torch: 2 }
@@ -41,7 +97,12 @@ occupations:
       - { topic: rooms, keywords: [room, bed, sleep, lodging], says: "There's a bed if you've the coin and don't mind the snoring through the wall." }
   - id: smith
     name: smith
+    works: indoors
+    premises:
+      name: a smithy
+      description: Heat rolls off the forge. Tongs hang in rows, and the anvil gleams where it is struck most.
     doing: [hammering a bent hinge straight, working the bellows, quenching something that hisses]
+    wears: [a scorched leather apron, soot to the elbows, spark-scarred forearms]
     skills: { smithing: 4, crafting: 2 }
     stats: { strength: 2 }
     sells: { knife: 2, hand-axe: 2, pick: 1, shovel: 1, hammer: 1, iron-bar: 2 }
@@ -51,7 +112,11 @@ occupations:
   - id: miller
     name: miller
     works: indoors
+    premises:
+      name: a mill
+      description: Sacks lean against every wall, and flour hangs in the air and lies pale on every beam.
     doing: [shouldering a sack of flour, peering at the millstones]
+    wears: [flour to the eyebrows, a dusty apron, a flour sack for a hood]
     skills: { farming: 1, trading: 2 }
     sells: { bread: 4 }
     buys: [straw]
@@ -59,18 +124,25 @@ occupations:
       - { topic: mill, keywords: [mill, flour, grain, wheel], says: "Bring me grain and I'll give you flour, less my share. That's milling." }
   - id: fisher
     name: fisher
+    works: waterside
     # Out with the dawn tide, in by the afternoon.
     schedule:
       - { hours: 20-4, at: home, sleep: true }
       - { hours: 4-14, at: work }
       - { hours: 14-20, at: leisure }
     doing: [mending a net, gutting fish on a board, coiling a wet line]
+    wears: [salt-stiff clothes, a knitted cap, a coil of line at the belt]
     skills: { fishing: 4, woodcraft: 1 }
     knowledge:
       - { topic: fishing, keywords: [fish, fishing, net, boat, sea, river], says: "The fish come in with the tide and go out with it. The trick's being there between." }
   - id: carter
     name: carter
+    works: indoors
+    premises:
+      name: a stable
+      description: Straw underfoot, a cart with its shafts in the air, and a patient horse that looks round to see who you are.
     doing: [checking a cart wheel, feeding a patient horse, loading sacks onto a cart]
+    wears: [a whip tucked in the belt, a long dusty coat, a wide leather belt]
     skills: { trading: 2, herding: 1 }
     sells: { rope: 2 }
     buys: [log, plank]
@@ -79,7 +151,11 @@ occupations:
   - id: weaver
     name: weaver
     works: indoors
+    premises:
+      name: a weaver's workshop
+      description: A loom fills half the room, and hanks of dyed wool hang from the rafters like washing.
     doing: [working a loom, carding wool, holding cloth up to the light]
+    wears: [wool fluff on both sleeves, a bone needle behind one ear, dye-stained fingers]
     skills: { crafting: 3, trading: 1 }
     stats: { dexterity: 1 }
     sells: { cloak: 2, sack: 2 }
@@ -87,13 +163,16 @@ occupations:
       - { topic: cloth, keywords: [cloth, wool, weaving, loom, cloak], says: "Good wool, tight weave. A cloak like that keeps the rain off a whole winter." }
   - id: labourer
     name: labourer
+    works: fields
     doing: [carrying stones, digging a ditch, resting on a shovel]
+    wears: [calloused hands, a sweat-stained shirt, a sack for a cape]
     skills: { digging: 2, building: 2 }
     stats: { strength: 1 }
   - id: merchant
     name: merchant
-    works: indoors
-    doing: [counting coins into a box, haggling with a customer, writing in a ledger]
+    works: market
+    doing: [counting coins into a box, haggling with a customer, laying out goods on a stall]
+    wears: [a fur-trimmed coat, a fat purse at the belt, rings on most fingers]
     skills: { trading: 4, persuasion: 2, lore: 1 }
     sells: { rope: 3, sack: 3, torch: 4, tinderbox: 2, flask: 2, lamp: 1, cloak: 1 }
     buys: [any]
@@ -101,12 +180,22 @@ occupations:
       - { topic: trade, keywords: [trade, buy, sell, goods, prices, market], says: "Buy where it's plenty, sell where it's scarce. Everything else is talk." }
   - id: priest
     name: priest
-    doing: [sweeping the shrine step, murmuring over a candle, reading from an old book]
+    works: indoors
+    premises:
+      name: a shrine
+      description: Candles gutter before a carved niche, and the quiet smells of wax and old smoke.
+    doing: [trimming a candle, murmuring over a candle, reading from an old book]
+    wears: [a plain wool robe, a worn string of beads, wax on both cuffs]
     skills: { lore: 3, persuasion: 2 }
     stats: { wisdom: 1, peace: 1 }
   - id: herbalist
     name: herbalist
+    works: indoors
+    premises:
+      name: a herbalist's workshop
+      description: Bunches of drying herbs hang so low you have to stoop, and every shelf is crowded with jars.
     doing: [sorting dried leaves, grinding something in a mortar, hanging bunches of herbs to dry]
+    wears: [a satchel of cuttings, green-stained fingers, a sprig of something in the hatband]
     skills: { herbalism: 6, lore: 3, cooking: 2 }
     stats: { wisdom: 2 }
     sells: { remedy: 2, herbal: 1, almanac: 1 }
@@ -116,6 +205,7 @@ occupations:
     name: guard
     enforces: true
     doing: [leaning on a spear, watching the road, stamping their feet against the cold]
+    wears: [a dented helmet, a heavy cloak and a spear, a badge on a worn leather coat]
     skills: { melee: 4, evasion: 2, awareness: 4 }
     stats: { strength: 1, stamina: 1 }
     knowledge:

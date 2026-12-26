@@ -191,6 +191,48 @@ public sealed partial class PeopleService
     private string Pick(Entity npc, IReadOnlyList<string> options) =>
         options[(int)((npc.Id.Value + Game.Clock.Now.Hour) % options.Count)];
 
+    /// <summary>Everyone starts the story fed, watered and rested an hour or two ago.</summary>
+    private void Rested(Entity npc, Cause cause)
+    {
+        if (npc.Property(LastMealProp) is not null)
+        {
+            return;
+        }
+
+        var now = Game.Clock.Now.TotalSeconds;
+        var earlier = (now - (2 * GameTime.SecondsPerHour)).ToString(CultureInfo.InvariantCulture);
+        foreach (var prop in new[] { LastMealProp, LastDrinkProp, LastCompanyProp })
+        {
+            Game.Ledger.SetProperty(npc.Id, prop, earlier, cause);
+        }
+
+        Game.Ledger.SetProperty(npc.Id, WokeProp, (now - (3 * GameTime.SecondsPerHour)).ToString(CultureInfo.InvariantCulture), cause);
+    }
+
+    /// <summary>Sets someone about what they have decided on. Returns where it took them, or null if they stayed put.</summary>
+    private BlockPos? TakeUp(Entity npc, NpcActivity next, Cause cause)
+    {
+        var ledger = Game.Ledger;
+        ledger.SetProperty(npc.Id, ActivityProp, next.Key, cause);
+        ledger.SetProperty(npc.Id, SinceProp, Game.Clock.Now.TotalSeconds.ToString(CultureInfo.InvariantCulture), cause);
+        ledger.SetProperty(npc.Id, Props.Doing, next.Doing, cause);
+        ledger.SetFlag(npc.Id, Asleep, next.Sleep, cause);
+        var target = next.At switch
+        {
+            "home" => HomeOf(npc),
+            "work" => WorkOf(npc),
+            "inn" => InnFor(npc),
+            _ => null,
+        };
+        if (target is not { } to || to == npc.Position)
+        {
+            return null;
+        }
+
+        ledger.SetPosition(npc.Id, to, cause);
+        return to;
+    }
+
     /// <summary>Moves everyone on with their day after the player acts, and tells the player who comes and goes.</summary>
     internal void Live(GameOutput output)
     {
@@ -224,17 +266,7 @@ public sealed partial class PeopleService
                 ledger.SetProperty(npc.Id, Props.Doing, null, cause);
             }
 
-            if (npc.Property(LastMealProp) is null)
-            {
-                // Everyone starts the story fed, watered and rested an hour or two ago.
-                var earlier = (now.TotalSeconds - (2 * GameTime.SecondsPerHour)).ToString(CultureInfo.InvariantCulture);
-                foreach (var prop in new[] { LastMealProp, LastDrinkProp, LastCompanyProp })
-                {
-                    ledger.SetProperty(npc.Id, prop, earlier, cause);
-                }
-
-                ledger.SetProperty(npc.Id, WokeProp, (now.TotalSeconds - (3 * GameTime.SecondsPerHour)).ToString(CultureInfo.InvariantCulture), cause);
-            }
+            Rested(npc, cause);
 
             // Needs being met by what they are already doing.
             var current = npc.Property(ActivityProp);
@@ -269,25 +301,12 @@ public sealed partial class PeopleService
                 continue;
             }
 
-            ledger.SetProperty(npc.Id, ActivityProp, next.Key, cause);
-            ledger.SetProperty(npc.Id, SinceProp, stamp, cause);
-            ledger.SetProperty(npc.Id, Props.Doing, next.Doing, cause);
-            ledger.SetFlag(npc.Id, Asleep, next.Sleep, cause);
-
-            var target = next.At switch
-            {
-                "home" => HomeOf(npc),
-                "work" => WorkOf(npc),
-                "inn" => InnFor(npc),
-                _ => null,
-            };
-            if (target is not { } to || to == npc.Position)
+            var from = Game.PlaceOf(npc);
+            if (TakeUp(npc, next, cause) is not { } to)
             {
                 continue;
             }
 
-            var from = Game.PlaceOf(npc);
-            ledger.SetPosition(npc.Id, to, cause);
             var into = Game.PlaceOf(to);
             if (sees && from == playerPlace && into != playerPlace)
             {
@@ -304,20 +323,20 @@ public sealed partial class PeopleService
 
         foreach (var npc in left.Where(n => n.Property(ActivityProp) == "shelter@home").ToList())
         {
-            output.Notice($"{npc.Name} pulls up a collar and hurries off to get out of the {Game.Weather.At(npc.Position!.Value).Name}.");
+            output.Notice($"{Subject(npc)} pulls up a collar and hurries off to get out of the {Game.Weather.At(npc.Position!.Value).Name}.");
             left.Remove(npc);
         }
 
         if (left.Count > 0)
         {
             output.Say(left.Count == 1
-                ? $"{left[0].Name} {(left[0].Property(ActivityProp)?.EndsWith("@home", StringComparison.Ordinal) == true ? "heads off home" : "leaves")}."
-                : $"{Text.List(left.Select(n => n.Name))} leave.");
+                ? $"{Subject(left[0])} {(left[0].Property(ActivityProp)?.EndsWith("@home", StringComparison.Ordinal) == true ? "heads off home" : "leaves")}."
+                : $"{Text.Capitalise(Text.List(left.Select(Called)))} leave.");
         }
 
         if (came.Count > 0)
         {
-            output.Say(came.Count == 1 ? $"{came[0].Name} comes along." : $"{Text.List(came.Select(n => n.Name))} come along.");
+            output.Say(came.Count == 1 ? Entrance(came[0]) : $"{Text.Capitalise(Text.List(came.Select(n => HasSeen(n) ? Called(n) : Stranger(n))))} come along.");
         }
     }
 }

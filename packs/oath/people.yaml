@@ -4,6 +4,9 @@ occupations:
   - id: lord-warden
     name: Lord Warden
     works: indoors
+    premises:
+      name: the Wardens' keep
+      description: Thick walls, narrow windows and a long table buried in papers. Blue banners hang over a hearth that never quite warms the place.
     doing: [reading dispatches at a long table, pacing by the window, turning his signet ring]
     skills: { melee: 5, persuasion: 4, lore: 3 }
     stats: { strength: 1, wisdom: 1 }
@@ -20,6 +23,9 @@ occupations:
   - id: factor
     name: factor
     works: indoors
+    premises:
+      name: a storehouse
+      description: Crates are stacked to the rafters, chalked with marks that mean nothing to you, and there is one lamp and one chair.
     doing: [counting crates, chalking marks on a slate, watching the door]
     skills: { trading: 4, melee: 2, awareness: 3 }
     knowledge:
@@ -61,6 +67,7 @@ npcs:
     pronoun: she
     age: 48
     faction: isle:guild
+    epithet: sharp-eyed
     description: The Lord Warden's sister, sharp-eyed and finely dressed, with ink on her fingers.
     leanings: { greedy: 1, chatty: 1 }
     roles: [suspect-sister]
@@ -77,6 +84,7 @@ npcs:
     pronoun: he
     age: 24
     faction: isle:crown
+    epithet: restless
     description: The Lord Warden's son, broad and restless, in a warden's coat he doesn't wear well.
     leanings: { brave: 1, chatty: 0 }
     roles: [suspect-son]
@@ -93,6 +101,7 @@ npcs:
     age: 76
     faction: isle:circle
     faith: isle:hearth
+    epithet: elderly
     description: The Lord Warden's mother, small and upright, who married into the Wardens from the hill country fifty years ago.
     leanings: { pious: 1 }
     roles: [suspect-mother]
@@ -108,6 +117,7 @@ npcs:
     pronoun: he
     age: 40
     faction: isle:crown
+    epithet: patient
     description: The captain of the Wardens, square and patient, who arrested you and doesn't seem to enjoy it.
     roles: [warden-captain]
     knowledge:
@@ -121,6 +131,7 @@ npcs:
     lives-in: start
     pronoun: she
     age: 19
+    epithet: thin
     description: A thin girl in a sooty apron who works the keep's kitchens and watches everything.
     leanings: { chatty: 1 }
     roles: [keep-witness]
@@ -143,6 +154,7 @@ npcs:
     age: 63
     faction: isle:circle
     faith: isle:green
+    epithet: squinting
     description: An elder of the Old Circle, wrapped in undyed wool, with a scholar's squint.
     leanings: { pious: 1, generous: 1 }
     roles: [circle-elder]
@@ -165,6 +177,7 @@ npcs:
     age: 45
     faction: isle:reavers
     faith: isle:tide
+    epithet: weathered
     description: A weathered, heavy-handed man with a reaver's knotwork tattooed up his neck.
     leanings: { greedy: 1, brave: 1 }
     roles: [reaver-contact]
@@ -178,6 +191,7 @@ npcs:
     age: 38
     faction: isle:clans
     faith: isle:hearth
+    epithet: hawk-eyed
     description: A lean woman in a clan plaid, with a hunting knife at her belt and a stare like a hawk's.
     leanings: { brave: 1 }
     roles: [clan-contact]

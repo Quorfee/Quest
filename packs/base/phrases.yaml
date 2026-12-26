@@ -1,12 +1,18 @@
 # Conversation phrases. 'use' says when: opener (before telling something), again (telling it twice),
 # unknown (asked about something they don't know), remark (passing comment). 'leaning' and 'weather'
-# narrow who says it and when. {says}, {topic} and {name} are filled in.
+# narrow who says it and when. introduction and called-over are how names are learned in passing;
+# name and name-refused answer "what is your name?". {says}, {topic} and {name} are filled in.
 phrases:
   - { id: opener-plain, use: opener, variants: ["{says}", "Well, {says}", "Let me think. {says}"] }
   - { id: opener-chatty, use: opener, leaning: chatty, variants: ["Ah, happy to help. {says}", "Of course! {says}"] }
   - { id: opener-timid, use: opener, leaning: timid, variants: ["Why d'you want to know? ... Fine. {says}", "Keep this to yourself. {says}"] }
   - { id: unknown-plain, use: unknown, variants: ["I can't tell you anything about {topic}.", "{topic}? No idea, I'm afraid.", "Can't say I know much about that."] }
   - { id: unknown-terse, use: unknown, leaning: terse, variants: ["Not something I'd talk about with a stranger.", "Ask someone else."] }
+  - { id: introduction-plain, use: introduction, variants: ["I don't think we've met. I'm {name}.", "Hello there! {name}'s the name.", "That's a new face. {name}, pleased to meet you.", "You look lost, friend. I'm {name}, if you need anything."] }
+  - { id: called-over-plain, use: called-over, variants: ["Give us a hand, {name}.", "Mind your back, {name}!", "You still owe me a drink, {name}.", "What do you reckon, {name}?", "Cheer up, {name}, it might never happen."] }
+  - { id: name-plain, use: name, variants: ["The name's {name}.", "{name}. And you?", "I'm {name}. Since you ask."] }
+  - { id: name-chatty, use: name, leaning: chatty, variants: ["I'm {name}! Ask anyone, they'll tell you.", "{name}, and it's good of you to ask."] }
+  - { id: name-refused, use: name-refused, variants: ["What's it to you?", "I don't give my name to the likes of you."] }
   - { id: remark-rain, use: remark, weather: rain, variants: ["Wet enough for you?", "The ditches'll be full by nightfall."] }
   - { id: remark-drizzle, use: remark, weather: drizzle, variants: ["Not proper rain, this. Just enough to soak you."] }
   - { id: remark-clear, use: remark, weather: clear, variants: ["Lovely day for it.", "Make the most of the sun, it won't last."] }

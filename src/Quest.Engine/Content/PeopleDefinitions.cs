@@ -43,6 +43,15 @@ public sealed record SpeciesDefinition : IDefinition
 
     /// <summary>Where they will go: home, work, inn. Empty means all of them.</summary>
     public IReadOnlyList<string> Haunts { get; init; } = [];
+
+    /// <summary>
+    /// How they are built ("tall, burly"). The last word marks one out from another of the same trade
+    /// until the player knows their name: "the burly innkeeper".
+    /// </summary>
+    public IReadOnlyList<string> Builds { get; init; } = [];
+
+    /// <summary>What you'd notice about their face or hair, to follow "with": "a florid face".</summary>
+    public IReadOnlyList<string> Faces { get; init; } = [];
 }
 
 /// <summary>The second NPC layer: homeland, naming, greetings, beliefs.</summary>
@@ -73,6 +82,9 @@ public sealed record CultureDefinition : IDefinition
 
     /// <summary>Skills folk take up for pleasure; each NPC may have one, at a low level.</summary>
     public IReadOnlyList<string> Pastimes { get; init; } = [];
+
+    /// <summary>Faces and hair seen among its people, besides those of their species: "fair hair in a long braid".</summary>
+    public IReadOnlyList<string> Faces { get; init; } = [];
 
     /// <summary>How warmly they meet a stranger, -100 to 100.</summary>
     public double Regard { get; init; }
@@ -121,8 +133,28 @@ public sealed record OccupationDefinition : IDefinition
     /// <summary>What they sell across the counter (drink, food) to its price in the smallest coin.</summary>
     public IReadOnlyDictionary<string, int> Serves { get; init; } = new Dictionary<string, int>();
 
-    /// <summary>Where the work is done when it isn't an authored place: outdoors (by their door) or indoors (at home).</summary>
+    /// <summary>
+    /// Where the work is done when it isn't an authored place: indoors (in their own house or
+    /// <see cref="Premises"/>), market (the middle of the settlement), fields (beyond the houses),
+    /// waterside (the nearest water's edge) or outdoors (in the street by their door).
+    /// </summary>
     public string Works { get; init; } = "outdoors";
+
+    /// <summary>What a house becomes when someone of this trade works in it: an inn, a smithy.</summary>
+    public PremisesDefinition? Premises { get; init; }
+
+    /// <summary>What they wear or carry for the work, to follow "with": "a beer-soaked apron".</summary>
+    public IReadOnlyList<string> Wears { get; init; } = [];
+}
+
+/// <summary>The building a trade is carried on in.</summary>
+public sealed record PremisesDefinition
+{
+    /// <summary>With its article, as places are named: "an inn".</summary>
+    public required string Name { get; init; }
+
+    /// <summary>What it is like inside.</summary>
+    public string? Description { get; init; }
 }
 
 /// <summary>A stretch of an NPC's day: where they are and what they do there.</summary>
@@ -179,6 +211,9 @@ public sealed record NpcDefinition : IDefinition
     public string Pronoun { get; init; } = "they";
 
     public string? Description { get; init; }
+
+    /// <summary>The word that marks them out until the player knows their name: "red-faced" for "the red-faced innkeeper".</summary>
+    public string? Epithet { get; init; }
 
     /// <summary>Leaning name (brave, generous, pious, chatty...) to strength 0-1; others are rolled.</summary>
     public IReadOnlyDictionary<string, double> Leanings { get; init; } = new Dictionary<string, double>();

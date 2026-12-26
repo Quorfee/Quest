@@ -36,7 +36,7 @@ internal sealed class MarketVerbs : IEngineModule
 
         if (npc.Flag(PeopleService.Asleep))
         {
-            c.Fail($"{npc.Name} is fast asleep.");
+            c.Fail($"{c.Game.People.Subject(npc)} is fast asleep.");
             return null;
         }
 

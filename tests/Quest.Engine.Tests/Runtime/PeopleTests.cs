@@ -30,7 +30,7 @@ public class PeopleTests
         game.Begin();
         game.Play("e", "n");
 
-        Assert.Contains("I'm Brannagh", game.Submit("talk").Text, StringComparison.Ordinal);
+        Assert.Contains("Folk ask me about brooch", game.Submit("talk").Text, StringComparison.Ordinal);
     }
 
     [Fact]

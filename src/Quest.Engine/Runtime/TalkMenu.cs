@@ -43,6 +43,7 @@ public sealed class TalkMenu(GameSession game)
     {
         ["talk-drink"] = ["Can I have a drink?", "I'd take a drink, if you're pouring."],
         ["talk-food"] = ["Can I buy some food?", "Anything hot to eat?"],
+        ["talk-name"] = ["What do they call you?", "I don't think I caught your name."],
         ["talk-news"] = ["Tell me what's been going on.", "Any news?"],
         ["talk-topic"] = ["What can you tell me about {topic}?", "Tell me about {topic}."],
         ["talk-flatter"] = ["You keep the finest {place} I've seen.", "Folk speak well of you, you know."],
@@ -64,11 +65,16 @@ public sealed class TalkMenu(GameSession game)
     public IReadOnlyList<TalkOption> Options(Entity npc)
     {
         var player = game.Player;
-        var name = npc.Name.ToLowerInvariant();
+        var name = game.People.Called(npc).ToLowerInvariant();
         var options = new List<TalkOption>();
         var serves = Serves(npc);
         var thirst = game.Stats.Value(player.Id, CoreStats.Thirst);
         var hunger = game.Stats.Value(player.Id, CoreStats.Hunger);
+        if (!game.People.KnowsName(npc))
+        {
+            options.Add(new(Line(npc, "talk-name"), "name", Sentiment.Polite, $"ask {name} about their name"));
+        }
+
         if (serves.ContainsKey("drink") || thirst >= 40)
         {
             options.Add(new(Line(npc, "talk-drink"), "drink", Sentiment.Polite, $"ask {name} about a drink", thirst >= 40 ? "thirsty" : null));
@@ -193,7 +199,7 @@ public sealed class TalkMenu(GameSession game)
         }
     }
 
-    private void Reply(ActionContext c, Entity npc, string line) => c.Say($"{npc.Name} says, “{line}”");
+    private void Reply(ActionContext c, Entity npc, string line) => c.Say($"{game.People.Subject(npc)} says, “{line}”");
 
     private string Line(Entity npc, string use)
     {
