@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Quest.App;
+using Quest.App.Views;
 
 namespace Quest.Desktop;
 
@@ -19,6 +20,12 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = _model;
+        _model.Files = new StorageFiles(this);
+        _model.Curtain = async load =>
+        {
+            await Splash.ShowWhile(load, _model.ReduceMotion);
+            CommandBox.Focus();
+        };
         Appearance.Follow(Application.Current!, this, _model);
         CommandBox.KeyDown += OnCommandKey;
         KeyDown += (_, e) =>
@@ -49,6 +56,8 @@ public sealed partial class MainWindow : Window
         // Sound plays through OpenAL for as long as the window is open.
         var audio = new OpenAlOutput();
         Closed += (_, _) => audio.Dispose();
+        // Closing the window isn't quitting: the game is there next time. Typing QUIT ends it.
+        Closing += (_, _) => _model.Suspend();
         Opened += async (_, _) =>
         {
             var args = Environment.GetCommandLineArgs();

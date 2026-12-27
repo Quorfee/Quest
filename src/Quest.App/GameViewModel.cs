@@ -22,7 +22,7 @@ public sealed record StoryBlock(string Text, string Kind)
 /// and the text size. All game logic stays in the engine; this only turns its output into something
 /// to bind to.
 /// </summary>
-public sealed class GameViewModel : INotifyPropertyChanged
+public sealed partial class GameViewModel : INotifyPropertyChanged
 {
     public const double SmallestText = 13;
     public const double LargestText = 40;
@@ -47,6 +47,10 @@ public sealed class GameViewModel : INotifyPropertyChanged
     private bool? _reduceMotion;
     private string _latest = string.Empty;
     private Task? _starting;
+    private IReadOnlyList<IPackSource> _packs = [];
+    private bool _debug;
+    private string? _lastStory;
+    private int _lastSeed = 1;
     private GameMap? _map;
     private bool _showMap;
     private MapScale _mapScale;
@@ -367,15 +371,16 @@ public sealed class GameViewModel : INotifyPropertyChanged
     public GameSession? Game => _game;
 
     /// <summary>
-    /// Starts the only installed story (or the one named). The packs come from <paramref name="packsFolder"/>,
-    /// or are looked for next to the program; saves and settings go under <paramref name="dataFolder"/>, or
-    /// the user's local app data. A suspended game is picked up where it was left. Debug mode allows slash commands.
+    /// Starts the story named, or the one last played, or the bundled sandbox. The packs come from
+    /// <paramref name="packsFolder"/>, or are looked for next to the program; saves and settings go under
+    /// <paramref name="dataFolder"/>, or the user's local app data. A suspended game is picked up where it was
+    /// left. Debug mode allows slash commands.
     /// </summary>
     public void Start(string? story = null, int seed = 1, bool debug = false, string? packsFolder = null, string? dataFolder = null, bool noMainQuest = false)
     {
-        if (Prepare(story, seed, packsFolder, dataFolder, noMainQuest) is { } prepared)
+        if (Prepare(story, seed, debug, packsFolder, dataFolder, noMainQuest) is { } options)
         {
-            Begin(prepared(), debug);
+            Begin(Build(options, null), StartFrom.WhereLeft);
         }
     }
 
@@ -389,15 +394,28 @@ public sealed class GameViewModel : INotifyPropertyChanged
 
         async Task Run()
         {
-            if (Prepare(story, seed, packsFolder, dataFolder, noMainQuest) is { } prepared)
+            if (Prepare(story, seed, debug, packsFolder, dataFolder, noMainQuest) is { } options)
             {
-                Begin(await Task.Run(prepared).ConfigureAwait(true), debug);
+                Begin(await Task.Run(() => Build(options, null)).ConfigureAwait(true), StartFrom.WhereLeft);
             }
         }
     }
 
-    /// <summary>Reads the settings and finds the story: what's left is the slow part, or null if there's nothing to play.</summary>
-    private Func<(GameSession? Game, string? Problem)>? Prepare(string? story, int seed, string? packsFolder, string? dataFolder, bool noMainQuest)
+    private enum StartFrom
+    {
+        /// <summary>The suspended game if there is one, else the beginning.</summary>
+        WhereLeft,
+
+        Beginning,
+
+        /// <summary>A save already read by <see cref="Build"/>.</summary>
+        Save,
+    }
+
+    private sealed record Built(GameSession? Game, GameOutput? Opened = null, string? Problem = null);
+
+    /// <summary>Reads the settings and finds the story, or shows why there's nothing to play and returns null.</summary>
+    private GameOptions? Prepare(string? story, int seed, bool debug, string? packsFolder, string? dataFolder, bool noMainQuest)
     {
         LoadSettings(dataFolder);
         packsFolder ??= FindPacks();
@@ -407,48 +425,65 @@ public sealed class GameViewModel : INotifyPropertyChanged
             return null;
         }
 
-        var packs = DirectoryPackSource.FindAll(packsFolder);
+        _packs = DirectoryPackSource.FindAll(packsFolder);
+        _debug = debug;
+        var manifests = _packs.Select(PackLoader.ReadManifest).Where(m => m?.Settings.ContainsKey("title") == true).Select(m => m!).ToList();
+        Stories = [.. manifests.Select(m => new StoryChoice(m.Id, m.Settings["title"], (m.Description ?? string.Empty).Trim())).OrderBy(s => s.Title, StringComparer.Ordinal)];
+        OnPropertyChanged(nameof(Stories));
+        if (story is null && _lastStory is { } last && Stories.Any(s => s.Id == last))
+        {
+            story = last;
+            seed = _lastSeed;
+        }
+
         // The only story installed, else the bundled sandbox, else the first story.
-        var stories = packs.Select(PackLoader.ReadManifest).Where(m => m?.Settings.ContainsKey("title") == true).Select(m => m!).OrderBy(m => m.Id, StringComparer.Ordinal).ToList();
-        story ??= (stories.Count == 1 ? stories[0] : stories.FirstOrDefault(m => m.Settings.GetValueOrDefault("sandbox") == "true") ?? stories.FirstOrDefault())?.Id;
+        story ??= (manifests.Count == 1 ? manifests[0] : manifests.FirstOrDefault(m => m.Settings.GetValueOrDefault("sandbox") == "true") ?? manifests.FirstOrDefault())?.Id;
         if (story is null)
         {
             Show("No story is installed.", "Error");
             return null;
         }
 
-        var options = new GameOptions
-        {
-            Packs = packs,
-            Story = story,
-            Seed = seed,
-            SaveDirectory = Path.Combine(_dataFolder!, "saves", story),
-            AiDialogue = AiDialogueSettings.FromEnvironment(),
-            NoMainQuest = noMainQuest,
-        };
-        return () =>
-        {
-            try
-            {
-                return (GameSession.Start(options), null);
-            }
-            catch (PackLoadException e)
-            {
-                return (null, e.Message);
-            }
-        };
+        return Options(story, seed, noMainQuest);
     }
 
-    private void Begin((GameSession? Game, string? Problem) prepared, bool debug)
+    private GameOptions Options(string story, int seed, bool noMainQuest = false) => new()
     {
-        if (prepared.Game is null)
+        Packs = _packs,
+        Story = story,
+        Seed = seed,
+        SaveDirectory = Path.Combine(_dataFolder!, "saves", story),
+        AiDialogue = AiDialogueSettings.FromEnvironment(),
+        NoMainQuest = noMainQuest,
+    };
+
+    /// <summary>The slow part: makes the world and, given a save, puts the player back in it. Touches nothing on screen.</summary>
+    private static Built Build(GameOptions options, string? save)
+    {
+        try
         {
-            Show(prepared.Problem ?? "The story won't start.", "Error");
+            var game = GameSession.Start(options);
+            return new Built(game, save is null ? null : game.Open(save));
+        }
+        catch (Exception e) when (e is PackLoadException or SaveGameException)
+        {
+            return new Built(null, Problem: e.Message);
+        }
+    }
+
+    private void Begin(Built built, StartFrom from)
+    {
+        if (built.Game is null)
+        {
+            // Any game already running carries on.
+            Show(built.Problem ?? "The story won't start.", "Error");
             return;
         }
 
-        _game = prepared.Game;
-        _game.DebugMode = debug;
+        _game = built.Game;
+        _quit = false;
+        Story.Clear();
+        _game.DebugMode = _debug;
         OnPropertyChanged(nameof(Game));
         _sounds = new SoundLibrary(_game.Content.Packs);
         var library = _sounds;
@@ -456,7 +491,19 @@ public sealed class GameViewModel : INotifyPropertyChanged
         _game.Pictures.Enabled = _showPictures;
         Title = _game.Title;
         OnPropertyChanged(nameof(Title));
-        Show(_game.Resume() ?? _game.Begin());
+        if (_lastStory != _game.StoryId || _lastSeed != _game.Seed)
+        {
+            (_lastStory, _lastSeed) = (_game.StoryId, _game.Seed);
+            SaveSettings();
+        }
+
+        if (from != StartFrom.WhereLeft)
+        {
+            // Whatever was suspended in this story has been left behind on purpose.
+            Unsuspend();
+        }
+
+        Show(built.Opened ?? (from == StartFrom.WhereLeft ? _game.Resume() : null) ?? _game.Begin());
     }
 
     /// <summary>Plays what's in the input line. Returns false when the player quits.</summary>
@@ -724,6 +771,14 @@ public sealed class GameViewModel : INotifyPropertyChanged
             {
                 Set(ref _font, font, nameof(Font));
             }
+            else if (parts is ["story", { Length: > 0 } story])
+            {
+                _lastStory = story;
+            }
+            else if (parts is ["seed", var number] && int.TryParse(number, NumberStyles.Integer, CultureInfo.InvariantCulture, out var seed))
+            {
+                _lastSeed = seed;
+            }
             else if (parts is ["roomy-lines", var roomy])
             {
                 Set(ref _roomyLines, roomy == "on", nameof(RoomyLines));
@@ -782,6 +837,12 @@ public sealed class GameViewModel : INotifyPropertyChanged
             if (_textSizeChosen)
             {
                 lines.Add(string.Create(CultureInfo.InvariantCulture, $"text-size = {TextSize}"));
+            }
+
+            if (_lastStory is not null)
+            {
+                lines.Add($"story = {_lastStory}");
+                lines.Add(string.Create(CultureInfo.InvariantCulture, $"seed = {_lastSeed}"));
             }
 
             if (_reduceMotion is { } reduce)

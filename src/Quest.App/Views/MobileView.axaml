@@ -16,8 +16,17 @@
     <!-- Status, with the view and reading options at hand. -->
     <Border Grid.Row="0" Classes="panel" BorderThickness="0,0,0,1" Padding="12,4">
       <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
-        <TextBlock Classes="status place" Text="{Binding Place}" />
-        <TextBlock Grid.Row="1" Grid.ColumnSpan="6" Classes="status" Text="{Binding Progress}" Margin="0,2" />
+        <Button Classes="tool" HorizontalAlignment="Left" Margin="0" Content="Game" AutomationProperties.Name="Game menu: stories and saved games">
+          <Button.Flyout>
+            <Flyout>
+              <views:GamePanel />
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <WrapPanel Grid.Row="1" Grid.ColumnSpan="6" Margin="0,4,0,2">
+          <TextBlock Classes="status place" Text="{Binding Place}" Margin="0,0,14,0" />
+          <TextBlock Classes="status" Text="{Binding Progress}" />
+        </WrapPanel>
         <Button Grid.Column="5" Classes="tool" AutomationProperties.Name="Sound settings">
           <PathIcon Width="18" Height="18" Data="M3,9 V15 H7 L12,20 V4 L7,9 Z M15,8 Q18,12 15,16 L16.2,17.5 Q20.5,12 16.2,6.5 Z" />
           <Button.Flyout>

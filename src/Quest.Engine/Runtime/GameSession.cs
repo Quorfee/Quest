@@ -587,24 +587,32 @@ public sealed class GameSession
             return null;
         }
 
-        var output = new GameOutput();
         try
         {
-            SaveGame.Read(this, path);
-            output.Add(OutputKind.Title, Title);
-            output.Add(OutputKind.Notice, "You pick up where you left off.");
-            Describer.Describe(Player, output, full: true);
+            return Open(path);
         }
         catch (SaveGameException)
         {
             // A suspended game from an older version, or cut short: start afresh rather than fail.
-            output = null;
+            return null;
         }
         finally
         {
             File.Delete(path);
         }
+    }
 
+    /// <summary>
+    /// Opens the player's place in a save of this story and seed (see <see cref="SaveGame.Inspect"/>).
+    /// Throws <see cref="SaveGameException"/> if it can't be read, after which this session is no longer fit to play.
+    /// </summary>
+    public GameOutput Open(string path)
+    {
+        var output = new GameOutput();
+        SaveGame.Read(this, path);
+        output.Add(OutputKind.Title, Title);
+        output.Add(OutputKind.Notice, "You pick up where you left off.");
+        Describer.Describe(Player, output, full: true);
         return output;
     }
 
