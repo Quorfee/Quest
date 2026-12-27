@@ -174,6 +174,47 @@ public sealed partial class GameViewModel
         }
     }
 
+    private string? NotesPath => _dataFolder is null ? null : Path.Combine(_dataFolder, Feedback.FileName);
+
+    /// <summary>How many playtesting notes are kept on this device.</summary>
+    public int Notes => NotesPath is { } path ? Feedback.Count(path) : 0;
+
+    /// <summary>Keeps a playtesting note about the game as it stands. False if there was nothing to keep.</summary>
+    public bool AddNote(string? note)
+    {
+        if (_game is null || string.IsNullOrWhiteSpace(note))
+        {
+            return false;
+        }
+
+        var problem = _game.Feedback.Add(note);
+        Tell(problem ?? "Noted, thank you.", problem is null ? OutputKind.Notice : OutputKind.Error);
+        return problem is null;
+    }
+
+    /// <summary>Gives the player their notes as a file to send on, if they choose to.</summary>
+    public async Task ExportNotes(ISaveFiles files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        if (NotesPath is not { } path || !File.Exists(path))
+        {
+            Tell("You haven't made any notes yet.", OutputKind.Error);
+            return;
+        }
+
+        try
+        {
+            if (await files.Give(Feedback.FileName, await File.ReadAllBytesAsync(path).ConfigureAwait(true)).ConfigureAwait(true))
+            {
+                Tell($"Saved your notes as \"{Feedback.FileName}\". It has what you wrote, and what was going on in the game each time.", OutputKind.Notice);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Tell("Your notes couldn't be saved there.", OutputKind.Error);
+        }
+    }
+
     private Task Switch(GameOptions options, string? save) => Curtain(async () =>
     {
         // Read the save before the running game is kept, in case it's the very one being replaced.

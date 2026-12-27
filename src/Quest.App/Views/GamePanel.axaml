@@ -32,6 +32,12 @@
       <TextBlock Classes="place" Text="Another device" Margin="0,12,0,0" AutomationProperties.HeadingLevel="2" />
       <Button Content="Save this game to a file" Click="OnExport" MinHeight="44" HorizontalAlignment="Stretch" />
       <Button Content="Open a game from a file" Click="OnImport" MinHeight="44" HorizontalAlignment="Stretch" />
+
+      <TextBlock Classes="place" Text="What do you think?" Margin="0,12,0,0" AutomationProperties.HeadingLevel="2" />
+      <TextBox x:Name="NoteBox" MinHeight="88" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="Too hard? Confusing? Lovely?" AutomationProperties.Name="A note about the game" />
+      <Button Content="Keep this note" Click="OnNote" MinHeight="44" HorizontalAlignment="Stretch" />
+      <Button x:Name="NotesButton" Content="Save my notes to a file" Click="OnNotes" MinHeight="44" HorizontalAlignment="Stretch" />
+      <TextBlock Classes="label" Text="Notes stay on this device, with your last few turns, until you send the file to someone." TextWrapping="Wrap" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

@@ -169,7 +169,7 @@ creatures:
     temper: fierce
     doing: pacing at the edge of the trees
     habitats: [forest, hills, mountains]
-    group: 2-4
+    group: 2-3
     chance: 0.06
     den: wolf-den
     den-loot: [bones, bones]

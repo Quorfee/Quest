@@ -4,7 +4,7 @@ using Quest.Engine.Runtime;
 
 namespace Quest.App.Views;
 
-/// <summary>Saved games through the system's own open and save dialogs.</summary>
+/// <summary>Saved games and notes through the system's own open and save dialogs.</summary>
 public sealed class StorageFiles(Control owner) : ISaveFiles
 {
     // Phones go by type rather than extension, and none knows this one, so opening offers every file.
@@ -18,12 +18,13 @@ public sealed class StorageFiles(Control owner) : ISaveFiles
             return false;
         }
 
+        var game = name.EndsWith(SaveGame.Extension, StringComparison.Ordinal);
         using var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Save this game to a file",
+            Title = game ? "Save this game to a file" : "Save your notes to a file",
             SuggestedFileName = name,
-            DefaultExtension = SaveGame.Extension.TrimStart('.'),
-            FileTypeChoices = [Save],
+            DefaultExtension = Path.GetExtension(name).TrimStart('.'),
+            FileTypeChoices = [game ? Save : FilePickerFileTypes.TextPlain],
         }).ConfigureAwait(true);
         if (file is null)
         {

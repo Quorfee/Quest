@@ -13,6 +13,8 @@ public class MarketTests
 {
     private static readonly Cause Test = Cause.Of("test");
 
+    private static readonly string[] Tools = ["sword", "spear", "mace", "lockpicks", "grimoire", "scrap-of-verse"];
+
     private static (GameSession Game, Entity Brannagh) AtTheInn(double coins = 0)
     {
         var game = Sample.NewGame();
@@ -164,5 +166,25 @@ public class MarketTests
                 Assert.True(game.Market.AskingPrice(shop, item, game.Player) >= 1);
             }
         }
+    }
+
+    /// <summary>Everything a hero is meant to fight, sneak or work magic with is on sale in some town on the island.</summary>
+    [Fact]
+    public void AnIslandTownSellsWhatAHeroNeeds()
+    {
+        var content = PackLoader.Load([new DirectoryPackSource(Path.Combine(Repo.Packs, "base")), new DirectoryPackSource(Path.Combine(Repo.Packs, "isle"))], "isle");
+        var town = content.Residents.Values.Single(r => r.Where.Contains("town"));
+        var sold = town.Fixed.Keys
+            .Select(trade => content.Get<OccupationDefinition>(Id.Parse(trade)))
+            .SelectMany(o => o.Sells.Keys.Select(item => Id.Qualify(item, o.Id.Namespace)))
+            .ToHashSet();
+
+        var needed = content.Items.Values
+            .Where(i => i.Behaviours.ContainsKey("wearable") || i.Behaviours.ContainsKey("essence"))
+            .Select(i => i.Id)
+            .Concat(Tools.Select(i => Id.Of("base", i)))
+            .Except([Id.Of("base", "bronze-torc")]);   // found in old dens and barrows
+
+        Assert.Empty(needed.Except(sold));
     }
 }
