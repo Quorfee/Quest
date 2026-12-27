@@ -80,7 +80,8 @@ verbs:
   - { id: restore, words: [restore, load], takes: topic, meta: true, usage: "restore (or restore my-name)" }
   - { id: undo, words: [undo, oops], takes: none, meta: true }
   - { id: again, words: [again, g], takes: none, meta: true }
+  - { id: credits, words: [credits, licences, licenses], takes: topic, meta: true, usage: "credits (or credits in full)" }
   - { id: help, words: [help, hint, hints, verbs, about], takes: none, meta: true }
   - { id: quit, words: [quit, q, exit game], takes: none, meta: true }
   - { id: time, words: [time], takes: none, meta: true }
-  - { id: status, words: [status, health, stats, diagnose], takes: none, meta: true }
+  - { id: status, words: [status, health, stats, diagnose, examine me, examine myself, x me, look at me, look at myself, check myself], takes: none, meta: true }

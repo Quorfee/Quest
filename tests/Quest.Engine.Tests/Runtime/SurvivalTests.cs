@@ -114,4 +114,16 @@ public class SurvivalTests
         Assert.Contains("You make a campfire.", game.Submit("make campfire").Text, StringComparison.Ordinal);
         Assert.True(NeedsSystem.NearFire(game, game.Player));
     }
+
+    [Theory]
+    [InlineData("examine me")]
+    [InlineData("x me")]
+    [InlineData("look at myself")]
+    public void LookingAtYourselfTellsHowYouAre(string words)
+    {
+        var game = Sample.NewGame();
+        game.Begin();
+
+        Assert.Equal(game.Submit("status").Text, game.Submit(words).Text);
+    }
 }
