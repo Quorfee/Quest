@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Quest</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="description" content="A text adventure on a whole living island.">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="quest.css">
+</head>
+<body>
+  <div id="out"></div>
+  <!-- The game is a drawing, so each reply is also written here for screen readers to speak. -->
+  <div id="spoken" class="unseen" role="log" aria-live="polite" aria-label="Story"></div>
+  <main id="splash">
+    <img class="light" src="lockup-espresso.png" alt="Quest by Quorfee">
+    <img class="dark" src="lockup-cream.png" alt="Quest by Quorfee">
+    <progress id="progress" aria-label="Loading Quest"></progress>
+    <p id="trouble" role="alert" hidden>Quest couldn't start. It needs an up-to-date Chrome, Edge, Firefox or Safari. Reloading the page may help.</p>
+  </main>
+  <dialog id="ended">
+    <p>Thanks for playing.</p>
+    <button onclick="location.reload()">Play again</button>
+  </dialog>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
