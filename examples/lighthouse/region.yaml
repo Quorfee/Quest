@@ -1,0 +1,18 @@
+# The ground, laid out in blocks a metre across. X runs east and Y runs north. A rectangle is
+# written "x0,y0 - x1,y1".
+regions:
+  - id: point
+    name: Skerry Point
+    width: 64
+    depth: 64
+    start: 10,30
+    roads:
+      - { from: "2,30 - 46,30", width: 3 }
+    buildings:
+      # The keeper's cottage, with its door on the lane.
+      - { at: "20,33 - 28,39", door: south }
+      # The lighthouse, tall and stone-built.
+      - { at: "44,33 - 50,39", walls: base:masonry, roof: base:masonry, door: south, height: 6 }
+    hills:
+      # A low cliff with a cave in it, where the wreckers used to hide things.
+      - { at: "30,6 - 58,24", height: 6, cave: "38,11 - 45,16", mouth: north }

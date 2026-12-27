@@ -418,6 +418,7 @@ public sealed partial class GameViewModel : INotifyPropertyChanged
     private GameOptions? Prepare(string? story, int seed, bool debug, string? packsFolder, string? dataFolder, bool noMainQuest)
     {
         LoadSettings(dataFolder);
+        var players = packsFolder is null ? InstalledPacks.PlayersFolder : null;
         packsFolder ??= FindPacks();
         if (packsFolder is null)
         {
@@ -425,7 +426,7 @@ public sealed partial class GameViewModel : INotifyPropertyChanged
             return null;
         }
 
-        _packs = DirectoryPackSource.FindAll(packsFolder);
+        _packs = InstalledPacks.Find(packsFolder, players);
         _debug = debug;
         var manifests = _packs.Select(PackLoader.ReadManifest).Where(m => m?.Settings.ContainsKey("title") == true).Select(m => m!).ToList();
         Stories = [.. manifests.Select(m => new StoryChoice(m.Id, m.Settings["title"], (m.Description ?? string.Empty).Trim())).OrderBy(s => s.Title, StringComparer.Ordinal)];

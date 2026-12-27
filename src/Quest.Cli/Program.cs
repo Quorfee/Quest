@@ -22,7 +22,12 @@ if (packsDirectory is null || !Directory.Exists(packsDirectory))
     return 2;
 }
 
-var packs = DirectoryPackSource.FindAll(packsDirectory);
+var packs = InstalledPacks.Find(packsDirectory, options.PacksDirectory is null ? InstalledPacks.PlayersFolder : null);
+if (options.Check is { } check)
+{
+    return PackCheck.Run(packs, check, Console.Out);
+}
+
 var stories = Launcher.Stories(packs);
 if (options.ListStories)
 {

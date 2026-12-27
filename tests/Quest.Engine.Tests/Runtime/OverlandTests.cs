@@ -143,7 +143,7 @@ public class OverlandTests
         }
 
         Assert.NotNull(lost);
-        Assert.Equal(home, game.Overland.JourneyTarget(game.Player));
+        Assert.Equal(home, game.Overland.JourneyTarget(game.Player)?.Settlement);
 
         SetWeather(game, "base:clear");
         var on = game.Submit("continue").Text;

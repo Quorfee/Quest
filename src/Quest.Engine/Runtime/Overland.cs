@@ -110,11 +110,14 @@ public sealed class Overland(GameSession game)
             .FirstOrDefault();
 
     /// <summary>Remembers settlements, as on arriving or reading a signpost.</summary>
-    public void Learn(Entity actor, IEnumerable<Settlement> settlements, Cause cause)
+    public void Learn(Entity actor, IEnumerable<Settlement> settlements, Cause cause) =>
+        Remember(actor, settlements.Select(s => s.Name), cause);
+
+    private void Remember(Entity actor, IEnumerable<string> places, Cause cause)
     {
         var names = Remembered(actor);
         var before = names.Count;
-        names.UnionWith(settlements.Select(s => s.Name));
+        names.UnionWith(places);
         if (names.Count != before)
         {
             game.Ledger.SetProperty(actor.Id, KnownProperty, string.Join('|', names.Order(StringComparer.Ordinal)), cause);
@@ -123,6 +126,51 @@ public sealed class Overland(GameSession game)
 
     private static HashSet<string> Remembered(Entity actor) =>
         actor.Property(KnownProperty) is { Length: > 0 } list ? [.. list.Split('|')] : [];
+
+    // ---- Sites ------------------------------------------------------------------------------------
+
+    /// <summary>Somewhere to head for on the island: a settlement, or a place a pack has put in the wilds.</summary>
+    public sealed record Goal(string Name, PlanCell Cell, Settlement? Settlement);
+
+    /// <summary>The set pieces packs have written a place for, by the name they gave it.</summary>
+    public IReadOnlyList<Goal> Sites =>
+        Island is { } island
+            ? [.. island.Plan.SetPieces.Where(p => game.Content.Places.ContainsKey(p.Rule.Place)).Select(p => new Goal(game.Content.Places[p.Rule.Place].Name, p.Cell, null))]
+            : [];
+
+    /// <summary>The sites people in a settlement speak of: those nearer to it than to any other.</summary>
+    public IReadOnlyList<Goal> SpokenOf(Settlement town) =>
+        [.. Sites.Where(site => Island!.Plan.Settlements.MinBy(s => s.Cell.DistanceTo(site.Cell)) == town)];
+
+    /// <summary>Remembers the sites a settlement's people speak of, and the one the player is standing in.</summary>
+    internal void LearnSites(Entity actor, Settlement? town, Place? here, Cause cause)
+    {
+        var known = (town is null ? [] : SpokenOf(town)).Concat(Sites.Where(s => s.Name == here?.Area?.Name)).Select(s => s.Name).ToList();
+        if (known.Count > 0)
+        {
+            Remember(actor, known, cause);
+        }
+    }
+
+    /// <summary>The settlement or site named in what the player typed, known to them or not.</summary>
+    public Goal? GoalNamed(string text)
+    {
+        if (Named(text) is { } town)
+        {
+            return new Goal(town.Name, town.Cell, town);
+        }
+
+        return Sites
+            .Where(s => text.Contains(Bare(s.Name), StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(s => s.Name.Length)
+            .FirstOrDefault();
+    }
+
+    /// <summary>Whether the player knows the way to a settlement or site.</summary>
+    public bool Knows(Entity actor, Goal goal) =>
+        goal.Settlement is { } town ? Known(actor).Contains(town) : Remembered(actor).Contains(goal.Name);
+
+    private static string Bare(string name) => name.StartsWith("the ", StringComparison.OrdinalIgnoreCase) ? name[4..] : name;
 
     // ---- Landmarks ---------------------------------------------------------------------------------
 
@@ -244,6 +292,10 @@ public sealed class Overland(GameSession game)
             var from = island.Node(here.Cell);
             var list = Text.List(ways.Select(w => $"{w.Name} ({Directions.FromOffset(island.Node(w.Cell).X - from.X, island.Node(w.Cell).Y - from.Y).Name()})"));
             lines.Add($"A weathered signpost points the way to {list}.");
+            if (SpokenOf(here) is { Count: > 0 } sites)
+            {
+                lines.Add($"Folk here speak of {Text.List(sites.Select(s => $"{s.Name} ({Directions.FromOffset(island.Node(s.Cell).X - from.X, island.Node(s.Cell).Y - from.Y).Name()})"))}.");
+            }
         }
 
         return string.Join(' ', lines);
@@ -419,10 +471,10 @@ public sealed class Overland(GameSession game)
     }
 
     /// <summary>
-    /// Walks the actor to a settlement. Returns true if the journey was cut short (something on the
+    /// Walks the actor to a settlement or site. Returns true if the journey was cut short (something on the
     /// road, or lost in fog), leaving the actor on the way and able to carry on.
     /// </summary>
-    public bool Travel(ActionContext c, Settlement to)
+    public bool Travel(ActionContext c, Goal to)
     {
         var island = Island!;
         var plan = island.Plan;
@@ -520,10 +572,14 @@ public sealed class Overland(GameSession game)
         c.Output.Add(OutputKind.Message, nightAny
             ? $"You press on through the dark, and after {span} on the way you come to {to.Name}."
             : $"After {span} on the way you come to {to.Name}.");
-        game.Ledger.SetPosition(c.Actor.Id, island.StartIn(to), c.Cause($"you reach {to.Name}"));
+        game.Ledger.SetPosition(c.Actor.Id, island.DryNear(island.Node(to.Cell).X, island.Node(to.Cell).Y), c.Cause($"you reach {to.Name}"));
         game.Ledger.SetProperty(c.Actor.Id, Verbs.MovementVerbs.Journey, null, c.Cause("you arrive"));
         game.Ledger.SetTier(TravelTier.Room, c.Cause($"you reach {to.Name}"));
-        Learn(c.Actor, Signposted(to).Append(to), c.Cause($"you reach {to.Name}"));
+        if (to.Settlement is { } town)
+        {
+            Learn(c.Actor, Signposted(town).Append(town), c.Cause($"you reach {to.Name}"));
+        }
+
         c.Elapsed = elapsed;
         return false;
     }
@@ -553,7 +609,7 @@ public sealed class Overland(GameSession game)
         }
     }
 
-    private void Stop(ActionContext c, Settlement to, BlockPos spot, TimeSpan elapsed, string why)
+    private void Stop(ActionContext c, Goal to, BlockPos spot, TimeSpan elapsed, string why)
     {
         game.Ledger.SetPosition(c.Actor.Id, spot, c.Cause(why));
         game.Ledger.SetProperty(c.Actor.Id, Verbs.MovementVerbs.Journey, JourneyPrefix + to.Name, c.Cause(why));
@@ -581,10 +637,10 @@ public sealed class Overland(GameSession game)
         return options.Count > 0 ? options[game.Random.Next(options.Count)] : near;
     }
 
-    /// <summary>The settlement an interrupted journey was heading for.</summary>
-    public Settlement? JourneyTarget(Entity actor) =>
+    /// <summary>Where an interrupted journey was heading.</summary>
+    public Goal? JourneyTarget(Entity actor) =>
         actor.Property(Verbs.MovementVerbs.Journey) is { } journey && journey.StartsWith(JourneyPrefix, StringComparison.Ordinal)
-            ? Island?.Plan.Settlements.FirstOrDefault(s => s.Name == journey[JourneyPrefix.Length..])
+            ? GoalNamed(journey[JourneyPrefix.Length..])
             : null;
 
     private static string Lower(string text) => text.Length > 0 ? char.ToLower(text[0], CultureInfo.InvariantCulture) + text[1..] : text;

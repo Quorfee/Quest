@@ -1,3 +1,4 @@
+using Quest.Engine.Packs;
 using Quest.Engine.Runtime;
 
 namespace Quest.Cli.Tests;
@@ -50,6 +51,52 @@ public class CliOptionsTests
         Assert.True(CliOptions.Parse(["--seed"], out var missing).Help);
         Assert.Contains("needs a value", missing, StringComparison.Ordinal);
     }
+}
+
+public class PackCheckTests
+{
+    private static readonly IReadOnlyList<IPackSource> Installed = DirectoryPackSource.FindAll(Launcher.FindPacks()!);
+
+    private static (int Code, string Text) Run(string pack)
+    {
+        var output = new StringWriter();
+        return (PackCheck.Run(Installed, pack, output), output.ToString());
+    }
+
+    [Fact]
+    public void An_installed_pack_can_be_checked_by_id()
+    {
+        var (code, text) = Run("brackenford");
+
+        Assert.Equal(0, code);
+        Assert.Contains("No problems found. The story starts and plays.", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_pack_being_written_is_checked_by_its_folder_even_with_a_broken_manifest()
+    {
+        var folder = Directory.CreateTempSubdirectory("quest-pack").FullName;
+        try
+        {
+            Assert.Equal(2, Run(folder).Code);
+
+            File.WriteAllText(Path.Combine(folder, "pack.yaml"), "id: tale\nname: Tale");
+            var (code, text) = Run(folder);
+            Assert.Equal(1, code);
+            Assert.Contains("version", text, StringComparison.OrdinalIgnoreCase);
+
+            File.WriteAllText(Path.Combine(folder, "pack.yaml"), "id: tale\nname: Tale\nversion: 1.0.0\ndepends: { base: '*' }");
+            Assert.Equal(0, Run(folder).Code);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void A_pack_that_is_not_there_is_said_to_be_missing() =>
+        Assert.Equal(2, Run("no-such-pack").Code);
 }
 
 public class RendererTests

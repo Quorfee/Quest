@@ -1,4 +1,5 @@
 using Quest.Engine.Core;
+using Quest.Engine.Packs;
 
 namespace Quest.Engine.Content;
 
@@ -198,6 +199,7 @@ public sealed record RecipeDefinition : IDefinition
     public int Count { get; init; } = 1;
 
     /// <summary>Ingredient item ids (bare names are in the recipe's pack) to how many are used up.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, int> Needs { get; init; } = new Dictionary<string, int>();
 
     /// <summary>A tool kind that must be carried but is not used up (<c>knife</c>).</summary>

@@ -1,0 +1,22 @@
+# 'mode: extend' changes a definition in another pack: name it in full, and give only what is new.
+islands:
+  - id: base:island
+    mode: extend
+    hamlets: 14            # emptier than the Open Isle
+    set-pieces:
+      # On high ground, a good way from anyone. The words for it are in places/leaning-stone.md.
+      - { place: leaning-stone, biomes: [moor, heath, hills], high: true, remote: 4 }
+
+occupations:
+  - id: base:innkeeper
+    mode: extend
+    sells: { honey-bread: 2 }
+    knowledge:
+      - topic: leaning-stone
+        keywords: [stone, leaning, wight, moor]
+        says: "The old stone? There's a bowl under it people used to leave things in. Nobody takes from it. Nobody who came back."
+
+travel-events:
+  - { id: rooting, text: "Something has turned the verge over in long furrows. The mud is still wet.", chance: 0.15, biomes: [forest] }
+  - { id: bees, text: "You walk through a hum so deep you feel it in your teeth, and out the other side.", chance: 0.1, biomes: [forest, heath], night: false }
+  - { id: tusker, text: "The bracken shakes, and something very large and very angry comes out of it.", chance: 0.02, biomes: [forest], road: false, creature: old-tusker }

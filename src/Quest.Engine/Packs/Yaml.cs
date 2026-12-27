@@ -30,6 +30,7 @@ internal static class Yaml
             .WithTypeConverter(new VersionRequirementConverter())
             .WithTypeConverter(new EnumConverter())
             .WithNodeTypeResolver(new ReadOnlyCollectionResolver())
+            .WithEnforceRequiredMembers()
             .Build()
             .Deserialize<T>(text);
 

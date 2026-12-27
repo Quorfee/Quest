@@ -54,7 +54,8 @@ public static partial class PackLoader
             }
             catch (System.Reflection.TargetInvocationException ex) when (ex.InnerException is YamlException or FormatException)
             {
-                errors.Add($"{entry.Kind.Singular} '{entry.Id}' ({entry.File}): {Describe(ex.InnerException)}");
+                // Read back from the merged data, so any line number is not one in the author's file.
+                errors.Add($"{entry.Kind.Singular} '{entry.Id}' ({entry.File}): {(ex.InnerException is YamlException yaml ? Problem(yaml) : ex.InnerException.Message)}");
             }
         }
 
@@ -188,7 +189,8 @@ public static partial class PackLoader
             var ancestors = Ancestors(packId, packs);
             foreach (var path in pack.Source.Files())
             {
-                if (path == ManifestFile)
+                // A README is for people, not the game.
+                if (path is ManifestFile or "README.md")
                 {
                     continue;
                 }
@@ -222,7 +224,7 @@ public static partial class PackLoader
                 {
                     if (ContentKinds.Find(key.ToString()!) is not { } kind)
                     {
-                        errors.Add($"{where}: '{key}' is not a kind of content. Known kinds: {string.Join(", ", ContentKinds.All.Select(k => k.Key))}.");
+                        errors.Add($"{where}: '{key}' is not a kind of content.{Suggestion.For(key.ToString()!, ContentKinds.All.Select(k => k.Key))} Known kinds: {string.Join(", ", ContentKinds.All.Select(k => k.Key))}.");
                     }
                     else if (value is not List<object?> list || list.Any(e => e is not Dictionary<object, object?>))
                     {
@@ -302,6 +304,11 @@ public static partial class PackLoader
         data.Remove("mode");
         data["id"] = id.ToString();
         entries.TryGetValue((kind, id), out var existing);
+        if (id.Namespace != packId)
+        {
+            // Its bare names are this pack's, whichever pack's definition they go into.
+            Namespacing.Qualify(data, kind.Type, packId);
+        }
 
         switch (mode)
         {
@@ -388,7 +395,7 @@ public static partial class PackLoader
 
             if (!content.Groups<T>().ContainsKey(reference))
             {
-                errors.Add($"{owner} refers to {ContentKinds.For<T>().Singular} '{reference}', which no loaded pack defines.");
+                errors.Add($"{owner} refers to {ContentKinds.For<T>().Singular} '{reference}', which no loaded pack defines.{Suggestion.For(reference, content.Of<T>().Keys.Concat(content.Groups<T>().Keys))}");
             }
             else if (!groupAllowed)
             {
@@ -748,10 +755,15 @@ public static partial class PackLoader
 
     private static string Describe(Exception ex) => ex switch
     {
-        YamlException { InnerException: { } inner } yaml => $"line {yaml.Start.Line}: {inner.Message}",
-        YamlException yaml => $"line {yaml.Start.Line}: {yaml.Message}",
+        YamlException yaml => $"line {yaml.Start.Line}: {Problem(yaml)}",
         _ => ex.Message,
     };
+
+    private static string Problem(YamlException ex)
+    {
+        var message = ex.InnerException?.Message ?? ex.Message;
+        return Suggestion.FieldProblem(message) ?? Suggestion.FieldProblem(ex.Message) ?? message;
+    }
 
     private sealed record LoadedPack(PackManifest Manifest, IPackSource Source);
 

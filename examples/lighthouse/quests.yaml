@@ -1,0 +1,43 @@
+quests:
+  - id: lamp
+    name: The Lamp at Skerry Point
+    # Roles, not names: if Morwenna dies, someone else can take the oil.
+    roles:
+      keeper: { role: lamp-keeper, recast: [kin, anyone] }
+      wrecker: { role: wrecker, recast: [] }
+    # A quest is a list of stages. The first with nothing to wait for is reached at once; after that,
+    # 'next' lists what can follow, and the first whose conditions are met wins.
+    stages:
+      - id: dark
+        journal: "The lighthouse on Skerry Point is dark, with a ship out in it. The keeper's cottage is up the lane."
+        next: [asked, found]
+      - id: asked
+        when: [{ fact: heard-of-oil }]
+        points: 5
+        journal: "{keeper} needs oil for the lamp. There may be some in the cave south of the Point, under the cliff."
+        next: [found]
+        fallbacks:
+          - after: 2 hours
+            text: "(The ship's bell is nearer now. The oil is in the cave, on the south side of the Point.)"
+      - id: found
+        when: [{ has: oil-can }]
+        points: 10
+        text: "(Lamp oil. {keeper} is waiting for it.)"
+        journal: "You have the oil. Take it to {keeper}."
+        next: [lit, sold]
+      - id: lit
+        when: [{ gave: oil-can, gave-to: keeper }]
+        points: 15
+        ends: true
+        journal: "The light is burning on Skerry Point."
+        text: >
+          {keeper} takes the can without a word and goes out into the wind. You wait. Then the whole
+          window turns gold, and goes dark, and turns gold again, and out beyond the skerries the bell
+          stops ringing.
+      - id: sold
+        when: [{ gave: oil-can, gave-to: wrecker }]
+        ends: true
+        journal: "The Point stayed dark."
+        text: >
+          {wrecker} tips the oil out on the grass, slowly, to the last drop. A little after midnight
+          the bell stops ringing. In the morning there is plenty on the beach for everyone.

@@ -176,10 +176,22 @@ jobs:
           find out/Quest -name '*.pdb' -delete
           cd out && zip --quiet --recurse-paths "../Quest-${{ matrix.rid }}.zip" Quest
 
+      # The command-line version, with what somebody writing a pack needs beside it.
+      - name: Publish the command-line version
+        run: |
+          dotnet publish src/Quest.Cli --configuration Release --runtime ${{ matrix.rid }} \
+            --self-contained -p:DebugType=none -p:GenerateDocumentationFile=false \
+            -p:Version="$BUILD_VERSION" --output out/quest-cli
+          find out/quest-cli -name '*.pdb' -delete
+          mkdir out/quest-cli/docs
+          cp docs/MODDING.md docs/PACKS.md out/quest-cli/docs/
+          cp --recursive examples out/quest-cli/
+          cd out && zip --quiet --recurse-paths "../Quest-cli-${{ matrix.rid }}.zip" quest-cli
+
       - uses: actions/upload-artifact@v4
         with:
           name: quest-${{ matrix.rid }}
-          path: Quest-${{ matrix.rid }}.zip
+          path: Quest-*.zip
           if-no-files-found: error
 
   web:
@@ -251,6 +263,7 @@ jobs:
           - **Android**: open `Quest-android.apk` on the phone and allow installs from your browser or file app.
           - **Windows**: unzip `Quest-win-x64.zip` and run `Quest.exe`.
           - **Linux**: unzip `Quest-linux-x64.zip` and run `./Quest`.
+          - **Command line, and writing your own packs**: `Quest-cli-win-x64.zip` or `Quest-cli-linux-x64.zip`. Start with `docs/MODDING.md`.
           - **Web**: `Quest-web.zip` is the browser version, to put on a web host.
           NOTES
           gh release create "beta-$BUILD_VERSION" files/* --latest \

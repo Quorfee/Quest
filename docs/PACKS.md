@@ -1,7 +1,9 @@
 # Writing Quest packs
 
 A Quest pack is a folder of YAML and Markdown files with a `pack.yaml` manifest. This page grows as
-the engine does; for the design behind it see [PLAN.md](PLAN.md).
+the engine does; for the design behind it see [PLAN.md](PLAN.md). New to packs? Start with
+[Making your own Quest pack](MODDING.md), which builds one step by step. `quest --check <pack>` checks
+one for mistakes.
 
 ## Adding, extending and overriding
 
@@ -14,6 +16,9 @@ items:
     mode: extend      # merge these fields into it (or 'override' to replace it)
     weight: 1
 ```
+
+Bare names inside it are still your own pack's: `sells: { honey: 2 }` added to `base:innkeeper` by pack
+`wilder-isle` is `wilder-isle:honey`.
 
 ## Groups and variants
 
@@ -51,7 +56,9 @@ How a variant's fields combine with its parent's:
 | `=+2` | sets the value outright, even where it looks relative |
 
 - Chains can go several levels deep (bear, brown bear, cave bear). Loops and missing parents are load errors.
-- A bare `like:` names something in your own pack; use `like: base:bear` for another pack's.
+- A bare `like:` names something in your own pack; use `like: base:bear` for another pack's. What a
+  variant inherits still means the other pack's things (its loot, its den), and so takes its full
+  name to remove: `-loot: [base:bones]`.
 - Variants are worked out after every pack has loaded, so a pack that extends `base:bear` changes every bear.
 - Places, NPCs, loot and recipe products must name a concrete variant. A recipe ingredient may name a
   group: `needs: { axe: 1 }` takes any axe.
@@ -317,7 +324,10 @@ coarse plan of `size` × `size` cells, each `cell` blocks across:
    (a ford town ends in -ford, a harbour in -mouth or -hithe).
 5. **Roads**: least-cost paths that prefer easy ground, join every settlement, and cross water only
    at a ford, a bridge or a ferry.
-6. **Set pieces**: each `set-pieces` rule puts an authored place where the geography suits it.
+6. **Set pieces**: each `set-pieces` rule puts an authored place where the geography suits it. The
+   place's own name, prose, nouns and tags are used, and its items and any creature that lists it
+   under `places` are put there when the player first comes. People in the nearest settlement
+   speak of it, and from then on `go to <its name>` works.
 
 ```yaml
 islands:

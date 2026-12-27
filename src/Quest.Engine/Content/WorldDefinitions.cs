@@ -1,4 +1,5 @@
 using Quest.Engine.Core;
+using Quest.Engine.Packs;
 using Quest.Engine.World;
 
 namespace Quest.Engine.Content;
@@ -46,6 +47,7 @@ public sealed record PlaceDefinition : IDefinition
     public IReadOnlyDictionary<string, string> Seasons { get; init; } = new Dictionary<string, string>();
 
     /// <summary>Things that can be gathered here, item id (bare names in this pack) to how many.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, int> Resources { get; init; } = new Dictionary<string, int>();
 
     /// <summary>What can interrupt a journey through here.</summary>
@@ -215,6 +217,7 @@ public sealed record WeatherDefinition : IDefinition
     public double Chill { get; init; }
 
     /// <summary>Weather id (bare names in this pack) to relative chance of changing to it each hour.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, double> Next { get; init; } = new Dictionary<string, double>();
 }
 
