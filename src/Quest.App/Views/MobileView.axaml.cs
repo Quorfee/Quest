@@ -4,6 +4,7 @@ using Avalonia.Controls.Platform;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Quest.Engine.Runtime;
 
 namespace Quest.App.Views;
@@ -26,6 +27,9 @@ public sealed partial class MobileView : UserControl
 
     /// <summary>Raised when the player quits, so the host can close the app.</summary>
     public event EventHandler? Quit;
+
+    /// <summary>Covers the view with the splash until <paramref name="loading"/> is done.</summary>
+    public Task ShowSplashWhile(Func<Task> loading) => Splash.ShowWhile(loading, Model?.ReduceMotion ?? false);
 
     private GameViewModel? Model => DataContext as GameViewModel;
 
@@ -102,13 +106,41 @@ public sealed partial class MobileView : UserControl
 
     private void OnChip(object? sender, RoutedEventArgs e)
     {
-        if (sender is Control { DataContext: Chip chip } && Model?.Tap(chip) == false)
+        if (sender is Control { DataContext: Chip chip } button)
         {
-            Quit?.Invoke(this, EventArgs.Empty);
+            var focused = button.IsFocused;
+            if (Model?.Tap(chip) == false)
+            {
+                Quit?.Invoke(this, EventArgs.Empty);
+            }
+            else if (focused)
+            {
+                FocusChips();
+            }
         }
     }
 
-    private void OnBack(object? sender, RoutedEventArgs e) => Model?.Back();
+    private void OnBack(object? sender, RoutedEventArgs e)
+    {
+        Model?.Back();
+        FocusChips();
+    }
+
+    /// <summary>
+    /// The chip just used has gone, and focus with it. Put it on what replaced the chips, so a keyboard
+    /// or screen reader carries on from there instead of from the top of the page.
+    /// </summary>
+    private void FocusChips() => Dispatcher.UIThread.Post(() =>
+    {
+        if (Model?.CanGoBack == true)
+        {
+            BackChip.Focus();
+        }
+        else
+        {
+            ChipList.ContainerFromIndex(0)?.GetVisualDescendants().OfType<Button>().FirstOrDefault()?.Focus();
+        }
+    }, DispatcherPriority.Background);
 
     private void OnEarlier(object? sender, RoutedEventArgs e) => Recall(-1);
 
@@ -121,8 +153,4 @@ public sealed partial class MobileView : UserControl
     }
 
     private void OnMapScale(object? sender, RoutedEventArgs e) => Model?.SwitchMapScale();
-
-    private void OnBigger(object? sender, RoutedEventArgs e) => Model?.Bigger();
-
-    private void OnSmaller(object? sender, RoutedEventArgs e) => Model?.Smaller();
 }

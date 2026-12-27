@@ -5,77 +5,21 @@
              xmlns:engine="clr-namespace:Quest.Engine.Runtime;assembly=Quest.Engine"
              x:Class="Quest.App.Views.MobileView"
              x:DataType="app:GameViewModel"
-             Background="#12171B">
+             Background="{DynamicResource QuestPaper}">
   <!--
     The phone layout. The story fills what's left once the status line, the chips and the input line
     have their room, and the whole view is padded clear of the system bars and the on-screen keyboard
     (see MobileView.axaml.cs), so the newest text is never hidden behind either.
   -->
-  <UserControl.Styles>
-    <Style Selector="SelectableTextBlock.story">
-      <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Foreground" Value="#E4E4E4" />
-      <Setter Property="Margin" Value="0,0,0,12" />
-      <Setter Property="FontFamily" Value="Georgia, 'Noto Serif', serif" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Title">
-      <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="Foreground" Value="#E8C468" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Heading">
-      <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="Foreground" Value="#8FD3E8" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Error">
-      <Setter Property="Foreground" Value="#F08A7E" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Question">
-      <Setter Property="Foreground" Value="#E8C468" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Notice">
-      <Setter Property="FontStyle" Value="Italic" />
-      <Setter Property="Foreground" Value="#A8A8A8" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Score">
-      <Setter Property="Foreground" Value="#9BD68A" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Command">
-      <Setter Property="FontFamily" Value="'Roboto Mono', 'Droid Sans Mono', monospace" />
-      <Setter Property="Foreground" Value="#C8C8C8" />
-    </Style>
-    <!-- Chips: at least 44 pixels tall, a comfortable target for a thumb. -->
-    <Style Selector="Button.chip">
-      <Setter Property="MinHeight" Value="44" />
-      <Setter Property="Padding" Value="14,6" />
-      <Setter Property="Margin" Value="0,0,6,6" />
-      <Setter Property="CornerRadius" Value="22" />
-      <Setter Property="Background" Value="#24313A" />
-      <Setter Property="Foreground" Value="#E4E4E4" />
-    </Style>
-    <Style Selector="Button.chip.Direction">
-      <Setter Property="Background" Value="#1E3A33" />
-    </Style>
-    <Style Selector="Button.chip.Thing">
-      <Setter Property="Background" Value="#3A3122" />
-    </Style>
-    <Style Selector="Button.chip.Topic">
-      <Setter Property="Background" Value="#2E2640" />
-    </Style>
-    <Style Selector="Button.tool">
-      <Setter Property="MinWidth" Value="44" />
-      <Setter Property="MinHeight" Value="44" />
-      <Setter Property="Margin" Value="6,0,0,0" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-  </UserControl.Styles>
-
+  <Panel>
   <Grid x:Name="Root" RowDefinitions="Auto,*,Auto,Auto">
-    <!-- Status, with the text size controls at hand. -->
-    <Border Grid.Row="0" Background="#1F2A33" Padding="12,4">
-      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto">
-        <TextBlock Text="{Binding Status}" FontSize="13" Foreground="#D0D8DE" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <Button Grid.Column="6" Classes="tool" Content="♪" AutomationProperties.Name="Sound settings">
+    <!-- Status, with the view and reading options at hand. -->
+    <Border Grid.Row="0" Classes="panel" BorderThickness="0,0,0,1" Padding="12,4">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
+        <TextBlock Classes="status place" Text="{Binding Place}" />
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="6" Classes="status" Text="{Binding Progress}" Margin="0,2" />
+        <Button Grid.Column="5" Classes="tool" AutomationProperties.Name="Sound settings">
+          <PathIcon Width="18" Height="18" Data="M3,9 V15 H7 L12,20 V4 L7,9 Z M15,8 Q18,12 15,16 L16.2,17.5 Q20.5,12 16.2,6.5 Z" />
           <Button.Flyout>
           <Flyout>
             <StackPanel Width="240" Spacing="6">
@@ -93,20 +37,25 @@
         <ToggleButton Grid.Column="1" Classes="tool" Content="Pic" IsChecked="{Binding ShowPictures}" AutomationProperties.Name="Show pictures" />
         <ToggleButton Grid.Column="2" Classes="tool" Content="3D" IsChecked="{Binding Show3D}" AutomationProperties.Name="Show the 3D view" />
         <ToggleButton Grid.Column="3" Classes="tool" Content="Map" IsChecked="{Binding ShowMap}" AutomationProperties.Name="Show map" />
-        <Button Grid.Column="4" Classes="tool" Content="A−" Click="OnSmaller" AutomationProperties.Name="Smaller text" />
-        <Button Grid.Column="5" Classes="tool" Content="A+" Click="OnBigger" AutomationProperties.Name="Larger text" />
+        <Button Grid.Column="4" Classes="tool" Content="Aa" AutomationProperties.Name="Reading options: colours, font and text size">
+          <Button.Flyout>
+            <Flyout>
+              <views:ReadingPanel />
+            </Flyout>
+          </Button.Flyout>
+        </Button>
       </Grid>
     </Border>
 
     <!-- The map, when open, takes the top of the story's room; the story keeps the rest. -->
     <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*">
-      <Border Grid.Row="0" Height="160" Background="Black" IsVisible="{Binding ShowScene}">
-        <views:SceneView Scene="{Binding Picture}" AutomationProperties.Name="Picture of this place" />
+      <Border Grid.Row="0" Height="160" IsVisible="{Binding ShowScene}">
+        <views:SceneView Scene="{Binding Picture}" />
       </Border>
-      <Border Grid.Row="0" Height="200" Background="Black" IsVisible="{Binding Show3D}">
-        <views:WorldView Game="{Binding Game}" Yaw="{Binding Facing}" Turn="{Binding Turn}" AutomationProperties.Name="3D view of where you are" />
+      <Border Grid.Row="0" Height="200" IsVisible="{Binding Show3D}">
+        <views:WorldView Game="{Binding Game}" Yaw="{Binding Facing}" Turn="{Binding Turn}" />
       </Border>
-      <Border Grid.Row="1" Height="300" IsVisible="{Binding ShowMap}" BorderBrush="#24313A" BorderThickness="0,0,0,1">
+      <Border Grid.Row="1" Height="300" IsVisible="{Binding ShowMap}" BorderBrush="{DynamicResource QuestLine}" BorderThickness="0,0,0,1">
         <Grid>
           <views:MapView Map="{Binding Map}" />
           <Button Classes="tool" Content="Here / Island" Click="OnMapScale" IsVisible="{Binding HasIsland}"
@@ -117,9 +66,9 @@
         <ItemsControl ItemsSource="{Binding Story}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="app:StoryBlock">
-              <SelectableTextBlock Text="{Binding Text}" Classes="story" app:KindClass.Kind="{Binding Kind}"
-                                   FontSize="{Binding $parent[UserControl].((app:GameViewModel)DataContext).TextSize}"
-                                   LineHeight="{Binding $parent[UserControl].((app:GameViewModel)DataContext).LineHeight}" />
+              <Border Classes="story" app:KindClass.Kind="{Binding Kind}">
+                <SelectableTextBlock Text="{Binding Text}" Classes="story" app:KindClass.Kind="{Binding Kind}" />
+              </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -127,15 +76,15 @@
     </Grid>
 
     <!-- Chips build commands without typing. A thing opens its verbs; a person also gets topic tiles. -->
-    <Border Grid.Row="2" Background="#171E23" Padding="10,8,4,2">
+    <Border Grid.Row="2" Classes="panel" BorderThickness="0,1,0,0" Padding="10,8,4,2">
       <StackPanel>
         <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding CanGoBack}" Margin="0,0,0,6">
-          <Button Classes="chip" Content="‹ Back" Click="OnBack" AutomationProperties.Name="Back" />
-          <TextBlock Grid.Column="1" Text="{Binding ChipHeading}" Foreground="#E8C468" FontWeight="Bold" VerticalAlignment="Center" Margin="6,0,0,6" />
+          <Button x:Name="BackChip" Classes="chip" Content="‹ Back" Click="OnBack" AutomationProperties.Name="Back" />
+          <TextBlock Grid.Column="1" Text="{Binding ChipHeading}" Classes="status" FontWeight="Bold" VerticalAlignment="Center" Margin="6,0,0,6" />
         </Grid>
         <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
           <StackPanel>
-            <ItemsControl ItemsSource="{Binding Chips}">
+            <ItemsControl x:Name="ChipList" ItemsSource="{Binding Chips}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                   <WrapPanel />
@@ -147,7 +96,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Text="Ask about" IsVisible="{Binding HasTopics}" Foreground="#A8A8A8" Margin="0,4,0,6" />
+            <TextBlock Text="Ask about" IsVisible="{Binding HasTopics}" Classes="label" Margin="0,4,0,6" />
             <ItemsControl ItemsSource="{Binding Topics}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -166,12 +115,12 @@
     </Border>
 
     <!-- Typing still works for everything; the arrows recall earlier commands. -->
-    <Border Grid.Row="3" Background="#161C21" Padding="10,8">
+    <Border Grid.Row="3" Classes="panel" Padding="10,8">
       <Grid ColumnDefinitions="*,Auto,Auto,Auto">
         <TextBox x:Name="CommandBox"
                  Text="{Binding Input}"
-                 FontFamily="'Roboto Mono', 'Droid Sans Mono', monospace"
-                 FontSize="16"
+                 FontFamily="{DynamicResource QuestInputFont}"
+                 FontSize="{DynamicResource QuestCommandSize}"
                  MinHeight="44"
                  AcceptsReturn="False"
                  PlaceholderText="What now?"
@@ -182,4 +131,7 @@
       </Grid>
     </Border>
   </Grid>
+
+  <views:SplashView x:Name="Splash" IsVisible="False" />
+  </Panel>
 </UserControl>

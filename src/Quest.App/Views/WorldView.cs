@@ -1,9 +1,11 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Quest.Engine.Parsing;
 using Quest.Engine.Pictures;
 using Quest.Engine.Runtime;
 
@@ -73,6 +75,9 @@ public sealed class WorldView : Control, IDisposable
         base.OnDetachedFromVisualTree(e);
         Dispose();
     }
+
+    protected override AutomationPeer OnCreateAutomationPeer() =>
+        new PictureAutomationPeer(this, () => $"3D view of where you are, facing {Directions.FromOffset((int)Math.Round(Math.Sin(Yaw) * 100), (int)Math.Round(Math.Cos(Yaw) * 100)).Name()}.");
 
     public override void Render(DrawingContext context)
     {

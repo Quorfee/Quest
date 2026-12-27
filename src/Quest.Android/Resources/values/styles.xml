@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <!-- Avalonia's activity is an AppCompatActivity, which throws at launch under any other theme. -->
-  <style name="QuestTheme" parent="Theme.AppCompat.NoActionBar">
-    <item name="android:windowBackground">@android:color/black</item>
+  <style name="QuestTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <item name="android:windowBackground">@color/quest_paper</item>
   </style>
 </resources>

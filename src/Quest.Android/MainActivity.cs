@@ -1,8 +1,11 @@
+using System.ComponentModel;
 using Android.App;
 using Android.Content.PM;
+using Android.Graphics;
 using Android.OS;
 using Android.Views;
 using Avalonia.Android;
+using Quest.App;
 
 namespace Quest.Android;
 
@@ -24,6 +27,8 @@ public sealed class MainActivity : AvaloniaMainActivity
         App.DataFolder ??= FilesDir!.AbsolutePath;
         App.PacksFolder ??= PackAssets.CopyOut(this);
         App.Quit += OnQuit;
+        App.Shown += OnShown;
+        App.Model.PropertyChanged += OnModelChanged;
         base.OnCreate(savedInstanceState);
     }
 
@@ -44,8 +49,44 @@ public sealed class MainActivity : AvaloniaMainActivity
     protected override void OnDestroy()
     {
         App.Quit -= OnQuit;
+        App.Shown -= OnShown;
+        App.Model.PropertyChanged -= OnModelChanged;
         base.OnDestroy();
     }
 
     private void OnQuit(object? sender, EventArgs e) => FinishAndRemoveTask();
+
+    /// <summary>
+    /// The page's colour runs on under the status and navigation bars. Avalonia asks for see-through bars
+    /// in a way that Android before 15 answers with a grey wash, so ask for clear ones. Android 8 is the
+    /// first that can draw dark buttons on a light navigation bar.
+    /// </summary>
+    private void OnShown(object? sender, EventArgs e)
+    {
+        if (Window is not { } window || !OperatingSystem.IsAndroidVersionAtLeast(26) || OperatingSystem.IsAndroidVersionAtLeast(35))
+        {
+            return;
+        }
+
+        window.ClearFlags(WindowManagerFlags.TranslucentStatus | WindowManagerFlags.TranslucentNavigation);
+        window.AddFlags(WindowManagerFlags.DrawsSystemBarBackgrounds);
+        window.SetStatusBarColor(Color.Transparent);
+        window.SetNavigationBarColor(Color.Transparent);
+        if (OperatingSystem.IsAndroidVersionAtLeast(29))
+        {
+            window.NavigationBarContrastEnforced = false;
+        }
+    }
+
+    /// <summary>TalkBack speaks each reply as it arrives; without it running this does nothing.</summary>
+    private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(GameViewModel.Latest))
+        {
+            // Android 16 would rather have live regions, which Avalonia's Android views don't offer yet.
+#pragma warning disable CA1422, CS0618
+            Window?.DecorView.AnnounceForAccessibility(App.Model.Latest);
+#pragma warning restore CA1422, CS0618
+        }
+    }
 }

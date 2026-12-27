@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Quest.App;
 using Quest.App.Views;
@@ -10,7 +11,7 @@ namespace Quest.Desktop;
 /// </summary>
 public sealed class TouchWindow : Window
 {
-    private readonly GameViewModel _model = new();
+    private readonly GameViewModel _model = new() { DeviceReducesMotion = DeviceMotion.IsReduced };
 
     public TouchWindow(bool debug)
     {
@@ -19,11 +20,13 @@ public sealed class TouchWindow : Window
         MinWidth = 320;
         MinHeight = 480;
         var view = new MobileView { DataContext = _model };
+        Appearance.Follow(Application.Current!, this, _model);
         view.Quit += (_, _) => Close();
         Content = view;
-        Opened += (_, _) =>
+        Opened += async (_, _) =>
         {
-            _model.Start(debug: debug);
+            _model.LoadSettings();
+            await view.ShowSplashWhile(() => _model.StartAsync(debug: debug));
             Title = _model.Title;
         };
     }

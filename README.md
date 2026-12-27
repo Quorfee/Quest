@@ -70,6 +70,20 @@ inn, and doors, footsteps and coins as you play. The Sound button sets the volum
 it is made by the game, so there are no recordings to ship, but a pack can add its own (see
 [docs/PACKS.md](docs/PACKS.md)).
 
+The Aa button has the reading options, which are kept between runs:
+
+- **Colours**: cream or espresso to match your device, either one always, or plain black and white.
+- **Story font**: Literata for the look of a book, Atkinson Hyperlegible for low vision, or Lexend,
+  which some readers with dyslexia find easier. All three come with the game, under the SIL Open
+  Font License (in `src/Quest.App/Assets/Fonts`), as does Cinzel for the headings.
+- **Text size** (Ctrl with + or - on the desktop), **more space between lines** and **reduce
+  motion**. Reduce motion follows the device until you choose, and so does text size on Android.
+
+With a screen reader (Narrator or NVDA on Windows, TalkBack on Android) each reply is spoken as it
+arrives, places are headings you can jump between, and the picture and the map are described in
+words. Escape goes back to the input line from anywhere on the desktop. On the command line use
+`--plain`.
+
 `dotnet run --project src/Quest.Desktop` opens the desktop window. Add `-- --touch` to try the phone
 layout (chips, topic tiles, text size) in a phone-sized window, and resize it to try other screens.
 To build the Android app:

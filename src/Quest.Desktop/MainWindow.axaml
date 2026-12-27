@@ -7,51 +7,19 @@
         x:DataType="app:GameViewModel"
         Icon="/quest.ico"
         Title="{Binding Title}" Width="900" Height="680" MinWidth="480" MinHeight="360">
-  <Window.Styles>
-    <Style Selector="SelectableTextBlock.story">
-      <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="FontSize" Value="17" />
-      <Setter Property="LineHeight" Value="26" />
-      <Setter Property="Margin" Value="0,0,0,12" />
-      <Setter Property="FontFamily" Value="Georgia, Cambria, 'Times New Roman', serif" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Title">
-      <Setter Property="FontSize" Value="30" />
-      <Setter Property="LineHeight" Value="40" />
-      <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="Foreground" Value="#E8C468" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Heading">
-      <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="Foreground" Value="#8FD3E8" />
-      <Setter Property="Margin" Value="0,8,0,6" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Error">
-      <Setter Property="Foreground" Value="#F08A7E" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Question">
-      <Setter Property="Foreground" Value="#E8C468" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Notice">
-      <Setter Property="FontStyle" Value="Italic" />
-      <Setter Property="Foreground" Value="#A8A8A8" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Score">
-      <Setter Property="Foreground" Value="#9BD68A" />
-    </Style>
-    <Style Selector="SelectableTextBlock.Command">
-      <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, monospace" />
-      <Setter Property="FontSize" Value="15" />
-      <Setter Property="Foreground" Value="#C8C8C8" />
-      <Setter Property="Margin" Value="0,10,0,8" />
-    </Style>
-  </Window.Styles>
-
+  <Panel>
   <DockPanel>
-    <Border DockPanel.Dock="Top" Background="#1F2A33" Padding="16,4">
+    <Border DockPanel.Dock="Top" Classes="panel" BorderThickness="0,0,0,1" Padding="16,4">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="{Binding Status}" FontSize="14" Foreground="#D0D8DE" VerticalAlignment="Center" />
+        <TextBlock Classes="status" Text="{Binding Status}" />
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <Button Content="Aa" ToolTip.Tip="Colours, font and text size (Ctrl and + or −)" AutomationProperties.Name="Reading options: colours, font and text size">
+            <Button.Flyout>
+              <Flyout>
+                <views:ReadingPanel />
+              </Flyout>
+            </Button.Flyout>
+          </Button>
           <Button Content="Sound" ToolTip.Tip="Sound on or off, and how loud" AutomationProperties.Name="Sound settings">
           <Button.Flyout>
             <Flyout>
@@ -77,17 +45,17 @@
       </Grid>
     </Border>
 
-    <Border DockPanel.Dock="Bottom" Background="#161C21" Padding="16,10">
+    <Border DockPanel.Dock="Bottom" Classes="panel" BorderThickness="0,1,0,0" Padding="16,10">
       <TextBox x:Name="CommandBox"
                Text="{Binding Input}"
-               FontFamily="Cascadia Mono, Consolas, Menlo, monospace"
-               FontSize="16"
+               FontFamily="{DynamicResource QuestInputFont}"
+               FontSize="{DynamicResource QuestCommandSize}"
                AcceptsReturn="False"
                AutomationProperties.Name="Command" />
     </Border>
 
     <!-- The map beside the story, drawn from the same model as the command line's MAP. -->
-    <Border DockPanel.Dock="Right" Width="380" Background="#12171B" BorderBrush="#24313A" BorderThickness="1,0,0,0"
+    <Border DockPanel.Dock="Right" Width="380" BorderBrush="{DynamicResource QuestLine}" BorderThickness="1,0,0,0"
             IsVisible="{Binding ShowMap}">
       <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,8" Spacing="8">
@@ -99,14 +67,13 @@
     </Border>
 
     <!-- The picture of where you are, above the story, like the illustrated adventures of old. -->
-    <Border DockPanel.Dock="Top" Height="250" Background="Black" IsVisible="{Binding ShowScene}">
-      <views:SceneView Scene="{Binding Picture}" AutomationProperties.Name="Picture of this place" />
+    <Border DockPanel.Dock="Top" Height="250" IsVisible="{Binding ShowScene}">
+      <views:SceneView Scene="{Binding Picture}" />
     </Border>
 
     <!-- The 3D view of the same blocks, in the picture's place. Drag to look around. -->
     <Grid DockPanel.Dock="Top" Height="320" IsVisible="{Binding Show3D}">
-      <views:WorldView Game="{Binding Game}" Yaw="{Binding Facing}" Turn="{Binding Turn}"
-                       AutomationProperties.Name="3D view of where you are" />
+      <views:WorldView Game="{Binding Game}" Yaw="{Binding Facing}" Turn="{Binding Turn}" />
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8" Spacing="6">
         <Button Content="◀" Click="OnTurnLeft" AutomationProperties.Name="Turn the view left" />
         <Button Content="▶" Click="OnTurnRight" AutomationProperties.Name="Turn the view right" />
@@ -117,10 +84,19 @@
       <ItemsControl ItemsSource="{Binding Story}" MaxWidth="760" HorizontalAlignment="Left">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="app:StoryBlock">
-            <SelectableTextBlock Text="{Binding Text}" Classes="story" app:KindClass.Kind="{Binding Kind}" />
+            <Border Classes="story" app:KindClass.Kind="{Binding Kind}">
+              <SelectableTextBlock Text="{Binding Text}" Classes="story" app:KindClass.Kind="{Binding Kind}" />
+            </Border>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>
   </DockPanel>
+
+  <!-- Never seen: screen readers speak each reply as it arrives here, without leaving the input line. -->
+  <TextBlock Text="{Binding Latest}" Width="1" Height="1" Opacity="0" IsHitTestVisible="False"
+             HorizontalAlignment="Left" VerticalAlignment="Bottom" AutomationProperties.LiveSetting="Polite" />
+
+  <views:SplashView x:Name="Splash" IsVisible="False" />
+  </Panel>
 </Window>

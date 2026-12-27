@@ -1,0 +1,247 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:Quest.App"
+        xmlns:views="clr-namespace:Quest.App.Views">
+  <!--
+    Quest's look, shared by every front end. The brand is strictly two colours, cream #F2E8D8 and
+    espresso #2B1D14; the others here are one laid over the other. So nothing is told by colour alone:
+    errors, questions and headings also differ in weight, slant or a rule beside them.
+    Appearance.cs supplies the faces and sizes.
+  -->
+  <FluentTheme>
+    <FluentTheme.Palettes>
+      <ColorPaletteResources x:Key="Light" Accent="#2B1D14" RegionColor="#F2E8D8" ErrorText="#2B1D14"
+                             AltHigh="#F2E8D8" AltLow="#F2E8D8" AltMedium="#F2E8D8" AltMediumHigh="#F2E8D8" AltMediumLow="#F2E8D8"
+                             BaseHigh="#2B1D14" BaseMediumHigh="#2B1D14" BaseMedium="#493B31" BaseMediumLow="#8E8276" BaseLow="#D4CABB"
+                             ChromeAltLow="#2B1D14" ChromeBlackHigh="#2B1D14" ChromeBlackLow="#D4CABB" ChromeBlackMedium="#493B31" ChromeBlackMediumLow="#8E8276"
+                             ChromeDisabledHigh="#D4CABB" ChromeDisabledLow="#8E8276" ChromeGray="#8E8276" ChromeHigh="#D4CABB"
+                             ChromeLow="#F2E8D8" ChromeMedium="#E2D8C8" ChromeMediumLow="#F2E8D8" ChromeWhite="#F2E8D8"
+                             ListLow="#E2D8C8" ListMedium="#D4CABB" />
+      <ColorPaletteResources x:Key="Dark" Accent="#F2E8D8" RegionColor="#2B1D14" ErrorText="#F2E8D8"
+                             AltHigh="#2B1D14" AltLow="#2B1D14" AltMedium="#2B1D14" AltMediumHigh="#2B1D14" AltMediumLow="#2B1D14"
+                             BaseHigh="#F2E8D8" BaseMediumHigh="#F2E8D8" BaseMedium="#D4CABB" BaseMediumLow="#8E8276" BaseLow="#493B31"
+                             ChromeAltLow="#F2E8D8" ChromeBlackHigh="#2B1D14" ChromeBlackLow="#493B31" ChromeBlackMedium="#D4CABB" ChromeBlackMediumLow="#8E8276"
+                             ChromeDisabledHigh="#493B31" ChromeDisabledLow="#8E8276" ChromeGray="#8E8276" ChromeHigh="#493B31"
+                             ChromeLow="#2B1D14" ChromeMedium="#3B2D24" ChromeMediumLow="#2B1D14" ChromeWhite="#2B1D14"
+                             ListLow="#3B2D24" ListMedium="#493B31" />
+    </FluentTheme.Palettes>
+  </FluentTheme>
+
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="QuestPaper" Color="#F2E8D8" />
+          <SolidColorBrush x:Key="QuestInk" Color="#2B1D14" />
+          <SolidColorBrush x:Key="QuestQuietInk" Color="#493B31" />
+          <SolidColorBrush x:Key="QuestPanel" Color="#E2D8C8" />
+          <SolidColorBrush x:Key="QuestLine" Color="#8E8276" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="QuestPaper" Color="#2B1D14" />
+          <SolidColorBrush x:Key="QuestInk" Color="#F2E8D8" />
+          <SolidColorBrush x:Key="QuestQuietInk" Color="#D4CABB" />
+          <SolidColorBrush x:Key="QuestPanel" Color="#3B2D24" />
+          <SolidColorBrush x:Key="QuestLine" Color="#8E8276" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="{x:Static app:Appearance.BlackOnWhite}">
+          <SolidColorBrush x:Key="QuestPaper" Color="White" />
+          <SolidColorBrush x:Key="QuestInk" Color="Black" />
+          <SolidColorBrush x:Key="QuestQuietInk" Color="Black" />
+          <SolidColorBrush x:Key="QuestPanel" Color="White" />
+          <SolidColorBrush x:Key="QuestLine" Color="Black" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="{x:Static app:Appearance.WhiteOnBlack}">
+          <SolidColorBrush x:Key="QuestPaper" Color="Black" />
+          <SolidColorBrush x:Key="QuestInk" Color="White" />
+          <SolidColorBrush x:Key="QuestQuietInk" Color="White" />
+          <SolidColorBrush x:Key="QuestPanel" Color="Black" />
+          <SolidColorBrush x:Key="QuestLine" Color="White" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <FontFamily x:Key="QuestInputFont">Cascadia Mono, Consolas, Menlo, Roboto Mono, Droid Sans Mono, monospace</FontFamily>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <Style Selector=":is(TopLevel)">
+    <Setter Property="Background" Value="{DynamicResource QuestPaper}" />
+    <Setter Property="Foreground" Value="{DynamicResource QuestInk}" />
+    <Setter Property="FontFamily" Value="{DynamicResource QuestLabelFont}" />
+  </Style>
+
+  <!-- The story. -->
+  <Style Selector="Border.story">
+    <Setter Property="Margin" Value="0,0,0,12" />
+  </Style>
+  <Style Selector="Border.story.Heading">
+    <Setter Property="Margin" Value="0,8,0,6" />
+  </Style>
+  <Style Selector="Border.story.Command">
+    <Setter Property="Margin" Value="0,10,0,8" />
+  </Style>
+  <Style Selector="Border.story.Error, Border.story.Question">
+    <Setter Property="BorderBrush" Value="{DynamicResource QuestInk}" />
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
+    <Setter Property="Padding" Value="12,0,0,0" />
+  </Style>
+  <Style Selector="SelectableTextBlock.story">
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Foreground" Value="{DynamicResource QuestInk}" />
+    <Setter Property="FontFamily" Value="{DynamicResource QuestStoryFont}" />
+    <Setter Property="FontSize" Value="{DynamicResource QuestTextSize}" />
+    <Setter Property="LineHeight" Value="{DynamicResource QuestLineHeight}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource QuestInk}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource QuestPaper}" />
+    <!-- Otherwise Tab would have to walk through every paragraph so far to reach a button. -->
+    <Setter Property="IsTabStop" Value="False" />
+  </Style>
+  <Style Selector="SelectableTextBlock.Title">
+    <Setter Property="FontFamily" Value="{DynamicResource QuestHeadingFont}" />
+    <Setter Property="FontSize" Value="{DynamicResource QuestTitleSize}" />
+    <Setter Property="LineHeight" Value="{DynamicResource QuestTitleLineHeight}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="AutomationProperties.HeadingLevel" Value="1" />
+  </Style>
+  <Style Selector="SelectableTextBlock.Heading">
+    <Setter Property="FontFamily" Value="{DynamicResource QuestHeadingFont}" />
+    <Setter Property="FontSize" Value="{DynamicResource QuestHeadingSize}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="AutomationProperties.HeadingLevel" Value="2" />
+  </Style>
+  <Style Selector="SelectableTextBlock.Notice">
+    <Setter Property="FontStyle" Value="Italic" />
+    <Setter Property="Foreground" Value="{DynamicResource QuestQuietInk}" />
+  </Style>
+  <Style Selector="SelectableTextBlock.Score">
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="SelectableTextBlock.Command">
+    <Setter Property="FontFamily" Value="{DynamicResource QuestInputFont}" />
+    <Setter Property="FontSize" Value="{DynamicResource QuestCommandSize}" />
+    <Setter Property="Foreground" Value="{DynamicResource QuestQuietInk}" />
+  </Style>
+
+  <!-- The furniture round it. -->
+  <Style Selector="Border.panel">
+    <Setter Property="Background" Value="{DynamicResource QuestPanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource QuestLine}" />
+  </Style>
+  <Style Selector="TextBlock.status">
+    <Setter Property="FontSize" Value="{DynamicResource QuestStatusSize}" />
+    <Setter Property="Foreground" Value="{DynamicResource QuestInk}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.place">
+    <Setter Property="FontFamily" Value="{DynamicResource QuestHeadingFont}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="TextBlock.label">
+    <Setter Property="Foreground" Value="{DynamicResource QuestQuietInk}" />
+  </Style>
+  <Style Selector="Button, ToggleButton">
+    <Setter Property="Background" Value="{DynamicResource QuestPaper}" />
+    <Setter Property="Foreground" Value="{DynamicResource QuestInk}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource QuestLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource QuestPanel}" />
+    <Setter Property="Foreground" Value="{DynamicResource QuestInk}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource QuestInk}" />
+  </Style>
+  <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource QuestInk}" />
+    <Setter Property="Foreground" Value="{DynamicResource QuestPaper}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource QuestInk}" />
+  </Style>
+
+  <!-- Fluent's own surfaces only know cream and espresso, so the other two schemes need these. -->
+  <Style Selector="FlyoutPresenter, ComboBox, ComboBoxItem, TextBox">
+    <Setter Property="FontFamily" Value="{DynamicResource QuestLabelFont}" />
+  </Style>
+  <Style Selector="FlyoutPresenter">
+    <Setter Property="Background" Value="{DynamicResource QuestPaper}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource QuestLine}" />
+  </Style>
+  <Style Selector="ComboBox, TextBox">
+    <Setter Property="Background" Value="{DynamicResource QuestPaper}" />
+    <Setter Property="Foreground" Value="{DynamicResource QuestInk}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource QuestInk}" />
+  </Style>
+  <Style Selector="ComboBox:dropdownopen /template/ Border#PopupBorder">
+    <Setter Property="Background" Value="{DynamicResource QuestPaper}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource QuestInk}" />
+  </Style>
+  <Style Selector="ComboBox:pointerover /template/ Border#Background, ComboBox:pressed /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource QuestPanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource QuestInk}" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource QuestInk}" />
+    <Setter Property="Foreground" Value="{DynamicResource QuestPaper}" />
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource QuestQuietInk}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource QuestInk}" />
+  </Style>
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement, TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource QuestPaper}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource QuestInk}" />
+  </Style>
+  <!-- Fluent fades the hint to half strength, too faint to read easily. -->
+  <Style Selector="TextBox:empty /template/ TextBlock#PART_Placeholder">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="CheckBox">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- Chips: at least 44 pixels tall, a comfortable target for a thumb. Ways are filled, things are
+       outlined, topics are slanted, so the kinds can be told apart without colour. -->
+  <Style Selector="Button.chip">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="Margin" Value="0,0,6,6" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="{DynamicResource QuestStatusSize}" />
+  </Style>
+  <Style Selector="Button.chip.Direction">
+    <Setter Property="Background" Value="{DynamicResource QuestInk}" />
+    <Setter Property="Foreground" Value="{DynamicResource QuestPaper}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource QuestInk}" />
+  </Style>
+  <Style Selector="Button.chip.Thing">
+    <Setter Property="BorderBrush" Value="{DynamicResource QuestInk}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="Button.chip.Topic">
+    <Setter Property="FontStyle" Value="Italic" />
+  </Style>
+  <Style Selector="Button.tool, ToggleButton.tool">
+    <Setter Property="MinWidth" Value="44" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Margin" Value="6,0,0,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="views|SceneView">
+    <Setter Property="Surround" Value="{DynamicResource QuestPanel}" />
+  </Style>
+  <Style Selector="views|MapView">
+    <Setter Property="Paper" Value="{DynamicResource QuestPaper}" />
+    <Setter Property="Ink" Value="{DynamicResource QuestInk}" />
+    <Setter Property="QuietInk" Value="{DynamicResource QuestQuietInk}" />
+    <Setter Property="Panel" Value="{DynamicResource QuestPanel}" />
+    <Setter Property="StoryFont" Value="{DynamicResource QuestStoryFont}" />
+  </Style>
+
+  <!-- Reduce motion: buttons change without sliding or shrinking. -->
+  <Style Selector=":is(Control).still Button, :is(Control).still ToggleButton">
+    <Setter Property="Transitions" Value="{x:Null}" />
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+</Styles>

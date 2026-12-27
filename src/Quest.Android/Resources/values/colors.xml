@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <color name="icon_background">#2B1D14</color>
+  <!-- The page before the app draws its own: cream, or espresso in dark mode (values-night). -->
+  <color name="quest_paper">#F2E8D8</color>
 </resources>

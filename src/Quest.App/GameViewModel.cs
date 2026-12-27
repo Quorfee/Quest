@@ -25,7 +25,9 @@ public sealed record StoryBlock(string Text, string Kind)
 public sealed class GameViewModel : INotifyPropertyChanged
 {
     public const double SmallestText = 13;
-    public const double LargestText = 30;
+    public const double LargestText = 40;
+
+    private const double DefaultText = 17;
 
     private readonly List<string> _history = [];
     private GameSession? _game;
@@ -33,9 +35,18 @@ public sealed class GameViewModel : INotifyPropertyChanged
     private int _recall;
     private bool _quit;
     private string _status = string.Empty;
+    private string _place = string.Empty;
+    private string _progress = string.Empty;
     private string _input = string.Empty;
     private string _chipHeading = string.Empty;
-    private double _textSize = 17;
+    private double _textSize = DefaultText;
+    private bool _textSizeChosen;
+    private ColourChoice _colours;
+    private FontChoice _font;
+    private bool _roomyLines;
+    private bool? _reduceMotion;
+    private string _latest = string.Empty;
+    private Task? _starting;
     private GameMap? _map;
     private bool _showMap;
     private MapScale _mapScale;
@@ -64,6 +75,20 @@ public sealed class GameViewModel : INotifyPropertyChanged
     {
         get => _status;
         private set => Set(ref _status, value);
+    }
+
+    /// <summary>The first part of the status: where you are.</summary>
+    public string Place
+    {
+        get => _place;
+        private set => Set(ref _place, value);
+    }
+
+    /// <summary>The rest of it: when, how well and how long.</summary>
+    public string Progress
+    {
+        get => _progress;
+        private set => Set(ref _progress, value);
     }
 
     public string Input
@@ -96,15 +121,84 @@ public sealed class GameViewModel : INotifyPropertyChanged
             Set(ref _textSize, Math.Clamp(Math.Round(value), SmallestText, LargestText));
             OnPropertyChanged(nameof(LineHeight));
             OnPropertyChanged(nameof(TitleSize));
+            OnPropertyChanged(nameof(HeadingSize));
             OnPropertyChanged(nameof(CommandSize));
+            OnPropertyChanged(nameof(StatusSize));
         }
     }
 
-    public double LineHeight => Math.Round(TextSize * 1.5);
+    public double LineHeight => Math.Round(TextSize * (RoomyLines ? 1.9 : 1.5));
 
     public double TitleSize => Math.Round(TextSize * 1.75);
 
+    public double HeadingSize => TextSize + 2;
+
     public double CommandSize => Math.Max(SmallestText, TextSize - 2);
+
+    /// <summary>The status line, chips and buttons: a little smaller than the story, and growing with it.</summary>
+    public double StatusSize => Math.Max(14, TextSize - 3);
+
+    /// <summary>The colours to play in: the brand's cream or espresso, or the strongest contrast.</summary>
+    public ColourChoice Colours
+    {
+        get => _colours;
+        set
+        {
+            Set(ref _colours, value);
+            SaveSettings();
+        }
+    }
+
+    /// <summary>The face the story is set in.</summary>
+    public FontChoice Font
+    {
+        get => _font;
+        set
+        {
+            Set(ref _font, value);
+            SaveSettings();
+        }
+    }
+
+    /// <summary>More space between lines, which some readers find easier to follow.</summary>
+    public bool RoomyLines
+    {
+        get => _roomyLines;
+        set
+        {
+            Set(ref _roomyLines, value);
+            OnPropertyChanged(nameof(LineHeight));
+            SaveSettings();
+        }
+    }
+
+    /// <summary>Whether the device's own settings ask apps not to animate; the front end says.</summary>
+    public bool DeviceReducesMotion { get; init; }
+
+    /// <summary>Nothing slides, pulses or fades. Follows the device until the player chooses.</summary>
+    public bool ReduceMotion
+    {
+        get => _reduceMotion ?? DeviceReducesMotion;
+        set
+        {
+            if (value != ReduceMotion)
+            {
+                _reduceMotion = value;
+                OnPropertyChanged(nameof(ReduceMotion));
+                SaveSettings();
+            }
+        }
+    }
+
+    /// <summary>
+    /// What the last turn said, for screen readers to speak as it arrives. It is never quite the same
+    /// twice running, or the same reply to two commands would only be spoken once.
+    /// </summary>
+    public string Latest
+    {
+        get => _latest;
+        private set => Set(ref _latest, value == _latest ? value + "\u00a0" : value);
+    }
 
     public bool IsOver => _game?.Over ?? false;
 
@@ -279,15 +373,38 @@ public sealed class GameViewModel : INotifyPropertyChanged
     /// </summary>
     public void Start(string? story = null, int seed = 1, bool debug = false, string? packsFolder = null, string? dataFolder = null, bool noMainQuest = false)
     {
-        _dataFolder = dataFolder ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
-            "Quest");
-        LoadSettings();
+        if (Prepare(story, seed, packsFolder, dataFolder, noMainQuest) is { } prepared)
+        {
+            Begin(prepared(), debug);
+        }
+    }
+
+    /// <summary>
+    /// As <see cref="Start"/>, but builds the world away from the screen's thread so a splash can show
+    /// meanwhile. Asking again while it's still starting waits for the same start.
+    /// </summary>
+    public Task StartAsync(string? story = null, int seed = 1, bool debug = false, string? packsFolder = null, string? dataFolder = null, bool noMainQuest = false)
+    {
+        return _starting is { IsCompleted: false } ? _starting : _starting = Run();
+
+        async Task Run()
+        {
+            if (Prepare(story, seed, packsFolder, dataFolder, noMainQuest) is { } prepared)
+            {
+                Begin(await Task.Run(prepared).ConfigureAwait(true), debug);
+            }
+        }
+    }
+
+    /// <summary>Reads the settings and finds the story: what's left is the slow part, or null if there's nothing to play.</summary>
+    private Func<(GameSession? Game, string? Problem)>? Prepare(string? story, int seed, string? packsFolder, string? dataFolder, bool noMainQuest)
+    {
+        LoadSettings(dataFolder);
         packsFolder ??= FindPacks();
         if (packsFolder is null)
         {
             Show("Can't find the packs folder next to the program.", "Error");
-            return;
+            return null;
         }
 
         var packs = DirectoryPackSource.FindAll(packsFolder);
@@ -297,27 +414,40 @@ public sealed class GameViewModel : INotifyPropertyChanged
         if (story is null)
         {
             Show("No story is installed.", "Error");
-            return;
+            return null;
         }
 
-        try
+        var options = new GameOptions
         {
-            _game = GameSession.Start(new GameOptions
+            Packs = packs,
+            Story = story,
+            Seed = seed,
+            SaveDirectory = Path.Combine(_dataFolder!, "saves", story),
+            AiDialogue = AiDialogueSettings.FromEnvironment(),
+            NoMainQuest = noMainQuest,
+        };
+        return () =>
+        {
+            try
             {
-                Packs = packs,
-                Story = story,
-                Seed = seed,
-                SaveDirectory = Path.Combine(_dataFolder, "saves", story),
-                AiDialogue = AiDialogueSettings.FromEnvironment(),
-                NoMainQuest = noMainQuest,
-            });
-        }
-        catch (PackLoadException e)
+                return (GameSession.Start(options), null);
+            }
+            catch (PackLoadException e)
+            {
+                return (null, e.Message);
+            }
+        };
+    }
+
+    private void Begin((GameSession? Game, string? Problem) prepared, bool debug)
+    {
+        if (prepared.Game is null)
         {
-            Show(e.Message, "Error");
+            Show(prepared.Problem ?? "The story won't start.", "Error");
             return;
         }
 
+        _game = prepared.Game;
         _game.DebugMode = debug;
         OnPropertyChanged(nameof(Game));
         _sounds = new SoundLibrary(_game.Content.Packs);
@@ -380,14 +510,25 @@ public sealed class GameViewModel : INotifyPropertyChanged
         Input = _recall < _history.Count ? _history[_recall] : string.Empty;
     }
 
+    /// <summary>Starts at the text size the device is set to (1 is normal), unless the player has picked one here.</summary>
+    public void FollowDeviceTextScale(double scale)
+    {
+        if (!_textSizeChosen && double.IsFinite(scale))
+        {
+            TextSize = DefaultText * scale;
+        }
+    }
+
     public void Bigger()
     {
+        _textSizeChosen = true;
         TextSize += 2;
         SaveSettings();
     }
 
     public void Smaller()
     {
+        _textSizeChosen = true;
         TextSize -= 2;
         SaveSettings();
     }
@@ -479,6 +620,12 @@ public sealed class GameViewModel : INotifyPropertyChanged
             }
         }
 
+        var said = output.Blocks.Where(b => b.Text.Length > 0).Select(b => b.Text).ToList();
+        if (said.Count > 0)
+        {
+            Latest = string.Join("\n", said);
+        }
+
         RefreshMap();
         if (_game is not null)
         {
@@ -504,7 +651,9 @@ public sealed class GameViewModel : INotifyPropertyChanged
         {
             var status = _game.Status;
             var score = status.MaxScore > 0 ? $"Score {status.Score}/{status.MaxScore}" : $"Score {status.Score}";
-            Status = $"{status.Place}   ·   {char.ToUpperInvariant(status.Time[0])}{status.Time[1..]}   ·   {score}   ·   Turns {status.Turns}";
+            Place = status.Place;
+            Progress = $"{char.ToUpperInvariant(status.Time[0])}{status.Time[1..]}   ·   {score}   ·   Turns {status.Turns}";
+            Status = $"{Place}   ·   {Progress}";
         }
 
         OnPropertyChanged(nameof(IsOver));
@@ -544,9 +693,16 @@ public sealed class GameViewModel : INotifyPropertyChanged
 
     private string? SettingsPath => _dataFolder is null ? null : Path.Combine(_dataFolder, "settings.txt");
 
-    // Settings are a few "name = value" lines, so they stay readable and need no extra library.
-    private void LoadSettings()
+    /// <summary>
+    /// Reads the player's settings, from <paramref name="dataFolder"/> or the user's local app data.
+    /// Starting a game does this too; a front end asks sooner to have the splash in the right colours.
+    /// </summary>
+    public void LoadSettings(string? dataFolder = null)
     {
+        _dataFolder = dataFolder ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
+            "Quest");
+        // Settings are a few "name = value" lines, so they stay readable and need no extra library.
         if (SettingsPath is not { } path || !File.Exists(path))
         {
             return;
@@ -558,6 +714,25 @@ public sealed class GameViewModel : INotifyPropertyChanged
             if (parts is ["text-size", var size] && double.TryParse(size, NumberStyles.Float, CultureInfo.InvariantCulture, out var points))
             {
                 TextSize = points;
+                _textSizeChosen = true;
+            }
+            else if (parts is ["colours", var colours] && Enum.TryParse<ColourChoice>(colours, ignoreCase: true, out var scheme) && Enum.IsDefined(scheme))
+            {
+                Set(ref _colours, scheme, nameof(Colours));
+            }
+            else if (parts is ["font", var face] && Enum.TryParse<FontChoice>(face, ignoreCase: true, out var font) && Enum.IsDefined(font))
+            {
+                Set(ref _font, font, nameof(Font));
+            }
+            else if (parts is ["roomy-lines", var roomy])
+            {
+                Set(ref _roomyLines, roomy == "on", nameof(RoomyLines));
+                OnPropertyChanged(nameof(LineHeight));
+            }
+            else if (parts is ["reduce-motion", var still])
+            {
+                _reduceMotion = still == "on";
+                OnPropertyChanged(nameof(ReduceMotion));
             }
             else if (parts is ["pictures", var on])
             {
@@ -592,14 +767,40 @@ public sealed class GameViewModel : INotifyPropertyChanged
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, string.Create(CultureInfo.InvariantCulture,
-                $"text-size = {TextSize}\npictures = {(_showPictures ? "on" : "off")}\nsound = {(_soundOn ? "on" : "off")}\nvolume = {Mixer.Master}\nambience-volume = {Mixer.Ambience}\neffects-volume = {Mixer.Effects}\n"));
+            var lines = new List<string>
+            {
+                $"colours = {Name(_colours)}",
+                $"font = {Name(_font)}",
+                $"roomy-lines = {OnOff(_roomyLines)}",
+                $"pictures = {OnOff(_showPictures)}",
+                $"sound = {OnOff(_soundOn)}",
+                string.Create(CultureInfo.InvariantCulture, $"volume = {Mixer.Master}"),
+                string.Create(CultureInfo.InvariantCulture, $"ambience-volume = {Mixer.Ambience}"),
+                string.Create(CultureInfo.InvariantCulture, $"effects-volume = {Mixer.Effects}"),
+            };
+            // These two follow the device until the player picks, so only a choice is kept.
+            if (_textSizeChosen)
+            {
+                lines.Add(string.Create(CultureInfo.InvariantCulture, $"text-size = {TextSize}"));
+            }
+
+            if (_reduceMotion is { } reduce)
+            {
+                lines.Add($"reduce-motion = {OnOff(reduce)}");
+            }
+
+            File.WriteAllLines(path, lines);
         }
         catch (IOException)
         {
             // A setting that can't be kept still applies for now.
         }
     }
+
+    private static string OnOff(bool on) => on ? "on" : "off";
+
+    // "blackonwhite": read back without regard to case.
+    private static string Name(Enum choice) => choice.ToString().ToLowerInvariant();
 
     private static string? FindPacks()
     {
