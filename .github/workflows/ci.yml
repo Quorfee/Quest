@@ -182,11 +182,55 @@ jobs:
           path: Quest-${{ matrix.rid }}.zip
           if-no-files-found: error
 
+  web:
+    # Linking SQLite into the browser's runtime needs the WebAssembly tools, so it builds apart too.
+    name: Build and open the web version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        shell: bash
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}"
+          git fetch --quiet --depth=1 --no-tags origin "${{ github.ref }}"
+          git checkout --quiet --detach FETCH_HEAD
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install the WebAssembly tools
+        run: dotnet workload install wasm-tools
+
+      - name: Publish
+        run: >
+          dotnet publish src/Quest.Web --configuration Release
+          -p:Version="$BUILD_VERSION" --output out
+
+      # Building doesn't show that it plays, so play a turn, reload, and check it's where it was.
+      - name: Play it in a browser
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/smoke" playwright-core@1
+          NODE_PATH="$RUNNER_TEMP/smoke/node_modules" node .github/scripts/web-smoke.cjs out/wwwroot
+
+      # Hosts such as itch.io compress files themselves.
+      - name: Zip
+        run: |
+          find out/wwwroot \( -name '*.br' -o -name '*.gz' -o -name '*.map' \) -delete
+          cd out/wwwroot && zip --quiet --recurse-paths ../../Quest-web.zip .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quest-web
+          path: Quest-web.zip
+          if-no-files-found: error
+
   release:
     # Every merge to main that builds and passes its tests becomes the latest beta to download.
     name: Publish the beta
     if: github.event_name == 'push'
-    needs: [build-and-test, android, android-smoke, desktop]
+    needs: [build-and-test, android, android-smoke, desktop, web]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -207,6 +251,7 @@ jobs:
           - **Android**: open `Quest-android.apk` on the phone and allow installs from your browser or file app.
           - **Windows**: unzip `Quest-win-x64.zip` and run `Quest.exe`.
           - **Linux**: unzip `Quest-linux-x64.zip` and run `./Quest`.
+          - **Web**: `Quest-web.zip` is the browser version, to put on a web host.
           NOTES
           gh release create "beta-$BUILD_VERSION" files/* --latest \
             --target "$GITHUB_SHA" --title "Quest beta $BUILD_VERSION" \

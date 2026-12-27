@@ -13,6 +13,8 @@ Every merge to `main` that passes its tests is published on the
 - [Linux](https://github.com/Quorfee/Quest/releases/latest/download/Quest-linux-x64.zip): unzip it
   and run `./Quest`.
 
+- Web: `Quest-web.zip` holds the browser version, ready to put on any web host.
+
 The Android builds update in place when the repository has an `ANDROID_BETA_KEYSTORE` secret: a
 base64 keystore whose alias and passwords are `quest-beta`. Without it each build is signed with a
 new key, and the old one has to be uninstalled first.
@@ -33,6 +35,7 @@ dotnet test --solution Quest.slnx
 | `src/Quest.App` | What the graphical front ends share: the game view model and the touch layout |
 | `src/Quest.Desktop` | The Avalonia desktop front end |
 | `src/Quest.Android` | The Android app (needs `dotnet workload install android` and an Android SDK; not in the solution) |
+| `src/Quest.Web` | The browser version (needs `dotnet workload install wasm-tools`; not in the solution) |
 | `tests/Quest.Engine.Tests` | xUnit tests, including transcript tests that play scripted commands |
 | `tests/Quest.Cli.Tests` | Tests for the command-line front end |
 | `tests/Quest.App.Tests` | Tests for the shared front-end model: chips, topic tiles, suspend and resume |
@@ -97,6 +100,18 @@ To build the Android app:
 dotnet workload install android
 dotnet build src/Quest.Android -c Release -p:AndroidSdkDirectory=<your Android SDK>
 ```
+
+The browser version is the same game compiled to WebAssembly:
+
+```sh
+dotnet workload install wasm-tools
+dotnet publish src/Quest.Web -c Release -o out     # then serve out/wwwroot with any web server
+```
+
+It keeps your game and settings in the browser's own storage a moment after each turn, so clearing
+the site's data clears them: save to a file from the Game menu to be sure of a game. Replies are
+spoken by screen readers, but the rest of the page is a drawing that they can't explore, so the
+desktop or command-line version suits them better.
 
 ## Transcript tests
 

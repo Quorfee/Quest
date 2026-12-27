@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!--
+    The browser front end. Needs the WebAssembly tools (dotnet workload install wasm-tools), which
+    link SQLite into the runtime, so it sits outside Quest.slnx and CI builds it in a job of its own.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Quest.Web</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Packs are read by member name, which the trimmer can't follow; the roots below keep all of it. -->
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <WasmBuildNative>true</WasmBuildNative>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Browser" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Quest.App\Quest.App.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Quest.Engine" />
+    <TrimmerRootAssembly Include="YamlDotNet" />
+  </ItemGroup>
+  <!-- The packs travel zipped inside the program and are unpacked into the browser's in-memory file system. -->
+  <ItemGroup>
+    <PackFile Include="..\..\packs\**\*" />
+  </ItemGroup>
+  <Target Name="ZipPacks" BeforeTargets="AssignTargetPaths" Inputs="@(PackFile);$(MSBuildProjectFile)" Outputs="$(IntermediateOutputPath)packs.zip">
+    <ZipDirectory SourceDirectory="..\..\packs" DestinationFile="$(IntermediateOutputPath)packs.zip" Overwrite="true" />
+  </Target>
+  <ItemGroup>
+    <EmbeddedResource Include="$(IntermediateOutputPath)packs.zip" LogicalName="packs.zip" />
+  </ItemGroup>
+</Project>
