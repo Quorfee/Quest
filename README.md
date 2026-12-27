@@ -70,6 +70,11 @@ inn, and doors, footsteps and coins as you play. The Sound button sets the volum
 it is made by the game, so there are no recordings to ship, but a pack can add its own (see
 [docs/PACKS.md](docs/PACKS.md)).
 
+The apps' Game button starts any installed story, from the beginning or from a saved game, and
+opens the one you last played next time. A world number gives the same island again; leave it empty
+for a new one. *Save this game to a file* and *Open a game from a file* carry a game between devices.
+Closing the app keeps your place; QUIT gives the game up.
+
 The Aa button has the reading options, which are kept between runs:
 
 - **Colours**: cream or espresso to match your device, either one always, or plain black and white.

@@ -140,6 +140,7 @@
     <Setter Property="Foreground" Value="{DynamicResource QuestQuietInk}" />
   </Style>
   <Style Selector="Button, ToggleButton">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Background" Value="{DynamicResource QuestPaper}" />
     <Setter Property="Foreground" Value="{DynamicResource QuestInk}" />
     <Setter Property="BorderBrush" Value="{DynamicResource QuestLine}" />

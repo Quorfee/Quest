@@ -12,6 +12,9 @@ namespace Quest.Engine.Runtime;
 /// <summary>A saved game could not be read.</summary>
 public sealed class SaveGameException(string message, Exception? inner = null) : Exception(message, inner);
 
+/// <summary>What a saved game is of: which story, which seed's world, and the time in it.</summary>
+public sealed record SaveInfo(string Story, int Seed, GameTime Time);
+
 /// <summary>
 /// Saves a game as one SQLite file: the world's entities, facts and stats, the clock, and only the
 /// chunks the player has changed. Everything else is regenerated from the packs and the seed.
@@ -71,6 +74,47 @@ public static class SaveGame
         File.Move(temporary, path, overwrite: true);
     }
 
+    /// <summary>Reads what a save is of, without loading it: its story and world, and when in the story it was made.</summary>
+    public static SaveInfo Inspect(string path)
+    {
+        if (!File.Exists(path))
+        {
+            throw new SaveGameException("There's no saved game by that name.");
+        }
+
+        try
+        {
+            using var connection = Open(path, readOnly: true);
+            var meta = ReadMeta(connection);
+            CheckFormat(meta);
+            return new SaveInfo(meta["story"], int.Parse(meta["seed"], CultureInfo.InvariantCulture), new GameTime(long.Parse(meta["time"], CultureInfo.InvariantCulture)));
+        }
+        catch (Exception e) when (e is SqliteException or FormatException or OverflowException or KeyNotFoundException or InvalidCastException)
+        {
+            throw new SaveGameException("That file isn't a saved game, or it is damaged.", e);
+        }
+    }
+
+    private static Dictionary<string, string> ReadMeta(SqliteConnection connection)
+    {
+        var meta = new Dictionary<string, string>(StringComparer.Ordinal);
+        using var reader = Query(connection, "SELECT key, value FROM meta");
+        while (reader.Read())
+        {
+            meta[reader.GetString(0)] = reader.GetString(1);
+        }
+
+        return meta;
+    }
+
+    private static void CheckFormat(Dictionary<string, string> meta)
+    {
+        if (meta.GetValueOrDefault("format") != Text(FormatVersion))
+        {
+            throw new SaveGameException("That save was made by a different version of the game.");
+        }
+    }
+
     /// <summary>Replaces the running game's state with the saved one.</summary>
     public static void Read(GameSession game, string path)
     {
@@ -83,19 +127,8 @@ public static class SaveGame
         try
         {
             using var connection = Open(path, readOnly: true);
-            var meta = new Dictionary<string, string>(StringComparer.Ordinal);
-            using (var reader = Query(connection, "SELECT key, value FROM meta"))
-            {
-                while (reader.Read())
-                {
-                    meta[reader.GetString(0)] = reader.GetString(1);
-                }
-            }
-
-            if (meta.GetValueOrDefault("format") != Text(FormatVersion))
-            {
-                throw new SaveGameException("That save was made by a different version of the game.");
-            }
+            var meta = ReadMeta(connection);
+            CheckFormat(meta);
 
             if (meta.GetValueOrDefault("story") != game.StoryId || meta.GetValueOrDefault("seed") != Text(game.Seed))
             {

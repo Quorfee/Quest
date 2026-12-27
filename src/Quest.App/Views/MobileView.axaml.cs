@@ -31,6 +31,9 @@ public sealed partial class MobileView : UserControl
     /// <summary>Covers the view with the splash until <paramref name="loading"/> is done.</summary>
     public Task ShowSplashWhile(Func<Task> loading) => Splash.ShowWhile(loading, Model?.ReduceMotion ?? false);
 
+    /// <summary>How saved games leave and arrive, where the system's own dialogs won't do. Set it before the model.</summary>
+    public ISaveFiles? SaveFiles { get; init; }
+
     private GameViewModel? Model => DataContext as GameViewModel;
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -38,6 +41,8 @@ public sealed partial class MobileView : UserControl
         base.OnDataContextChanged(e);
         if (Model is { } model)
         {
+            model.Files = SaveFiles ?? new StorageFiles(this);
+            model.Curtain = ShowSplashWhile;
             model.Story.CollectionChanged += (_, _) => ScrollToEnd();
         }
     }

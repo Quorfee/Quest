@@ -13,6 +13,13 @@
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Classes="status" Text="{Binding Status}" />
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <Button Content="Game" AutomationProperties.Name="Game menu: stories and saved games">
+            <Button.Flyout>
+              <Flyout>
+                <views:GamePanel />
+              </Flyout>
+            </Button.Flyout>
+          </Button>
           <Button Content="Aa" ToolTip.Tip="Colours, font and text size (Ctrl and + or −)" AutomationProperties.Name="Reading options: colours, font and text size">
             <Button.Flyout>
               <Flyout>

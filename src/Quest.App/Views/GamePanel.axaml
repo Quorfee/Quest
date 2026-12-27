@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Quest.App"
+             x:Class="Quest.App.Views.GamePanel"
+             x:DataType="app:GameViewModel">
+  <!-- Stories, saved games, and carrying one to another device. -->
+  <ScrollViewer MaxHeight="560">
+    <StackPanel Width="280" Spacing="8" Margin="0,0,12,0">
+      <TextBlock Classes="place" Text="Start a story" AutomationProperties.HeadingLevel="2" />
+      <ComboBox x:Name="StoryBox" ItemsSource="{Binding Stories}" HorizontalAlignment="Stretch" MinHeight="44" AutomationProperties.Name="Story" />
+      <TextBlock Classes="label" Text="{Binding #StoryBox.((app:StoryChoice)SelectedItem).About}" TextWrapping="Wrap" />
+      <TextBox x:Name="WorldBox" MinHeight="44" PlaceholderText="World number (empty: a new one)" AutomationProperties.Name="World number. Leave empty for a new world" />
+      <TextBlock x:Name="WorldProblem" IsVisible="False" Text="A world number is digits only, such as 42." TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+      <Button Content="Start from the beginning" Click="OnNew" MinHeight="44" HorizontalAlignment="Stretch" />
+      <TextBlock Classes="label" Text="The game you're in is kept below as Last game." TextWrapping="Wrap" />
+
+      <TextBlock Classes="place" Text="Saved games" Margin="0,12,0,0" AutomationProperties.HeadingLevel="2" />
+      <TextBlock x:Name="NoSaves" Classes="label" Text="None yet. Type SAVE and a name to keep one." TextWrapping="Wrap" />
+      <ItemsControl x:Name="SaveList">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="app:SavedGame">
+            <Button Click="OnOpen" MinHeight="44" HorizontalAlignment="Stretch" Margin="0,0,0,6" AutomationProperties.Name="{Binding StringFormat='{}{0}'}">
+              <StackPanel>
+                <TextBlock Text="{Binding Name}" FontWeight="Bold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Classes="place" Text="Another device" Margin="0,12,0,0" AutomationProperties.HeadingLevel="2" />
+      <Button Content="Save this game to a file" Click="OnExport" MinHeight="44" HorizontalAlignment="Stretch" />
+      <Button Content="Open a game from a file" Click="OnImport" MinHeight="44" HorizontalAlignment="Stretch" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
