@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -12,29 +13,47 @@ namespace Quest.Desktop;
 /// </summary>
 public sealed partial class MainWindow : Window
 {
-    private readonly GameViewModel _model = new();
+    private readonly GameViewModel _model = new() { DeviceReducesMotion = DeviceMotion.IsReduced };
 
     public MainWindow()
     {
         InitializeComponent();
         DataContext = _model;
+        Appearance.Follow(Application.Current!, this, _model);
         CommandBox.KeyDown += OnCommandKey;
         KeyDown += (_, e) =>
         {
-            if (e.Key == Key.M && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            var control = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+            switch (e.Key)
             {
-                _model.ToggleMap();
-                e.Handled = true;
+                case Key.M when control:
+                    _model.ToggleMap();
+                    break;
+                case Key.OemPlus or Key.Add when control:
+                    _model.Bigger();
+                    break;
+                case Key.OemMinus or Key.Subtract when control:
+                    _model.Smaller();
+                    break;
+                case Key.Escape:
+                    // From anywhere in the window, back to where commands are typed.
+                    CommandBox.Focus();
+                    break;
+                default:
+                    return;
             }
+
+            e.Handled = true;
         };
         _model.Story.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(() => StoryScroller.ScrollToEnd(), DispatcherPriority.Background);
         // Sound plays through OpenAL for as long as the window is open.
         var audio = new OpenAlOutput();
         Closed += (_, _) => audio.Dispose();
-        Opened += (_, _) =>
+        Opened += async (_, _) =>
         {
             var args = Environment.GetCommandLineArgs();
-            _model.Start(debug: args.Contains("--debug", StringComparer.Ordinal), noMainQuest: args.Contains("--no-quest", StringComparer.Ordinal));
+            _model.LoadSettings();
+            await Splash.ShowWhile(() => _model.StartAsync(debug: args.Contains("--debug", StringComparer.Ordinal), noMainQuest: args.Contains("--no-quest", StringComparer.Ordinal)), _model.ReduceMotion);
             _model.UseAudio(audio);
             CommandBox.Focus();
         };

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Quest.Engine.Mapping;
@@ -18,20 +19,25 @@ public sealed class MapView : Control
     public static readonly StyledProperty<GameMap?> MapProperty =
         AvaloniaProperty.Register<MapView, GameMap?>(nameof(Map));
 
-    private static readonly Typeface Face = new("Georgia, 'Noto Serif', serif");
-    private static readonly IBrush Ink = new SolidColorBrush(Color.Parse("#E4E4E4"));
-    private static readonly IBrush Faint = new SolidColorBrush(Color.Parse("#8A949B"));
-    private static readonly IBrush HereInk = new SolidColorBrush(Color.Parse("#E8C468"));
-    private static readonly IBrush Box = new SolidColorBrush(Color.Parse("#24313A"));
-    private static readonly IBrush HereBox = new SolidColorBrush(Color.Parse("#3A3122"));
-    private static readonly IPen Line = new Pen(new SolidColorBrush(Color.Parse("#9FB0BA")), 2);
-    private static readonly IPen Outline = new Pen(new SolidColorBrush(Color.Parse("#9FB0BA")), 1.5);
-    private static readonly IPen HereOutline = new Pen(HereInk, 3);
-    private static readonly IPen Dashed = new Pen(Faint, 1.5, new DashStyle([3, 3], 0));
+    // Set by the theme, so the map is drawn in the same ink and paper as the story.
+    public static readonly StyledProperty<IBrush> PaperProperty =
+        AvaloniaProperty.Register<MapView, IBrush>(nameof(Paper), Brushes.White);
+
+    public static readonly StyledProperty<IBrush> InkProperty =
+        AvaloniaProperty.Register<MapView, IBrush>(nameof(Ink), Brushes.Black);
+
+    public static readonly StyledProperty<IBrush> QuietInkProperty =
+        AvaloniaProperty.Register<MapView, IBrush>(nameof(QuietInk), Brushes.Black);
+
+    public static readonly StyledProperty<IBrush> PanelProperty =
+        AvaloniaProperty.Register<MapView, IBrush>(nameof(Panel), Brushes.White);
+
+    public static readonly StyledProperty<FontFamily> StoryFontProperty =
+        AvaloniaProperty.Register<MapView, FontFamily>(nameof(StoryFont), FontFamily.Default);
 
     static MapView()
     {
-        AffectsRender<MapView>(MapProperty);
+        AffectsRender<MapView>(MapProperty, PaperProperty, InkProperty, QuietInkProperty, PanelProperty, StoryFontProperty);
     }
 
     public MapView()
@@ -45,10 +51,53 @@ public sealed class MapView : Control
         set => SetValue(MapProperty, value);
     }
 
+    public IBrush Paper
+    {
+        get => GetValue(PaperProperty);
+        set => SetValue(PaperProperty, value);
+    }
+
+    public IBrush Ink
+    {
+        get => GetValue(InkProperty);
+        set => SetValue(InkProperty, value);
+    }
+
+    public IBrush QuietInk
+    {
+        get => GetValue(QuietInkProperty);
+        set => SetValue(QuietInkProperty, value);
+    }
+
+    public IBrush Panel
+    {
+        get => GetValue(PanelProperty);
+        set => SetValue(PanelProperty, value);
+    }
+
+    public FontFamily StoryFont
+    {
+        get => GetValue(StoryFontProperty);
+        set => SetValue(StoryFontProperty, value);
+    }
+
+    protected override AutomationPeer OnCreateAutomationPeer() =>
+        new PictureAutomationPeer(this, () => Map is { } map ? "Map. " + MapText.Describe(map) : "Map.");
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        base.OnPropertyChanged(change);
+        if (change.Property == MapProperty)
+        {
+            (ControlAutomationPeer.FromElement(this) as PictureAutomationPeer)?.Changed();
+        }
+    }
+
     public override void Render(DrawingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        context.FillRectangle(new SolidColorBrush(Color.Parse("#12171B")), new Rect(Bounds.Size));
+        context.FillRectangle(Paper, new Rect(Bounds.Size));
         if (Map is not { } map)
         {
             return;
@@ -87,11 +136,12 @@ public sealed class MapView : Control
             return new Point(c.X + (dx * BoxW / 2 * scale), c.Y - (dy * BoxH / 2 * scale));
         }
 
+        var line = new Pen(Ink, 2);
         foreach (var link in map.Links)
         {
             if (map.Find(link.From) is { } a && map.Find(link.To) is { } b)
             {
-                context.DrawLine(Line, Edge(a, link.Direction), Edge(b, link.Direction.Opposite()));
+                context.DrawLine(line, Edge(a, link.Direction), Edge(b, link.Direction.Opposite()));
             }
         }
 
@@ -101,7 +151,7 @@ public sealed class MapView : Control
             {
                 var (dx, dy, _) = d.Step();
                 var from = Edge(room, d);
-                context.DrawLine(Line, from, new Point(from.X + (dx * Gap * 0.4 * scale), from.Y - (dy * Gap * 0.4 * scale)));
+                context.DrawLine(line, from, new Point(from.X + (dx * Gap * 0.4 * scale), from.Y - (dy * Gap * 0.4 * scale)));
             }
         }
 
@@ -109,14 +159,16 @@ public sealed class MapView : Control
         {
             var c = Centre(room);
             var rect = new Rect(c.X - (BoxW / 2 * scale), c.Y - (BoxH / 2 * scale), BoxW * scale, BoxH * scale);
-            context.DrawRectangle(room.Here ? HereBox : room.Visited ? Box : null, room.Here ? HereOutline : room.Visited ? Outline : Dashed, rect, 8 * scale, 8 * scale);
-            var text = Text(room.Label, 13 * scale, room.Here ? HereInk : room.Visited ? Ink : Faint, (BoxW - 10) * scale);
+            // Here is filled in, places you've been are outlined, and places only heard of are dashed.
+            var outline = new Pen(room.Visited ? Ink : QuietInk, 1.5, room.Visited ? null : new DashStyle([3, 3], 0));
+            context.DrawRectangle(room.Here ? Ink : room.Visited ? Panel : null, outline, rect, 8 * scale, 8 * scale);
+            var text = Text(room.Label, 13 * scale, room.Here ? Paper : room.Visited ? Ink : QuietInk, (BoxW - 10) * scale);
             text.MaxLineCount = 2;
             text.TextAlignment = TextAlignment.Center;
             context.DrawText(text, new Point(rect.X + (5 * scale), c.Y - (text.Height / 2)));
             if (room.Up || room.Down)
             {
-                var arrows = Text((room.Up ? "↑" : string.Empty) + (room.Down ? "↓" : string.Empty), 12 * scale, Faint);
+                var arrows = Text((room.Up ? "↑" : string.Empty) + (room.Down ? "↓" : string.Empty), 12 * scale, room.Here ? Paper : QuietInk);
                 context.DrawText(arrows, new Point(rect.Right - arrows.Width - (4 * scale), rect.Y + (2 * scale)));
             }
         }
@@ -174,15 +226,22 @@ public sealed class MapView : Control
             var p = At(s.X, s.Y);
             var radius = cell * s.Kind switch { SettlementKind.City => 0.9, SettlementKind.Town => 0.7, SettlementKind.Village => 0.55, _ => 0.4 };
             radius = Math.Max(radius, 3);
-            context.DrawEllipse(s.Visited ? Ink : Faint, new Pen(Brushes.Black, 1), p, radius, radius);
+            context.DrawEllipse(s.Visited ? Ink : Paper, new Pen(s.Visited ? Paper : Ink, 1.5), p, radius, radius);
             taken.Add(new Rect(p.X - radius, p.Y - radius, radius * 2, radius * 2));
         }
+
+        var you = At(map.PlayerX, map.PlayerY);
+        // You, ringed; names keep clear of it.
+        var ring = Math.Max(6, cell * 0.9);
+        context.DrawEllipse(null, new Pen(Paper, 7), you, ring, ring);
+        context.DrawEllipse(null, new Pen(Ink, 3), you, ring, ring);
+        taken.Add(new Rect(you.X - ring - 4, you.Y - ring - 4, (ring + 4) * 2, (ring + 4) * 2));
 
         foreach (var s in map.Settlements.OrderByDescending(s => s.Kind).ThenBy(s => s.Name, StringComparer.Ordinal))
         {
             var p = At(s.X, s.Y);
-            var label = Text(s.Name, Math.Clamp(cell * 1.4, 11, 16), s.Visited ? Ink : Faint);
-            var gap = Math.Max(cell, 6);
+            var label = Text(s.Name, Math.Clamp(cell * 1.4, 11, 16), s.Visited ? Ink : QuietInk);
+            var gap = Math.Max(cell, 6) + (s.X == map.PlayerX && s.Y == map.PlayerY ? 6 : 0);
             var spots = new[]
             {
                 new Point(p.X + gap, p.Y - (label.Height / 2)),
@@ -195,6 +254,12 @@ public sealed class MapView : Control
                 var rect = new Rect(spot, new Size(label.Width, label.Height));
                 if (rect.X >= 0 && rect.Right <= Bounds.Width && rect.Y >= 0 && rect.Bottom <= Bounds.Height && !taken.Any(t => t.Intersects(rect)))
                 {
+                    // Edged in paper, so a name reads whatever ground it falls on.
+                    if (label.BuildGeometry(spot) is { } shape)
+                    {
+                        context.DrawGeometry(null, new Pen(Paper, 4, lineJoin: PenLineJoin.Round), shape);
+                    }
+
                     context.DrawText(label, spot);
                     taken.Add(rect);
                     break;
@@ -202,17 +267,15 @@ public sealed class MapView : Control
             }
         }
 
-        var you = At(map.PlayerX, map.PlayerY);
-        context.DrawEllipse(null, new Pen(HereInk, 3), you, Math.Max(5, cell * 0.9), Math.Max(5, cell * 0.9));
-        var north = Text("N ↑", 13, Faint);
+        var north = Text("N ↑", 13, QuietInk);
         context.DrawText(north, new Point(Bounds.Width - north.Width - 8, 6));
     }
 
     private static SolidColorBrush Brush(string colour) => new(Color.Parse(colour));
 
-    private static FormattedText Text(string text, double size, IBrush brush, double? width = null)
+    private FormattedText Text(string text, double size, IBrush brush, double? width = null)
     {
-        var formatted = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Face, Math.Max(6, size), brush);
+        var formatted = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(StoryFont), Math.Max(6, size), brush);
         if (width is { } w)
         {
             formatted.MaxTextWidth = Math.Max(10, w);

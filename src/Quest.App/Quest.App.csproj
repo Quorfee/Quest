@@ -8,6 +8,10 @@
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
   </ItemGroup>
+  <!-- The splash mark and the bundled faces (each under the SIL Open Font License beside it). -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**\*" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Quest.Engine\Quest.Engine.csproj" />
   </ItemGroup>

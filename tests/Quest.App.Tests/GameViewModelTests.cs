@@ -22,7 +22,7 @@ public sealed class GameViewModelTests : IDisposable
         return model;
     }
 
-    private static string Packs
+    internal static string Packs
     {
         get
         {
@@ -270,5 +270,91 @@ public sealed class GameViewModelTests : IDisposable
         mixer.Enabled = false;
         mixer.Play("coins");
         Assert.Equal(0, mixer.Playing);
+    }
+
+    [Fact]
+    public void Reading_options_are_kept_between_runs()
+    {
+        var model = Start();
+        model.Colours = ColourChoice.WhiteOnBlack;
+        model.Font = FontChoice.Clear;
+        model.RoomyLines = true;
+        model.ReduceMotion = true;
+
+        var again = Start();
+
+        Assert.Equal(ColourChoice.WhiteOnBlack, again.Colours);
+        Assert.Equal(FontChoice.Clear, again.Font);
+        Assert.True(again.RoomyLines);
+        Assert.True(again.ReduceMotion);
+        Assert.Equal(Math.Round(again.TextSize * 1.9), again.LineHeight);
+    }
+
+    [Fact]
+    public void Text_size_and_motion_follow_the_device_until_the_player_chooses()
+    {
+        var model = new GameViewModel { DeviceReducesMotion = true };
+        model.LoadSettings(_data);
+        model.FollowDeviceTextScale(1.5);
+        Assert.Equal(26, model.TextSize);
+        Assert.True(model.ReduceMotion);
+
+        // Choosing something else must not freeze the size the device asked for.
+        model.Colours = ColourChoice.Cream;
+        var later = new GameViewModel();
+        later.LoadSettings(_data);
+        later.FollowDeviceTextScale(1);
+        Assert.Equal(17, later.TextSize);
+
+        model.Smaller();
+        model.ReduceMotion = false;
+        later = new GameViewModel { DeviceReducesMotion = true };
+        later.LoadSettings(_data);
+        later.FollowDeviceTextScale(2);
+        Assert.Equal(24, later.TextSize);
+        Assert.False(later.ReduceMotion);
+    }
+
+    [Fact]
+    public void Each_reply_is_announced_even_when_it_is_the_same_as_the_last()
+    {
+        var model = Start();
+        var announced = new List<string>();
+        model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(GameViewModel.Latest))
+            {
+                announced.Add(model.Latest);
+            }
+        };
+
+        Type(model, "xyzzy");
+        Type(model, "xyzzy");
+
+        Assert.Equal(2, announced.Count);
+        Assert.Equal(announced[0].Trim(), announced[1].Trim());
+        Assert.DoesNotContain("> xyzzy", announced[0], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Starting_in_the_background_starts_once()
+    {
+        var model = new GameViewModel();
+        var first = model.StartAsync(story: "brackenford", packsFolder: Packs, dataFolder: _data);
+        var second = model.StartAsync(story: "brackenford", packsFolder: Packs, dataFolder: _data);
+        await Task.WhenAll(first, second);
+
+        Assert.NotNull(model.Game);
+        Assert.Single(model.Story, b => b.Kind == "Title");
+    }
+
+    [Fact]
+    public void The_picture_can_be_said_in_words()
+    {
+        var model = Start();
+        Assert.Contains(model.Picture!.Name, Quest.Engine.Pictures.SceneText.Describe(model.Picture), StringComparison.Ordinal);
+        Assert.Equal(
+            "Picture of the ford: a night sky, rain, a river with a bridge and trees.",
+            Quest.Engine.Pictures.SceneText.Describe(new() { Key = "k", Name = "the ford", Daylight = 0, Weather = "rain", River = true, Bridge = true, Trees = 3 }));
     }
 }

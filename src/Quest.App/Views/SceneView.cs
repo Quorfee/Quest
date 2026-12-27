@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -16,12 +17,16 @@ public sealed class SceneView : Control
     public static readonly StyledProperty<Scene?> SceneProperty =
         AvaloniaProperty.Register<SceneView, Scene?>(nameof(Scene));
 
+    /// <summary>What fills the room either side of the picture; the theme sets it.</summary>
+    public static readonly StyledProperty<IBrush> SurroundProperty =
+        AvaloniaProperty.Register<SceneView, IBrush>(nameof(Surround), Brushes.Black);
+
     private Bitmap? _bitmap;
     private Scene? _painted;
 
     static SceneView()
     {
-        AffectsRender<SceneView>(SceneProperty);
+        AffectsRender<SceneView>(SceneProperty, SurroundProperty);
     }
 
     public SceneView()
@@ -36,10 +41,29 @@ public sealed class SceneView : Control
         set => SetValue(SceneProperty, value);
     }
 
+    public IBrush Surround
+    {
+        get => GetValue(SurroundProperty);
+        set => SetValue(SurroundProperty, value);
+    }
+
+    protected override AutomationPeer OnCreateAutomationPeer() =>
+        new PictureAutomationPeer(this, () => Scene is { } scene ? SceneText.Describe(scene) : "Picture of this place.");
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        base.OnPropertyChanged(change);
+        if (change.Property == SceneProperty)
+        {
+            (ControlAutomationPeer.FromElement(this) as PictureAutomationPeer)?.Changed();
+        }
+    }
+
     public override void Render(DrawingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        context.FillRectangle(Brushes.Black, new Rect(Bounds.Size));
+        context.FillRectangle(Surround, new Rect(Bounds.Size));
         if (Scene is not { } scene)
         {
             return;

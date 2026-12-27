@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Quest.App"
+             x:Class="Quest.App.Views.ReadingPanel"
+             x:DataType="app:GameViewModel">
+  <!-- Colours, face, size and motion: everything about how the story reads. -->
+  <StackPanel Width="250" Spacing="8">
+    <TextBlock x:Name="ColoursLabel" Text="Colours" />
+    <ComboBox x:Name="Colours" HorizontalAlignment="Stretch" MinHeight="44" SelectedIndex="{Binding Colours, Converter={x:Static app:ChoiceIndex.Colours}}"
+              AutomationProperties.LabeledBy="{Binding #ColoursLabel}" AutomationProperties.Name="Colours">
+      <ComboBoxItem>Match my device</ComboBoxItem>
+      <ComboBoxItem>Cream</ComboBoxItem>
+      <ComboBoxItem>Espresso</ComboBoxItem>
+      <ComboBoxItem>Black on white</ComboBoxItem>
+      <ComboBoxItem>White on black</ComboBoxItem>
+    </ComboBox>
+    <TextBlock x:Name="FontLabel" Text="Story font" />
+    <ComboBox x:Name="Fonts" HorizontalAlignment="Stretch" MinHeight="44" SelectedIndex="{Binding Font, Converter={x:Static app:ChoiceIndex.Fonts}}"
+              AutomationProperties.LabeledBy="{Binding #FontLabel}" AutomationProperties.Name="Story font">
+      <ComboBoxItem FontFamily="avares://Quest.App/Assets/Fonts#Literata">Book (Literata)</ComboBoxItem>
+      <ComboBoxItem FontFamily="avares://Quest.App/Assets/Fonts#Atkinson Hyperlegible">Clear (Atkinson Hyperlegible)</ComboBoxItem>
+      <ComboBoxItem FontFamily="avares://Quest.App/Assets/Fonts#Lexend">Open (Lexend)</ComboBoxItem>
+    </ComboBox>
+    <Grid ColumnDefinitions="*,Auto,Auto">
+      <TextBlock Text="{Binding TextSize, StringFormat='Text size {0}'}" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Classes="tool" Content="A−" Click="OnSmaller" AutomationProperties.Name="Smaller text" />
+      <Button Grid.Column="2" Classes="tool" Content="A+" Click="OnBigger" AutomationProperties.Name="Larger text" />
+    </Grid>
+    <CheckBox Content="More space between lines" Margin="0,4" IsChecked="{Binding RoomyLines}" />
+    <CheckBox Content="Reduce motion" Margin="0,4" IsChecked="{Binding ReduceMotion}" />
+  </StackPanel>
+</UserControl>
