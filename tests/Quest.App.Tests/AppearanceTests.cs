@@ -171,4 +171,19 @@ public sealed class AppearanceTests : IDisposable
         var (x, y) = (Light(a), Light(b));
         return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
     }
+
+    /// <summary>Android takes the view out of its window when it makes the activity again, as for a new system font size.</summary>
+    [Fact]
+    public Task The_view_can_be_taken_out_of_its_window_and_a_new_one_put_in() => OnScreen(() =>
+    {
+        var (window, model) = Open();
+
+        window.Content = null;
+        var next = new MobileView { DataContext = model };
+        window.Content = next;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(next.IsAttachedToVisualTree());
+        window.Close();
+    });
 }

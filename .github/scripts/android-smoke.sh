@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Installs the APK on an emulator, opens the app and fails if it crashes or never draws its window.
+# Installs the APK on an emulator, opens the app and fails if it crashes or never draws its window,
+# then changes the system font size to see that it survives being made again.
 # Usage: android-smoke.sh <apk> <output folder>
 set -euo pipefail
 
@@ -46,8 +47,14 @@ sleep 45
 "$adb" logcat -d > "$out/logcat.txt"
 "$adb" exec-out screencap -p > "$out/screen.png"
 
+# A new system font size makes Android throw the activity away and make another, with the game going on.
+"$adb" shell settings put system font_scale 1.3
+sleep 10
+"$adb" logcat -d > "$out/logcat.txt"
+"$adb" exec-out screencap -p > "$out/screen-larger-font.png"
+
 if ! "$adb" shell pidof "$package" > /dev/null; then
-  echo "::error::Quest isn't running 45 seconds after it was opened."
+  echo "::error::Quest stopped, either as it opened or when the system font size changed."
   grep -E 'AndroidRuntime|DOTNET|monodroid|mono-rt|Quest|libc  ' "$out/logcat.txt" | tail -80
   exit 1
 fi
@@ -55,4 +62,9 @@ if ! "$adb" shell dumpsys activity activities | grep -E 'ResumedActivity' | grep
   echo "::error::Quest is running but isn't on screen."
   exit 1
 fi
-echo "Quest opened and stayed open."
+if grep -q "AndroidRuntime: Process: $package" "$out/logcat.txt"; then
+  echo "::error::Something in Quest crashed, though it is running now."
+  grep -A40 'FATAL EXCEPTION' "$out/logcat.txt"
+  exit 1
+fi
+echo "Quest opened, and stayed open when the system font size changed."
