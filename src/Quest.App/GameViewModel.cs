@@ -485,6 +485,8 @@ public sealed partial class GameViewModel : INotifyPropertyChanged
         _quit = false;
         Story.Clear();
         _game.DebugMode = _debug;
+        _game.Feedback.Path = NotesPath;
+        _game.Feedback.Next = "To pass your notes on, choose Save my notes to a file in the Game menu.";
         OnPropertyChanged(nameof(Game));
         _sounds = new SoundLibrary(_game.Content.Packs);
         var library = _sounds;

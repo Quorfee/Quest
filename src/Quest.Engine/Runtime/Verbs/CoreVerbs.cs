@@ -346,7 +346,8 @@ internal sealed class CoreVerbs : IEngineModule
               "Directions can be shortened to N, S, E, W, NE, NW, SE, SW, U and D. " +
               "I is your inventory, L looks, X examines, Z waits and G does the last thing again. " +
               "You can chain commands: N, N, TAKE LAMP THEN LIGHT IT. " +
-              "UNDO takes back your last move; SAVE and RESTORE keep your place; SCORE, TIME and STATUS tell you how you are doing.");
+              "UNDO takes back your last move; SAVE and RESTORE keep your place; SCORE, TIME and STATUS tell you how you are doing. " +
+              "FEEDBACK and a few words notes down what you think of the game.");
     }
 
     private static void Quit(ActionContext c)

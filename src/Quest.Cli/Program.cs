@@ -105,6 +105,7 @@ catch (ArgumentException e)
 }
 
 game.DebugMode = options.Debug;
+game.Feedback.Path = Path.Combine(options.SaveDirectory ?? Launcher.DataFolder, Feedback.FileName);
 
 var plain = options.Plain || Console.IsOutputRedirected || Environment.GetEnvironmentVariable("NO_COLOR") is not null;
 var mapStyle = options.Map ?? (options.Plain ? "text" : "box");

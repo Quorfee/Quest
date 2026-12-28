@@ -141,4 +141,30 @@ public sealed class GameMenuTests : IDisposable
         Type(model, "look");
         Assert.NotEqual("Error", model.Story[^1].Kind);
     }
+
+    [Fact]
+    public async Task Playtesting_notes_are_kept_here_with_what_was_happening_until_they_are_given_out()
+    {
+        var model = Start();
+        var pocket = new Pocket();
+        await model.ExportNotes(pocket);
+        Assert.Null(pocket.Name);
+
+        Type(model, "north");
+        Type(model, "feedback The gate is hard to spot. Really hard");
+        Assert.False(model.AddNote("  "));
+        Assert.True(model.AddNote("The river is lovely"));
+        Assert.Equal(2, model.Notes);
+
+        // Another run of the app adds to the same notes.
+        Assert.Equal(2, Start("isle").Notes);
+
+        await model.ExportNotes(pocket);
+        var text = System.Text.Encoding.UTF8.GetString(pocket.Content!);
+        Assert.Equal("quest-feedback.txt", pocket.Name);
+        Assert.Contains("The gate is hard to spot. Really hard", text, StringComparison.Ordinal);
+        Assert.Contains("> north", text, StringComparison.Ordinal);
+        Assert.Contains("Story: `brackenford`", text, StringComparison.Ordinal);
+        Assert.DoesNotContain(_data, text, StringComparison.Ordinal);
+    }
 }

@@ -27,6 +27,7 @@ public sealed partial class GamePanel : UserControl
         StoryBox.SelectedItem = Model?.CurrentStory;
         WorldBox.Text = string.Empty;
         WorldProblem.IsVisible = false;
+        NotesButton.IsVisible = Model?.Notes > 0;
     }
 
     private async void OnNew(object? sender, RoutedEventArgs e)
@@ -75,6 +76,28 @@ public sealed partial class GamePanel : UserControl
         {
             Close();
             await model.Import(files);
+        }
+    }
+
+    private void OnNote(object? sender, RoutedEventArgs e)
+    {
+        if (Model?.AddNote(NoteBox.Text) == true)
+        {
+            NoteBox.Text = string.Empty;
+            Close();
+        }
+        else
+        {
+            NoteBox.Focus();
+        }
+    }
+
+    private async void OnNotes(object? sender, RoutedEventArgs e)
+    {
+        if (Model is { Files: { } files } model)
+        {
+            Close();
+            await model.ExportNotes(files);
         }
     }
 

@@ -116,6 +116,13 @@ the site's data clears them: save to a file from the Game menu to be sure of a g
 spoken by screen readers, but the rest of the page is a drawing that they can't explore, so the
 desktop or command-line version suits them better.
 
+### Telling us what you think
+
+Type `feedback` and whatever is on your mind at any point (`feedback the wolves are too fierce`), or use
+the notes box under the apps' Game button. The game takes no time over it: it writes your words, the
+last ten turns and the state of the world to `quest-feedback.txt` on your own device. Nothing is ever
+sent anywhere; share the file only if you want to.
+
 ## Writing your own stories
 
 Everything in the game's stories is in plain text files called Quest packs, and anyone can write one.

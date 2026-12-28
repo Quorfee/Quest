@@ -48,8 +48,10 @@ internal static class Launcher
             .FirstOrDefault();
     }
 
-    public static string DefaultSaves(string story) =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "Quest", "saves", story);
+    public static string DataFolder =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "Quest");
+
+    public static string DefaultSaves(string story) => Path.Combine(DataFolder, "saves", story);
 
     public static int TerminalWidth()
     {

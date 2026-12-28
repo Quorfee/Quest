@@ -149,6 +149,7 @@ public sealed class GameSession
         Chips = new Chips(this);
         Describer = new Describer(this);
         Debug = new DebugCommands(this);
+        Feedback = new Feedback(this);
         Events.Subscribe<BlocksChanged>(e => _dirty.UnionWith(e.Positions));
 
         Lexicon.Learn(content.Items.Values.SelectMany(i => i.Nouns.Concat(i.Adjectives).Append(i.Name)));
@@ -315,6 +316,9 @@ public sealed class GameSession
     /// <summary>Slash commands for testing and bug reports: /dump, /goto, /craft, /snapshot, /undo.</summary>
     public DebugCommands Debug { get; }
 
+    /// <summary>A playtester's notes, kept in a file on their own device.</summary>
+    public Feedback Feedback { get; }
+
     /// <summary>Turns the slash commands on. Front ends set it from a --debug switch.</summary>
     public bool DebugMode { get; set; }
 
@@ -376,8 +380,21 @@ public sealed class GameSession
     /// <summary>Plays one line of input: one or more commands.</summary>
     public GameOutput Submit(string line)
     {
-        var output = new GameOutput();
+        ArgumentNullException.ThrowIfNull(line);
         line = line.Trim();
+        var output = new GameOutput();
+        if (!Feedback.Take(line, output))
+        {
+            output = Respond(line);
+            Feedback.Remember(line, output.Text);
+        }
+
+        return output;
+    }
+
+    private GameOutput Respond(string line)
+    {
+        var output = new GameOutput();
         if (line.Length == 0)
         {
             output.Error("I beg your pardon?");
@@ -420,7 +437,7 @@ public sealed class GameSession
                 return output;
             }
 
-            return Submit(command);
+            return Respond(command);
         }
 
         _menu = null;
@@ -454,7 +471,7 @@ public sealed class GameSession
                     break;
                 }
 
-                var again = Submit(_lastLine);
+                var again = Respond(_lastLine);
                 foreach (var block in again.Blocks)
                 {
                     output.Add(block.Kind, block.Text);
