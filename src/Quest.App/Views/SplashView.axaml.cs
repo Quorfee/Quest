@@ -25,9 +25,15 @@ public sealed partial class SplashView : UserControl
     }
 
     // The mark comes in both of the brand's inks: cream for the dark schemes, espresso for the light.
+    // A view being taken out of its window is told its colours have changed to none at all.
     private void Ink()
     {
-        var dark = ActualThemeVariant == ThemeVariant.Dark || ActualThemeVariant.InheritVariant == ThemeVariant.Dark;
+        if (ActualThemeVariant is not { } variant)
+        {
+            return;
+        }
+
+        var dark = variant == ThemeVariant.Dark || variant.InheritVariant == ThemeVariant.Dark;
         using var file = AssetLoader.Open(new Uri($"avares://Quest.App/Assets/lockup-{(dark ? "cream" : "espresso")}.png"));
         Mark.Source = new Bitmap(file);
     }
