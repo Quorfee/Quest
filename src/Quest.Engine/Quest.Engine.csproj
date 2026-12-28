@@ -7,6 +7,10 @@
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="YamlDotNet" />
   </ItemGroup>
+  <!-- The licences of everything the game is built on, for the CREDITS command. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\legal\licences.txt" LogicalName="licences.txt" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Quest.Engine.Tests" />
   </ItemGroup>

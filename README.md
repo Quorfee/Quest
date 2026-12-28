@@ -131,6 +131,11 @@ Everything in the game's stories is in plain text files called Quest packs, and 
 pack, and [`examples`](examples) has two to copy: a short story on its own map, and a pack that
 changes the Open Isle.
 
+## Releasing
+
+[docs/RELEASING.md](docs/RELEASING.md) covers putting the game on itch.io, Steam and Google Play. The
+words and settings for each shop page are in [`release/store`](release/store).
+
 ## Transcript tests
 
 Each file in `tests/Quest.Engine.Tests/Transcripts` is a whole session: a header naming the story

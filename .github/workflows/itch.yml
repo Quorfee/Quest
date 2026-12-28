@@ -1,0 +1,60 @@
+name: Send a release to itch.io
+
+# Run by hand from the Actions tab, when a release is good enough to share. See docs/RELEASING.md.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: The release to send, such as beta-0.5.150 (empty for the latest)
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch
+
+jobs:
+  itch:
+    name: Send to itch.io
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+      # The page's address without "itch.io": quorfee/quest for https://quorfee.itch.io/quest.
+      ITCH_GAME: ${{ vars.ITCH_GAME }}
+      RELEASE: ${{ inputs.release }}
+    steps:
+      - name: Check it's set up
+        run: |
+          if [ -z "$BUTLER_API_KEY" ] || [ -z "$ITCH_GAME" ]; then
+            echo "::error::Add the secret BUTLER_API_KEY and the variable ITCH_GAME first: see docs/RELEASING.md."
+            exit 1
+          fi
+
+      - name: Fetch the release
+        run: |
+          tag=${RELEASE:-$(gh release view --json tagName --jq .tagName)}
+          mkdir files
+          gh release download "$tag" --dir files \
+            --pattern Quest-win-x64.zip --pattern Quest-linux-x64.zip \
+            --pattern Quest-android.apk --pattern Quest-web.zip
+          echo "VERSION=${tag#beta-}" >> "$GITHUB_ENV"
+
+      - name: Install butler
+        run: |
+          curl --fail --silent --show-error --location --output butler.zip \
+            https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+          butler/butler version
+
+      # butler sends only what changed since the last build of each channel.
+      - name: Send
+        run: |
+          butler/butler push files/Quest-win-x64.zip "$ITCH_GAME:windows" --userversion "$VERSION"
+          butler/butler push files/Quest-linux-x64.zip "$ITCH_GAME:linux" --userversion "$VERSION"
+          butler/butler push files/Quest-android.apk "$ITCH_GAME:android" --userversion "$VERSION"
+          butler/butler push files/Quest-web.zip "$ITCH_GAME:web" --userversion "$VERSION"

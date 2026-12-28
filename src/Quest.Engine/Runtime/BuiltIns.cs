@@ -20,6 +20,7 @@ public static class BuiltIns
         new StandingVerbs(),
         new MapVerbs(),
         new PictureVerbs(),
+        new CreditVerbs(),
         new SkillVerbs(),
         new EquipmentVerbs(),
         new CombatVerbs(),

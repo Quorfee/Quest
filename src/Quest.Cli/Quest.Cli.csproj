@@ -13,5 +13,6 @@
   <!-- The packs travel with the program, so it runs from its output folder. -->
   <ItemGroup>
     <None Include="..\..\packs\**\*" LinkBase="packs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\legal\licences.txt" Link="licences.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -104,6 +104,34 @@ jobs:
             -p:ApplicationVersion=${{ github.run_number }} \
             -p:ApplicationDisplayVersion="$BUILD_VERSION" \
             "${signing[@]}"
+          # Google Play takes an app bundle, and makes each phone's APK from it.
+          dotnet build src/Quest.Android/Quest.Android.csproj --configuration Release \
+            -p:AndroidSdkDirectory="$ANDROID_HOME" \
+            -p:AndroidPackageFormat=aab \
+            -p:ApplicationVersion=${{ github.run_number }} \
+            -p:ApplicationDisplayVersion="$BUILD_VERSION" \
+            "${signing[@]}"
+
+      # Google Play refuses native libraries that can't load on phones with 16 KB memory pages.
+      - name: Check the bundle
+        run: |
+          mkdir bundle
+          unzip -q src/Quest.Android/bin/Release/net10.0-android/*-Signed.aab -d bundle
+          bad=0
+          for library in bundle/base/lib/arm64-v8a/*.so; do
+            if readelf -lW "$library" | grep -Eq '^ *LOAD .* 0x(1000|2000)$'; then
+              echo "::error::$(basename "$library") isn't aligned for 16 KB pages."
+              bad=1
+            fi
+          done
+          exit $bad
+
+      - name: Keep the bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: quest-bundle
+          path: src/Quest.Android/bin/Release/net10.0-android/*-Signed.aab
+          if-no-files-found: error
 
       - name: Keep the APK
         uses: actions/upload-artifact@v4
@@ -258,6 +286,7 @@ jobs:
         run: |
           mkdir files
           mv builds/quest-android/*-Signed.apk files/Quest-android.apk
+          mv builds/quest-bundle/*-Signed.aab files/Quest-android.aab
           mv builds/quest-*/Quest-*.zip files/
           cat > notes.md <<'NOTES'
           - **Android**: open `Quest-android.apk` on the phone and allow installs from your browser or file app.
@@ -265,6 +294,7 @@ jobs:
           - **Linux**: unzip `Quest-linux-x64.zip` and run `./Quest`.
           - **Command line, and writing your own packs**: `Quest-cli-win-x64.zip` or `Quest-cli-linux-x64.zip`. Start with `docs/MODDING.md`.
           - **Web**: `Quest-web.zip` is the browser version, to put on a web host.
+          - **Google Play**: `Quest-android.aab` is for the Play Console, and can't be installed directly.
           NOTES
           gh release create "beta-$BUILD_VERSION" files/* --latest \
             --target "$GITHUB_SHA" --title "Quest beta $BUILD_VERSION" \
