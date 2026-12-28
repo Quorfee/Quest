@@ -90,6 +90,11 @@ public static partial class PackLoader
                 }
 
                 var merged = Clone(parent.Data);
+                if (parentId.Namespace != entry.Id.Namespace)
+                {
+                    Namespacing.Qualify(merged, entry.Kind.Type, parentId.Namespace);
+                }
+
                 if (parent.NamedFromId)
                 {
                     merged.Remove("name");

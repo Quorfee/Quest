@@ -1,4 +1,5 @@
 using Quest.Engine.Core;
+using Quest.Engine.Packs;
 
 namespace Quest.Engine.Content;
 
@@ -33,6 +34,7 @@ public sealed record SpeciesDefinition : IDefinition
     public int Adult { get; init; } = 16;
 
     /// <summary>Skill id to starting level, for every one of the species.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, int> Skills { get; init; } = new Dictionary<string, int>();
 
     /// <summary>
@@ -78,9 +80,11 @@ public sealed record CultureDefinition : IDefinition
     public IReadOnlyDictionary<string, double> Stats { get; init; } = new Dictionary<string, double>();
 
     /// <summary>Skill id to starting level, from upbringing.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, int> Skills { get; init; } = new Dictionary<string, int>();
 
     /// <summary>Skills folk take up for pleasure; each NPC may have one, at a low level.</summary>
+    [PackIds]
     public IReadOnlyList<string> Pastimes { get; init; } = [];
 
     /// <summary>Faces and hair seen among its people, besides those of their species: "fair hair in a long braid".</summary>
@@ -90,12 +94,15 @@ public sealed record CultureDefinition : IDefinition
     public double Regard { get; init; }
 
     /// <summary>What the culture thinks of places, by id, -100 to 100.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, double> Opinions { get; init; } = new Dictionary<string, double>();
 
     /// <summary>The faiths its people follow, by id, with relative weights; "none" for unbelievers.</summary>
+    [PackIds("none")]
     public IReadOnlyDictionary<string, double> Faiths { get; init; } = new Dictionary<string, double>();
 
     /// <summary>The factions its people join, by id, with relative weights; "none" for folk who keep out of it.</summary>
+    [PackIds("none")]
     public IReadOnlyDictionary<string, double> Factions { get; init; } = new Dictionary<string, double>();
 }
 
@@ -117,6 +124,7 @@ public sealed record OccupationDefinition : IDefinition
     public IReadOnlyDictionary<string, double> Stats { get; init; } = new Dictionary<string, double>();
 
     /// <summary>Skill id to starting level.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, int> Skills { get; init; } = new Dictionary<string, int>();
 
     public IReadOnlyList<Id> Items { get; init; } = [];
@@ -125,9 +133,11 @@ public sealed record OccupationDefinition : IDefinition
     public IReadOnlyList<ScheduleBlock> Schedule { get; init; } = [];
 
     /// <summary>Goods they keep in stock, item id to how many; restocked each day.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, int> Sells { get; init; } = new Dictionary<string, int>();
 
     /// <summary>What they will buy, by item or group id; "any" buys anything with a value.</summary>
+    [PackIds("any")]
     public IReadOnlyList<string> Buys { get; init; } = [];
 
     /// <summary>What they sell across the counter (drink, food) to its price in the smallest coin.</summary>
@@ -231,9 +241,11 @@ public sealed record NpcDefinition : IDefinition
     public int? Age { get; init; }
 
     /// <summary>What they think of places, people and the player (<c>player</c>), by id, -100 to 100.</summary>
+    [PackIds("player")]
     public IReadOnlyDictionary<string, double> Opinions { get; init; } = new Dictionary<string, double>();
 
     /// <summary>Their family and friends among the other authored NPCs, by id: spouse, sibling, parent, child, friend, rival, enemy.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, string> Bonds { get; init; } = new Dictionary<string, string>();
 
     /// <summary>A world event their history is tied to, rather than one picked for them.</summary>
@@ -284,15 +296,19 @@ public sealed record ResidentsDefinition : IDefinition
     public IReadOnlyList<string> Where { get; init; } = [];
 
     /// <summary>Species to weight.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, double> Species { get; init; } = new Dictionary<string, double>();
 
     /// <summary>Cultures to weight.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, double> Cultures { get; init; } = new Dictionary<string, double>();
 
     /// <summary>Occupations every such settlement has, to how many: one innkeeper, one smith.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, int> Fixed { get; init; } = new Dictionary<string, int>();
 
     /// <summary>Occupations for everyone else, to weight.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, double> Others { get; init; } = new Dictionary<string, double>();
 
     /// <summary>People to a household, as a range: "1-3".</summary>
@@ -489,6 +505,7 @@ public sealed record QuestStageDefinition
     public IReadOnlyList<Id> Gives { get; init; } = [];
 
     /// <summary>Items put in the keeping of whoever plays a role when reached, by item: <c>{ letter: contact }</c>.</summary>
+    [PackIds]
     public IReadOnlyDictionary<string, string> Plants { get; init; } = new Dictionary<string, string>();
 
     /// <summary>Facts set on the player when reached.</summary>
@@ -564,12 +581,15 @@ public sealed record FactionDefinition : IDefinition
     public Id Faith { get; init; }
 
     /// <summary>Occupations whose people always belong to it (guards to the crown).</summary>
+    [PackIds]
     public IReadOnlyList<string> Occupations { get; init; } = [];
 
     /// <summary>Factions it stands with: good deeds for one please the other.</summary>
+    [PackIds]
     public IReadOnlyList<string> Allies { get; init; } = [];
 
     /// <summary>Factions it is at odds with: harm one and the other quietly approves.</summary>
+    [PackIds]
     public IReadOnlyList<string> Rivals { get; init; } = [];
 
     /// <summary>How it regards a newcomer, -100 to 100.</summary>
@@ -588,12 +608,14 @@ public sealed record RadiantDefinition : IDefinition
     public string Kind { get; init; } = "fetch";
 
     /// <summary>Occupations who might ask, by id; anyone if left out.</summary>
+    [PackIds]
     public IReadOnlyList<string> Givers { get; init; } = [];
 
     /// <summary>
     /// What they want: item ids or groups (fetch), creature ids (hunt), or "trade" for whatever the
     /// giver's occupation buys.
     /// </summary>
+    [PackIds("trade")]
     public IReadOnlyList<string> Wants { get; init; } = [];
 
     /// <summary>How many, as a range ("2-4").</summary>

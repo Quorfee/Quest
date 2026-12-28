@@ -1,0 +1,22 @@
+creatures:
+  # A new creature that starts from the base pack's boar. '+' adds, 'x' multiplies.
+  - id: old-tusker
+    like: base:wild-boar
+    name: old tusker
+    +nouns: [tusker]
+    +adjectives: [old, scarred]
+    description: A boar the size of a calf, grey round the muzzle, with one tusk broken short.
+    stats: { health: x1.8, strength: +4 }
+    hostile: true
+    temper: fierce
+    habitats: [forest]
+    group: "1"
+    chance: 0.08
+    loot: [broken-tusk]
+  # This one is only ever found in one place.
+  - id: stone-wight
+    like: base:barrow-wight
+    name: wight of the stone
+    description: Something tall and grey that was not there when you looked before.
+    places: [leaning-stone]
+    habitats: []

@@ -1,0 +1,40 @@
+items:
+  - id: honeycomb
+    name: honeycomb
+    nouns: [honeycomb, honey, comb]
+    adjectives: [wild]
+    article: some
+    description: A slab of wild comb, dripping, with a bee or two still taking an interest.
+    weight: 0.3
+    value: 8
+    sources: [forest]
+    behaviours:
+      edible: { hunger: -15, thirst: 5 }
+      gatherable: { tags: forest, count: 1, per-day: 2, seasons: summer autumn }
+  - id: honey-bread
+    like: base:bread
+    name: honey bread
+    +nouns: [cake]
+    +adjectives: [honey, sweet]
+    description: A dark loaf, sticky on top.
+    value: 9
+    behaviours:
+      edible: { hunger: -45 }
+  - id: broken-tusk
+    name: broken tusk
+    nouns: [tusk, ivory]
+    adjectives: [broken, yellow]
+    description: A hand's length of yellow ivory, snapped off short.
+    weight: 0.4
+    value: 30
+  - id: offering-bowl
+    name: offering bowl
+    nouns: [bowl]
+    adjectives: [offering, stone, worn]
+    description: A shallow bowl of black stone, worn smooth by more hands than you want to think about.
+    weight: 2
+    value: 60
+    unique: true
+
+recipes:
+  - { id: honey-bread, makes: honey-bread, needs: { base:bread: 1, honeycomb: 1 }, station: fire, skill: base:crafting, minutes: 20 }

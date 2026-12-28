@@ -199,4 +199,56 @@ public class VariantTests
         Assert.Single(error.Errors);
         Assert.Contains("'base:axe', which is an abstract group", error.Errors[0], StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void What_a_variant_inherits_from_another_pack_still_means_that_packs_things()
+    {
+        var packs = Island();
+
+        var hound = packs.Get<CreatureDefinition>(Id.Parse("story:hound"));
+
+        Assert.Equal([Id.Parse("base:bone"), Id.Parse("story:collar")], hound.Loot);
+        Assert.Equal(Id.Parse("base:den"), hound.Den);
+    }
+
+    [Fact]
+    public void Bare_names_in_an_extension_are_the_extending_packs()
+    {
+        var baker = Island().Get<OccupationDefinition>(Id.Parse("base:baker"));
+
+        Assert.Equal(["any"], baker.Buys);
+        Assert.Equal(["bone", "story:collar"], baker.Sells.Keys);
+        Assert.Contains(Id.Parse("story:collar"), baker.Items);
+    }
+
+    private static GameContent Island()
+    {
+        static InMemoryPackSource Pack(string id, string depends, string yaml) => new(id, new Dictionary<string, string>
+        {
+            ["pack.yaml"] = $"id: {id}\nname: {id}\nversion: 1.0.0\n{depends}",
+            ["all.yaml"] = yaml,
+        });
+
+        return PackLoader.Load(
+            [
+                Pack("base", string.Empty, """
+                    items:
+                      - { id: bone, name: bone }
+                      - { id: den, name: den, behaviours: { container: {} } }
+                    creatures:
+                      - { id: wolf, name: wolf, den: den, loot: [bone] }
+                    occupations:
+                      - { id: baker, name: baker, sells: { bone: 1 } }
+                    """),
+                Pack("story", "depends: { base: '*' }", """
+                    items:
+                      - { id: collar, name: collar }
+                    creatures:
+                      - { id: hound, like: base:wolf, name: hound, +loot: [collar] }
+                    occupations:
+                      - { id: base:baker, mode: extend, sells: { collar: 1 }, buys: [any], items: [collar] }
+                    """),
+            ],
+            "story");
+    }
 }

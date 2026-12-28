@@ -1,0 +1,20 @@
+# Every pack has this file. The id is the pack's name to other packs: lower-case letters, digits and hyphens.
+id: lighthouse
+name: The Lamp at Skerry Point
+version: 1.0.0
+description: >
+  An example pack: one evening on a headland where the lighthouse has gone dark. A small story to
+  read, play and take apart.
+# Everyday things (a lamp, a rope), the verbs, the weather: all of that is in the base pack.
+depends:
+  base: ">=1.0.0"
+settings:
+  title: The Lamp at Skerry Point      # having a title makes this pack a story you can choose
+  region: lighthouse:point             # the map it happens on, in region.yaml
+  start: lane                          # the place you begin in
+  start-time: "day 1, 17:00"
+  weather: base:drizzle
+  intro: >
+    The carter wouldn't take you past the last gate. "There's no light on the Point tonight," he
+    said, and turned his horse. Below you the sea is getting up, and out beyond the skerries a
+    ship's bell is ringing, slow and lost.

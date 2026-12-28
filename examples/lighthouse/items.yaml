@@ -1,0 +1,17 @@
+items:
+  - id: oil-can
+    name: can of whale oil
+    plural: cans of whale oil
+    nouns: [oil, can]
+    adjectives: [whale, tin]
+    description: A tin can stamped with the Trinity mark, heavy and slopping. This is lighthouse oil.
+    weight: 4
+    unique: true
+  # 'like' starts from something that exists already and changes what you say.
+  - id: brass-button
+    like: base:old-coin
+    name: brass button
+    nouns: [button]
+    adjectives: [brass, naval]
+    description: A brass coat button with an anchor on it.
+    value: 3

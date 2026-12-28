@@ -1,3 +1,5 @@
+using Quest.Engine.Content;
+using Quest.Engine.Packs;
 using Quest.Engine.Runtime;
 using Quest.Engine.World;
 
@@ -93,19 +95,17 @@ public sealed class Illustrator(GameSession game)
     ];
 
     /// <summary>The pack's picture for a place, looked for in the packs from the story down to the base.</summary>
-    private string? PictureFor(Place place)
+    private string? PictureFor(Place place) =>
+        place.Area is { } area && game.Content.Places.TryGetValue(area.Id, out var definition) ? FileFor(game.Content, definition) : null;
+
+    internal static string? FileFor(GameContent content, PlaceDefinition place)
     {
-        if (place.Area is not { } area || !game.Content.Places.TryGetValue(area.Id, out var definition) || definition.Picture is not { Length: > 0 } relative)
+        if (place.Picture is not { Length: > 0 } relative || !PictureExtensions.Contains(Path.GetExtension(relative).ToLowerInvariant()))
         {
             return null;
         }
 
-        if (!PictureExtensions.Contains(Path.GetExtension(relative).ToLowerInvariant()))
-        {
-            return null;
-        }
-
-        foreach (var pack in game.Content.Packs.Reverse())
+        foreach (var pack in content.Packs.Reverse())
         {
             if (pack.Folder is { } folder && Path.GetFullPath(Path.Combine(folder, relative)) is var path &&
                 path.StartsWith(Path.GetFullPath(folder), StringComparison.Ordinal) && File.Exists(path))

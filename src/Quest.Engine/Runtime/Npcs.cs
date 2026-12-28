@@ -123,7 +123,8 @@ public sealed partial class PeopleService
 
         Cluster(cast, "cast", cause);
 
-        foreach (var creature in Game.Content.Creatures.Values.OrderBy(c => c.Id))
+        // On an island they are met when their place is.
+        foreach (var creature in Game.Content.Creatures.Values.Where(_ => !Game.Layout.Streamed).OrderBy(c => c.Id))
         {
             foreach (var place in creature.Places)
             {

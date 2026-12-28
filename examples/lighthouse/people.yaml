@@ -1,0 +1,59 @@
+# People are built in layers: a species (base:human), a culture, an occupation, and then themselves.
+cultures:
+  - id: pointfolk
+    name: Pointfolk
+    name-starts: [mer, jen, tre, pen, kit]
+    name-middles: [a, o]
+    name-ends: [ryn, wen, gil, na, ck]
+    greetings: ["You're a long way from anywhere.", "Shut the wind out."]
+    farewells: ["Mind the edge."]
+
+occupations:
+  - id: keeper
+    name: lighthouse keeper
+    works: indoors
+    wears: [an oilskin coat]
+    doing: [staring at the dark window, winding a clock that is already wound]
+  - id: beachcomber
+    name: beachcomber
+    doing: [turning over driftwood with one boot]
+
+npcs:
+  - id: morwenna
+    name: Morwenna
+    species: base:human
+    culture: pointfolk
+    occupation: keeper
+    place: cottage
+    pronoun: she
+    epithet: grey-haired
+    description: A straight-backed woman of seventy with lamp-black ground into her fingers.
+    leanings: { generous: 0.8 }
+    roles: [lamp-keeper]             # the quest looks for whoever has this role
+    knowledge:
+      - topic: light
+        keywords: [light, lamp, oil, lighthouse, dark, help]
+        says: >
+          The oil boat never came, and I burned the last of it at dawn. There's a ship out there
+          feeling her way in. My brother's crowd used to hide a can or two in the cave under the
+          cliff, south of the Point. I can't manage the track any more. You could.
+        sets: heard-of-oil           # hearing this moves the quest on
+  - id: jory
+    name: Jory
+    species: base:human
+    culture: pointfolk
+    occupation: beachcomber
+    place: headland
+    pronoun: he
+    epithet: hook-nosed
+    description: A lean man in a coat with one brass button missing.
+    bonds: { morwenna: sibling }
+    knowledge:
+      - topic: cave
+        keywords: [cave, cliff, oil, wreckers, button]
+        says: "South, down behind the cliff. Take a light in with you. And if she asks, I never told you."
+      - topic: ship
+        keywords: [ship, bell, wreck]
+        says: "A ship in the dark is a living, on this coast. Bring me the oil instead and I'll give you a share of what comes ashore."
+        sets: heard-jorys-offer
+    roles: [wrecker]

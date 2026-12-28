@@ -1,0 +1,18 @@
+id: wilder-isle
+name: The Wilder Isle
+version: 1.0.0
+description: >
+  An example pack: the Open Isle with boars that will fight for their woods, honey to gather and
+  sell, and an old stone on the high ground that people would rather not talk about.
+# It builds on the Open Isle, so it has that pack's people, faiths and factions as well as the base pack's things.
+depends:
+  base: ">=1.0.0"
+  isle: ">=0.1.0"
+settings:
+  title: The Wilder Isle
+  sandbox: "false"            # the Open Isle is still what plays when nobody has chosen a story
+  survival: realistic
+  purse: "1 silver, 5 copper"
+  intro: >
+    The carter sets you down and won't stay to water the horse. "It's not the island it was," he
+    says. "Stay on the road. And if you must go up to the Leaning Stone, don't stop there long."

@@ -196,11 +196,11 @@ internal sealed class MovementVerbs : IEngineModule
             return;
         }
 
-        // A town or village far across the island: an overland journey on the island's plan.
-        if (c.Game.Overland.Active && c.Game.Overland.Named(phrase.Text) is { } town &&
-            c.Game.Places.Find(c.Game.Overland.Island!.Areas.First(a => a.Name == town.Name).Id.ToString()) is not { Cells.Count: > 0 })
+        // Somewhere far across the island: an overland journey on the island's plan.
+        if (c.Game.Overland.Active && c.Game.Overland.GoalNamed(phrase.Text) is { } town &&
+            c.Game.Places.Find(c.Game.Areas.First(a => a.Name == town.Name).Id.ToString()) is not { Cells.Count: > 0 })
         {
-            if (!c.Game.Overland.Known(c.Actor).Contains(town))
+            if (!c.Game.Overland.Knows(c.Actor, town))
             {
                 c.Fail($"You don't know the way to {town.Name}. Signposts, and what you can see from open ground, will tell you where the roads go.");
                 return;

@@ -12,7 +12,9 @@ Every merge to `main` that passes its tests is published on the
   and run `Quest.exe`. Windows may warn that it's from an unknown publisher.
 - [Linux](https://github.com/Quorfee/Quest/releases/latest/download/Quest-linux-x64.zip): unzip it
   and run `./Quest`.
-
+- Command line, for [Windows](https://github.com/Quorfee/Quest/releases/latest/download/Quest-cli-win-x64.zip)
+  or [Linux](https://github.com/Quorfee/Quest/releases/latest/download/Quest-cli-linux-x64.zip): the
+  1980s-style version, which also checks packs you write.
 - Web: `Quest-web.zip` holds the browser version, ready to put on any web host.
 
 The Android builds update in place when the repository has an `ANDROID_BETA_KEYSTORE` secret: a
@@ -39,6 +41,7 @@ dotnet test --solution Quest.slnx
 | `tests/Quest.Engine.Tests` | xUnit tests, including transcript tests that play scripted commands |
 | `tests/Quest.Cli.Tests` | Tests for the command-line front end |
 | `tests/Quest.App.Tests` | Tests for the shared front-end model: chips, topic tiles, suspend and resume |
+| `examples` | Two example packs for people writing their own |
 | `packs/base` | The base pack every story builds on: stats, materials, items, verbs, weather |
 | `packs/brackenford` | The sample story: a village where the road crosses a river |
 | `packs/isle` | The Open Isle: a whole generated island to wander, with no story |
@@ -112,6 +115,14 @@ It keeps your game and settings in the browser's own storage a moment after each
 the site's data clears them: save to a file from the Game menu to be sure of a game. Replies are
 spoken by screen readers, but the rest of the page is a drawing that they can't explore, so the
 desktop or command-line version suits them better.
+
+## Writing your own stories
+
+Everything in the game's stories is in plain text files called Quest packs, and anyone can write one.
+[docs/MODDING.md](docs/MODDING.md) builds a small story step by step and
+[docs/PACKS.md](docs/PACKS.md) is the full reference. `quest --check my-pack` says what's wrong with a
+pack, and [`examples`](examples) has two to copy: a short story on its own map, and a pack that
+changes the Open Isle.
 
 ## Transcript tests
 

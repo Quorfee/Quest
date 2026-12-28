@@ -116,7 +116,7 @@ public sealed class GameSession
         Stats = new StatService(World, Ledger.Stats, Handlers);
         Skills = new SkillService(Ledger, Stats, content.Skills);
         Perks = new PerkService(Ledger, Skills, Stats);
-        Areas = [.. content.Places.Values.Where(p => p.Bounds is not null).Select(ToArea), .. Layout.Areas];
+        Areas = [.. content.Places.Values.Where(p => p.Bounds is not null).Select(ToArea), .. Layout.Areas.Select(Authored)];
         Places = new PlaceGraph(Blocks, Areas, Layout.Streamed ? WindowAround(Layout.Start) : null);
         Recogniser = new FeatureRecogniser(Blocks);
         Visibility = new Visibility(Blocks);
@@ -331,7 +331,7 @@ public sealed class GameSession
         [.. Content.Verbs.Values.Select(HandlerName).Where(h => h != AgainVerb && !Handlers.Contains<IVerbHandler>(h))];
 
     /// <summary>"again" is the session's own: it replays the last line rather than acting.</summary>
-    private static readonly Id AgainVerb = Id.Of("base", "again");
+    internal static readonly Id AgainVerb = Id.Of("base", "again");
 
     /// <summary>The story pack's id, which a save must match.</summary>
     public string StoryId => Content.Packs[^1].Id;
@@ -761,6 +761,7 @@ public sealed class GameSession
 
         if (Overland.Active && Player.Position is { } here)
         {
+            Overland.LearnSites(Player, Overland.SettlementAt(here), CurrentPlace, Cause.Of("you hear of it"));
             Maps.Explore(here, Mapping.Cartographer.SightCells, Cause.Of("you look about you"));
         }
 
@@ -787,7 +788,40 @@ public sealed class GameSession
 
         if (CurrentPlace is { } here)
         {
+            Furnish(here);
             People.Stock(here, Cause.Of($"the wildlife of {here.Name}"));
+        }
+    }
+
+    /// <summary>
+    /// On an island, puts an authored place's things and creatures in it when the player first comes
+    /// there: until then it is beyond the part of the world the game holds.
+    /// </summary>
+    private void Furnish(Place place)
+    {
+        if (!Layout.Streamed || place.Area is not { } area || !Content.Places.TryGetValue(area.Id, out var definition) || place.Cells.Count == 0)
+        {
+            return;
+        }
+
+        var done = new FactKey(Id.Of("base", "furnished"), EntityId.None, PlaceEntity(place)?.Id ?? EntityId.None);
+        if (done.Other == EntityId.None || World.HasFact(done))
+        {
+            return;
+        }
+
+        var cause = Cause.Of($"what is in {place.Name}");
+        Ledger.SetFact(done, "true", cause);
+        var cells = place.Cells.OrderBy(c => c.Y).ThenBy(c => c.X).ThenBy(c => c.Z).ToList();
+        var dice = PeopleService.Seeded(Seed, $"place:{definition.Id}");
+        foreach (var item in definition.Items)
+        {
+            Items.Spawn(item, cause, position: cells[dice.Next(cells.Count)]);
+        }
+
+        foreach (var creature in Content.Creatures.Values.Where(c => c.Places.Contains(definition.Id)).OrderBy(c => c.Id))
+        {
+            People.SpawnCreature(creature.Id, place.Anchor, cause);
         }
     }
 
@@ -954,7 +988,8 @@ public sealed class GameSession
             Ledger.SetFact(new FactKey(NoMainQuestFact, EntityId.None), "true", cause);
         }
 
-        foreach (var definition in Content.Places.Values.OrderBy(p => p.Id))
+        // An island's authored places are furnished when the player comes to them.
+        foreach (var definition in Content.Places.Values.Where(_ => !Layout.Streamed).OrderBy(p => p.Id))
         {
             if (Places.Find(definition.Id.ToString()) is not { } at || at.Cells.Count == 0)
             {
@@ -973,6 +1008,20 @@ public sealed class GameSession
         Doors.HandOutKeys(cause);
         return player;
     }
+
+    /// <summary>A place the layout has put in the world, told in the pack's own words where it has some.</summary>
+    private AreaDefinition Authored(AreaDefinition area) =>
+        Content.Places.TryGetValue(area.Id, out var place)
+            ? area with
+            {
+                Name = place.Name,
+                Description = place.Description,
+                Nouns = place.Nouns,
+                Tags = [.. area.Tags.Concat(place.Tags)],
+                Landmark = area.Landmark || place.Landmark,
+                Crossing = TimeSpan.FromMinutes(place.Crossing),
+            }
+            : area;
 
     private AreaDefinition ToArea(PlaceDefinition place)
     {
@@ -996,7 +1045,7 @@ public sealed class GameSession
     private double Number(string key, double fallback) =>
         Content.Setting(key) is { } text && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : fallback;
 
-    private static GameTime ParseStartTime(string? text)
+    internal static GameTime ParseStartTime(string? text)
     {
         // "day 1, 08:00" or "08:00".
         if (string.IsNullOrWhiteSpace(text))

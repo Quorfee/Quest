@@ -33,6 +33,9 @@ internal sealed record CliOptions
 
     public bool Help { get; init; }
 
+    /// <summary>A pack to check for mistakes instead of playing: its folder, or the id of an installed one.</summary>
+    public string? Check { get; init; }
+
     /// <summary>How MAP draws: box (box-drawing lines), ascii, or text (said in words). Null: box, or text with --plain.</summary>
     public string? Map { get; init; }
 
@@ -48,7 +51,7 @@ internal sealed record CliOptions
 
           --story <id>       the story pack to play (default: the only story, else the bundled sandbox)
           --no-quest         play the story's world as a sandbox, without its main quest
-          --packs <folder>   where packs are installed (default: next to the program)
+          --packs <folder>   where packs are installed (default: next to the program, and your own packs folder)
           --seed <number>    world seed (default: 1)
           --saves <folder>   where saved games go
           --survival <name>  peaceful, realistic or brutal (default: the story's choice)
@@ -63,6 +66,7 @@ internal sealed record CliOptions
           --ai-model <name>  the model to ask (default: QUEST_AI_MODEL, else gpt-4o-mini)
           --island-map       print the story's island for the seed as a character map, then stop
           --list             list installed stories
+          --check <pack>     check a pack you're writing, by folder or id, and say what's wrong with it
           --help             show this help
         """;
 
@@ -102,6 +106,7 @@ internal sealed record CliOptions
                     "--island-map" => options with { IslandMap = true },
                     "--ai" => options with { AiEndpoint = Value() },
                     "--ai-model" => options with { AiModel = Value() },
+                    "--check" => options with { Check = Value() },
                     "--list" => options with { ListStories = true },
                     "--help" or "-h" or "-?" => options with { Help = true },
                     _ => throw new FormatException($"Unknown option {args[i]}."),
